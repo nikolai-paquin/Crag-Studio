@@ -37,7 +37,9 @@ const BUDGET = {
     block: { triangles: [8000, 2500, 700, 150], map: 2048, glb: 3 * MB, buildMs: 25000 },
     cliff: { triangles: [12000, 4000, 1200, 250], map: 2048, glb: 3.5 * MB, buildMs: 25000 },
   },
-  flatShare: 0.5, // (reported; a floor for the angular kinds, which is every kind so far)
+  // (reported, with a low floor against a surface that is all lumps. It was 0.5 while pieces were whole blocks; the
+  // owner judged those brick-like on 2026-11-26, and faces are now broken across beds and joints, so less lies along them)
+  flatShare: 0.2,
 };
 const PORT = 5212;
 

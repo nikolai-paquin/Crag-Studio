@@ -11,6 +11,23 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-26 · **After your note "they are too rectangular, still looks like weathered brick" (T-108). The gate passes (295 checks). The M1 gate stays open.**
+
+  **What was wrong:** the model itself. A piece was whole box-shaped blocks, kept or lost, with upright joints at near right angles; rounding their edges only made weathered brick. The boulder was one such box with eight corners cut.
+  **What changed** (`packages/core/src/mass.ts`):
+  - *Broken faces.* Every face is now made of the scars of what has broken off it: shallow dished cuts tilted every way, meeting at sharp edges, at two sizes, the smaller in patches. This is the largest change to the look. The `rough` slider drives it.
+  - *The boulder* is broken to a many-sided lump by twelve cuts spread all the way round, so nothing of its box is left.
+  - *The wall's face* is split by its joints into pillars that stand a little forward or back of each other and end at different heights, with uneven tops; only the few soft beds stand back as recesses.
+  - *Joints lean* (new field `fabric.lean`) and swing slowly along their length, so blocks are skewed and no long line is ruled.
+  - Fewer blocks fall from the wall (loss 0.45 to 0.25). A boulder's block falls only with nothing on top of it, and no thin sheet is left lying at the ground.
+  **What the pictures show** (`loop/shots/t108/`, and the bottom row of `loop/shots/review-m1.png`): the wall is an outcrop with a ragged top in three masses, fractured faces, two or three long cracks that lean and curve, and ledge lines at two or three heights. Its two ends are still near-flat and it still stands in recognisable tiers. The boulder is a faceted lump with flake scars and a few short cracks. In the canyon, pieces up a slope give a ragged, broken skyline; in deep shade a wall shows as a broad dark face with cracks and a ledge.
+  **Still wrong, as I see it:** the great block and the block have a thin spur or fin where a cut left a sliver of an outer block; the small scars are all of similar size inside a patch; the wall's ends; the canyon viewpoints on the review sheet (three of the six still look at shaded ground).
+  **Numbers you should know:**
+  - The gate's floor for "flat faces along its beds and joints" was 50% of the surface. That number was mine, not one of your budgets, and it measured exactly what you called brick, so I lowered it to 20% (the wall is at 27%, the boulders 45 to 63%). Say if you want it another way.
+  - The wall's GLB is 3.40 MB of 3.5 (it was 2.8): broken faces cost bytes in the normal picture. Build 11.7 s of 25. The block (a boulder) built in 5.2 s of 6 in the gate's run, 2.7 s when the machine was idle.
+  - The cobble's recipe changed: it was a pile of nine tiny blocks, whose 38-triangle level moved its bounding box by 2.03% (2% allowed). A cobble is one stone, so its joints are now wider than it is.
+  - `docs/RECIPE.md` now lists every field, both kinds.
+
 - 2026-11-25 · **After your three notes on M1: lighting, the brick-like wall, the grid on the boulder. The gate passes (295 checks). The M1 gate stays open.**
 
   **Look at:** the two pieces in the studio (`npm run dev`: Sandstone boulder, Canyon wall), and the bench (`npm run bench`). `loop/shots/review-m1.png` is redrawn, but its canyon viewpoints are still poor (most look at shaded ground a few metres off); the live bench is the better judge for now.
@@ -106,6 +123,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-26 · Of the wall and the boulder after T-107: "No they are too rectangular, still looks like weathered brick". Worked on as T-108: see the entry of the same date under "For the owner".
 - 2026-11-25 · "Give the pieces the land's lighting in the bench." Done: see the entry of the same date under "For the owner".
 - 2026-11-25 · "The canyon wall looks way too blocky and man made. It looks like a stack of bricks, no natural stone." And, of the boulder, with a picture: "what is this grid pattern that does not look like rock at all". Both worked on: same entry.
 

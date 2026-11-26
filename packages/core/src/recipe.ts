@@ -39,7 +39,9 @@ export interface Fabric { beds: number; bedVary: number; dip: number; strike: nu
   wander: number;
   /** How often a joint is really there between two blocks, 0..1: at 1 every joint runs through; lower, blocks join
    * into larger pieces of many shapes. */
-  persist: number }
+  persist: number;
+  /** How far the steep joints lean from upright, degrees (each set its own way). */
+  lean: number }
 /** What has fallen away: the share of outer blocks lost, how many blocks deep the loss may reach, how rough a
  * broken face is, how many corners are broken off by flat cuts and how deep those cuts go. */
 export interface Break { loss: number; depth: number; rough: number; chips: number; chipDepth: number }
@@ -64,8 +66,8 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   boulder: {
     form: [num('width', 0.1, 12, 1.6), num('height', 0.1, 12, 1.1), num('depth', 0.1, 12, 1.3), num('bury', 0, 3, 0.15)],
     fabric: [num('beds', 0.05, 4, 0.5), num('bedVary', 0, 1, 0.5), num('dip', 0, 60, 8), num('strike', 0, 180, 20),
-      num('jointA', 0.1, 6, 1.3), num('jointB', 0.1, 6, 1.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.5), num('wander', 0, 1, 0.6), num('persist', 0, 1, 0.3)],
-    break: [num('loss', 0, 1, 0.15), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4), int('chips', 0, 12, 8), num('chipDepth', 0, 1, 0.55)],
+      num('jointA', 0.1, 6, 1.3), num('jointB', 0.1, 6, 1.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.5), num('wander', 0, 1, 0.6), num('persist', 0, 1, 0.3), num('lean', 0, 25, 6)],
+    break: [num('loss', 0, 1, 0.15), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4), int('chips', 0, 24, 12), num('chipDepth', 0, 1, 0.5)],
     weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.3), num('recess', 0, 1, 0.2)],
     surface: SURFACE,
   },
@@ -73,8 +75,8 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   cliff: {
     form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 5), num('relief', 0, 1, 0.7)],
     fabric: [num('beds', 0.05, 4, 1.5), num('bedVary', 0, 1, 0.9), num('dip', 0, 60, 2), num('strike', 0, 180, 4),
-      num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55)],
-    break: [num('loss', 0, 1, 0.45), int('depth', 1, 3, 2), num('rough', 0, 1, 0.6), int('chips', 0, 12, 0), num('chipDepth', 0, 1, 0.3)],
+      num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55), num('lean', 0, 25, 4)],
+    break: [num('loss', 0, 1, 0.25), int('depth', 1, 3, 2), num('rough', 0, 1, 0.6), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
     weather: [num('round', 0, 1, 0.7), num('open', 0, 1, 0.8), num('recess', 0, 1, 0.3)],
     surface: SURFACE,
   },

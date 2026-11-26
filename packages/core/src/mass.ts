@@ -16,6 +16,10 @@
 // blocks" (The Visual Computer, 2020), and T. Ito, T. Fujimoto, K. Muraoka and N. Chiba, "Modeling rocky scenery
 // taking into account joints" (Computer Graphics International, 2003).
 //
+// Whole blocks alone read as masonry (the owner's judgement, 2026-11-26), so the blocks are only the rock's frame.
+// The joints lean and swing, a boulder is broken to a many-sided lump by cuts all round it, a cliff is carved to a
+// face of pillars and ledges, and every face is made of the scars of what has broken off it (see "Broken faces").
+//
 // Weathering works on the rock's outer shape, from outside in, not on each block:
 // - Outer edges and corners are rounded (corners lose most, edges less, faces nothing, the order in which rock
 //   weathers; M. Beardall, M. Farley, D. Ouderkirk and others, "Goblins by spheroidal weathering", Eurographics
@@ -29,7 +33,7 @@
 //   in the same way), joined to the rest by a small fillet (A. Ricci, "A constructive geometry for computer
 //   graphics", The Computer Journal, 1973, blends solids' defining functions like this).
 import { type V, RAD, inverseRows, norm, rotate, hyp, cos, sin } from './kit';
-import { unit1, unit3, vnoise } from './noise';
+import { hash3, unit1, unit3, vnoise } from './noise';
 import type { Recipe } from './recipe';
 
 /** One family of parallel planes: its unit normal, mean spacing, how far a plane may move (in spacings) and its seed. */
@@ -54,12 +58,19 @@ export interface Mass {
   /** The box that holds every kept block. */
   bounds: { min: V; max: V };
   /** Flat cuts that break corners off: the rock lies where n . p <= d for every one. */
-  chips: { n: V; d: number }[];
+  chips: { n: V; d: number;
+    /** The middle of the cut, and how domed it is (the drop per metre squared away from its middle; 0 flat). */
+    c: V; dome: number }[];
   /** For each block, which of its three far sides has no joint: bit f set means the block and the next one along
    * family f are one piece of rock (no crack between them, and they fall together or not at all). */
   heal: Uint8Array;
   /** A cliff's face: a curved surface the rock is carved back to (null for other kinds). */
-  face: { batter: number; swell: number; seed: number } | null;
+  face: { batter: number; swell: number; seed: number;
+    /** How far a pillar (the rock between two joints of the first set) stands forward or back of its neighbours,
+     * how far its front bulges as a share of its width, and how far a soft bed's front stands back, metres. */
+    step: number; bulge: number; ledge: number;
+    /** The height of the tallest pillar's top, and how far below it the others may end, metres. */
+    top: number; drop: number } | null;
   /** The piece's flat underside: no rock below this height (a little under its bury depth). */
   base: number;
   /** How far each family's planes wander from flat, metres. */
@@ -88,10 +99,13 @@ export function createMass(r: Recipe, seed: number): Mass {
   const { form, fabric } = r;
   const strike: V = [cos(fabric.strike * RAD), 0, sin(fabric.strike * RAD)];
   const bedN = norm(rotate([0, 1, 0], strike, fabric.dip * RAD));
-  const jointB = norm(rotate(strike, [0, 1, 0], fabric.jointAngle * RAD));
+  // (steep joints are seldom upright: each set leans its own way, so blocks are skewed, never square-cut boxes)
+  const lean = (fabric.lean ?? 0) * RAD, flatB = rotate(strike, [0, 1, 0], fabric.jointAngle * RAD);
+  const jointA = norm([strike[0] * cos(lean), sin(lean), strike[2] * cos(lean)]);
+  const jointB = norm([flatB[0] * cos(0.6 * lean), -sin(0.6 * lean), flatB[2] * cos(0.6 * lean)]);
   const fam: [Family, Family, Family] = [
     { n: bedN, s: fabric.beds, jitter: 0.6 * fabric.bedVary, seed: (seed ^ 0x51ed270b) | 0, off: 0 },
-    { n: strike, s: fabric.jointA, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x2f8a6d15) | 0, off: 0 },
+    { n: jointA, s: fabric.jointA, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x2f8a6d15) | 0, off: 0 },
     { n: jointB, s: fabric.jointB, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x7c3b9e61) | 0, off: 0 },
   ];
   // (a boulder's joints are slid so that a block's middle sits on the piece's middle: a boulder narrower than its
@@ -104,7 +118,16 @@ export function createMass(r: Recipe, seed: number): Mass {
   // The piece's box, from the ground line down by `bury` and up by `height`. A boulder is centred on the origin; a
   // cliff piece has its face at z = 0, looking along +z, and runs back from it by `depth`.
   const cliff = r.kind === 'cliff', hx = form.width / 2, y0 = -form.bury, y1 = form.height, cy = (y0 + y1) / 2, hy = (y1 - y0) / 2;
-  const z0 = cliff ? -form.depth : -form.depth / 2, z1 = cliff ? 0.5 * Math.max(fabric.jointA, fabric.jointB) : form.depth / 2, hz = form.depth / 2;
+  // A cliff's face is not a plane and not a wall of blocks. The rock is carved back to a curved surface that leans by
+  // its batter and stands forward and back in broad swells, and on that surface the rock's own structure shows as it
+  // does on a massive sandstone wall: the joints of the first set split it into pillars, each with a rounded front,
+  // standing a little forward or back of its neighbours and ending at its own height, with a cleft where two meet;
+  // and the softer beds stand back as rounded recesses under the harder ones.
+  const relief = form.relief ?? 0;
+  const face = cliff ? { batter: sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD), swell: relief * 0.55 * Math.max(fabric.jointA, fabric.jointB), seed: (seed ^ 0x4cf5ad43) | 0,
+    step: relief * 0.3 * fabric.jointA, bulge: relief * 0.07, ledge: r.weather.recess * Math.min(0.9, 0.5 * fabric.beds), top: form.height, drop: relief * 0.25 * form.height } : null;
+  // (the blocks kept reach forward of everything the face can do)
+  const z0 = cliff ? -form.depth : -form.depth / 2, z1 = face ? 1.7 * face.swell + 1.4 * face.step + 1.6 * face.bulge * fabric.jointA + 0.3 : form.depth / 2, hz = form.depth / 2;
   const lo: [number, number, number] = [0, 0, 0], dim: [number, number, number] = [0, 0, 0];
   const planes = [] as unknown as [Float64Array, Float64Array, Float64Array];
   let thin = Infinity;
@@ -129,10 +152,6 @@ export function createMass(r: Recipe, seed: number): Mass {
   const centreY = new Float32Array(count), centreZ = new Float32Array(count), behind = new Float32Array(count);
   const floor = y0 - 0.85 * fam[0].s;
   let best = -1, bestD = Infinity;
-  // A cliff's face is not a plane and not a wall of blocks: the rock is carved back to a curved surface that leans by
-  // its batter and stands forward and back in broad swells (buttresses and bays), cutting across beds and joints
-  // alike, as a massive sandstone face does. Blocks then fall from behind that surface.
-  const face = cliff ? { batter: sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD), swell: (form.relief ?? 0) * 0.55 * Math.max(fabric.jointA, fabric.jointB), seed: (seed ^ 0x4cf5ad43) | 0 } : null;
   const frontOf = (x: number, y: number) => (face ? frontAt(face, x, y) : 0);
   for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
     const p = at(mid(0, i), mid(1, j), mid(2, k));
@@ -188,12 +207,20 @@ export function createMass(r: Recipe, seed: number): Mass {
     for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
       const c = id(i, j, k);
       if (!within(c)) continue;
-      const bare = cliff && pass === 0 ? behind[c] < 0.6 * stepBack : !NB.every(([a, b, d]) => has(i + a, j + b, k + d));
+      // (a boulder's block falls only with nothing on top of it: no slab is left hanging over a gap)
+      const bare = cliff ? (pass === 0 ? behind[c] < 0.6 * stepBack : !NB.every(([a, b, d]) => has(i + a, j + b, k + d))) : !has(i + 1, j, k) && !NB.every(([a, b, d]) => has(i + a, j + b, k + d));
       if (!bare) continue;
       const g = rootOf(c), gi = g % n0, gj = Math.floor(g / n0) % n1, gk = Math.floor(g / (n0 * n1));
       if (unit3(gi + lo[0], gj + lo[1], gk + lo[2], (seed ^ Math.imul(pass + 1, 0x6b43a9b5)) | 0) < r.break.loss * 0.6) falls.add(g);
     }
     if (falls.size) for (let c = 0; c < count; c++) if (within(c) && falls.has(rootOf(c))) keep[c] = 0;
+  }
+
+  // A boulder's buried blocks stay only under rock that stands above the ground: where everything above has fallen,
+  // the block below would show as a thin sheet lying on the ground.
+  if (!cliff) for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) {
+    let stands = false;
+    for (let i = n0 - 1; i >= 0; i--) { const c = id(i, j, k); if (!keep[c]) continue; if (centreY[c] > 0) stands = true; else if (!stands && c !== best) keep[c] = 0; }
   }
 
   // Blocks that touch only along an edge or at a corner would pinch the surface there (it would no longer be the
@@ -242,28 +269,83 @@ export function createMass(r: Recipe, seed: number): Mass {
       for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], p[a]); max[a] = Math.max(max[a], p[a]); }
     }
   }
-  // Broken corners: flat cuts through the outer part of the piece, each facing out and mostly up.
+  // Broken faces: cuts through the outer part of the piece. A boulder's face every way round, so that nothing of the
+  // box it was cut from is left and it is a many-sided lump (Terrain's small stones are cut from a ball by planes in
+  // the same way); a cliff's face forward and up. The directions are spread evenly and then moved a little (the
+  // spiral points of R. Swinbank and R. J. Purser, "Fibonacci grids: a novel approach to global modelling", Quarterly
+  // Journal of the Royal Meteorological Society, 2006). Each cut is a little domed, as a worn broken face is.
   const chips: Mass['chips'] = [], n = Math.round(r.break.chips ?? 0), c: V = [(min[0] + max[0]) / 2, (Math.max(0, min[1]) + max[1]) / 2, (min[2] + max[2]) / 2];
-  const half: V = [(max[0] - min[0]) / 2, (max[1] - Math.max(0, min[1])) / 2, (max[2] - min[2]) / 2];
+  const half: V = [(max[0] - min[0]) / 2, (max[1] - Math.max(0, min[1])) / 2, (max[2] - min[2]) / 2], across = Math.max(half[0], half[1], half[2]);
   for (let i = 0; i < n; i++) {
-    const s2 = (seed ^ Math.imul(i + 1, 0x632be5ab)) | 0, u = unit1(1, s2) * 2 - 1, a = unit1(2, s2) * 2 * Math.PI, q = Math.sqrt(1 - u * u);
-    let dir: V = [q * cos(a), Math.abs(u) * 0.8 + 0.1 * u, q * sin(a)];
-    if (cliff) dir = [dir[0] * 0.6, dir[1], Math.abs(dir[2]) + 0.4];
+    const s2 = (seed ^ Math.imul(i + 1, 0x632be5ab)) | 0;
+    const u0 = 1 - (2 * (i + 0.5)) / n + (unit1(1, s2) - 0.5) * (1.6 / n), u = u0 > 0.98 ? 0.98 : u0 < -0.98 ? -0.98 : u0;
+    const a = i * 2.399963229728653 + (unit1(2, s2) - 0.5) * 1.2, q = Math.sqrt(1 - u * u);
+    // (below its middle a cut is nearly upright, a little undercut: the piece still reaches the ground all round)
+    let dir: V = cliff ? [q * cos(a) * 0.6, Math.abs(u) * 0.8 + 0.1 * u, Math.abs(q * sin(a)) + 0.4] : [q * cos(a), u > 0 ? u : 0.2 * u, q * sin(a)];
     dir = norm(dir);
-    // (how far the piece reaches that way, and the cut a share of that in from its skin)
+    // (how far the piece reaches that way, and the cut a share of that in from its skin: never past two thirds, so
+    // a middle is always left)
     const rx = dir[0] * half[0], ry = dir[1] * half[1], rz = dir[2] * half[2], reach = Math.sqrt(rx * rx + ry * ry + rz * rz);
-    chips.push({ n: dir, d: dir[0] * c[0] + dir[1] * c[1] + dir[2] * c[2] + reach * (1 - (r.break.chipDepth ?? 0.3) * (0.25 + 0.75 * unit1(3, s2))) });
+    const d = dir[0] * c[0] + dir[1] * c[1] + dir[2] * c[2] + reach * (1 - Math.min(0.65, (r.break.chipDepth ?? 0.3) * (0.2 + 0.8 * unit1(3, s2))));
+    // (the point of the cut nearest the piece's middle, and how strongly the cut is domed about it)
+    const back = d - (dir[0] * c[0] + dir[1] * c[1] + dir[2] * c[2]);
+    chips.push({ n: dir, d, c: [c[0] + dir[0] * back, c[1] + dir[1] * back, c[2] + dir[2] * back], dome: cliff ? 0 : (0.07 * unit1(4, s2)) / across });
   }
   const w = fabric.wander ?? 0, wander: [number, number, number] = [0.2 * w * Math.min(fam[0].s, fam[1].s), 0.2 * w * fam[1].s, 0.2 * w * fam[2].s];
   // (most beds are hard and a few soft, so the soft ones show as separate recesses, not as steps at every bed)
   const hard = new Float64Array(planes[0].length);
   // (multiplied out, not raised to a power: a power's last bit can differ from one JavaScript engine to the next)
   for (let i = 0; i < hard.length; i++) { const u = unit1(lo[0] - EDGE + i, (seed ^ 0x2545f491) | 0); hard[i] = 1 - u * u * u; }
-  for (let a = 0; a < 3; a++) { const grow = wander[0] + wander[1] + wander[2]; min[a] -= grow; max[a] += grow; }
+  for (let a = 0; a < 3; a++) { const grow = wander[0] + (1 + SWING) * (wander[1] + wander[2]); min[a] -= grow; max[a] += grow; }
   const base = -(form.bury + Math.max(0.02, 0.03 * form.height));
   min[1] = Math.max(min[1], base);
+  if (face) max[1] = Math.min(max[1], face.top + 0.05);
   return { fam, lo, dim, planes, keep, kept: queue.length, thin, bounds: { min, max }, chips, heal, face, base, wander, hard, seed };
 }
+
+const LIST = 9; // a point's own block and up to four each side, in each family
+const tightest = (m: Mass) => Math.min(0.45 * Math.min(m.fam[1].s, m.fam[2].s), 1.5 * m.fam[0].s);
+
+// Broken faces. Rock does not weather to a smooth skin: its surface is the scars of the flakes and pieces that have
+// come off it, each scar a shallow dish tilted its own way, meeting its neighbours at sharp edges. Here space holds
+// scattered points, one to a cell of a cubic lattice (the feature points of S. Worley, "A cellular texture basis
+// function", SIGGRAPH 1996); each carries a tilted, dished surface (a plane less a paraboloid about the point), and
+// the relief at a place is the highest of those of the eight nearest cells. Where it is added to the rock's field the
+// rock becomes what is common to all those dished cuts: facets with arêtes between, as on a broken face. The dish
+// is deep enough that points further off never win, so the relief is all of one piece. The lattice is turned so
+// that its rows lie along neither beds nor joints. Returned in cells: multiply by the cell's size for metres.
+function createScars(seed: number): (x: number, y: number, z: number, tilt: number) => number {
+  // (readings come in runs close together, so the eight points round the last reading are kept: each one's place in
+  // its cell and its tilt each way)
+  const kept = new Float64Array(48);
+  let i0 = 0x7fffffff, j0 = 0, k0 = 0;
+  return (x, y, z, tilt) => {
+    // (a fixed turn: the rows of an orthonormal matrix, written out)
+    const px = 0.6 * x + 0.64 * y + 0.48 * z - 0.5, py = -0.8 * x + 0.48 * y + 0.36 * z - 0.5, pz = -0.6 * y + 0.8 * z - 0.5;
+    const i1 = Math.floor(px), j1 = Math.floor(py), k1 = Math.floor(pz), dish = tilt;
+    if (i1 !== i0 || j1 !== j0 || k1 !== k0) {
+      i0 = i1; j0 = j1; k0 = k1;
+      for (let c = 0; c < 8; c++) {
+        const i = i0 + (c & 1), j = j0 + ((c >> 1) & 1), k = k0 + (c >> 2), h = hash3(i, j, k, seed), g = hash3(i, j, k, seed ^ 0x5f356495), o = c * 6;
+        // (the point within 0.15 of its cell's middle; its tilt each way from ten bits of the second hash)
+        kept[o] = i + ((h & 1023) / 1023 - 0.5) * 0.3; kept[o + 1] = j + (((h >>> 10) & 1023) / 1023 - 0.5) * 0.3; kept[o + 2] = k + (((h >>> 20) & 1023) / 1023 - 0.5) * 0.3;
+        kept[o + 3] = (g & 1023) / 511.5 - 1; kept[o + 4] = ((g >>> 10) & 1023) / 511.5 - 1; kept[o + 5] = ((g >>> 20) & 1023) / 511.5 - 1;
+      }
+    }
+    let best = -1e9;
+    for (let o = 0; o < 48; o += 6) {
+      const dx = px - kept[o], dy = py - kept[o + 1], dz = pz - kept[o + 2];
+      const v = tilt * (kept[o + 3] * dx + kept[o + 4] * dy + kept[o + 5] * dz) - dish * (dx * dx + dy * dy + dz * dz);
+      if (v > best) best = v;
+    }
+    return best;
+  };
+}
+// (a point's place is measured from its cell's low corner; the half taken from the reading's place allows for that)
+const SCAR = [0.8, 0.26]; // the two sizes of scar, in times the rock's closest spacing
+const scarSize = (m: Mass) => Math.min(m.fam[1].s, m.fam[2].s, 2 * m.fam[0].s);
+/** The furthest the broken faces can move the surface outward, metres, at a roughness of 0 to 1. */
+export const roughReach = (m: Mass, rough: number) => (rough > 0 ? 0.85 * tightest(m) : 0);
 
 /** A field over space: negative inside the rock, positive outside, about the distance to the surface near it. */
 export type Field = (x: number, y: number, z: number) => number;
@@ -275,12 +357,11 @@ export interface FieldOptions {
   gap: number;
   /** How far the softest bed's surface stands back, metres. */
   recess: number;
-  /** Height of the low, broad unevenness of a face, metres. */
+  /** How broken the faces are, 0 (smooth) to 1: the tilt of the scars they are made of. */
   rough: number;
 }
 
-const LIST = 9; // a point's own block and up to four each side, in each family
-const tightest = (m: Mass) => Math.min(0.45 * Math.min(m.fam[1].s, m.fam[2].s), 1.5 * m.fam[0].s);
+const SWING = 2; // the joints' slow swing, in times their quick wander
 /** The furthest from the surface a field can be asked to be true, metres. */
 export const reachOf = (m: Mass) => tightest(m);
 /** The most the outer edges can be rounded, and the most a soft bed can stand back, metres. */
@@ -294,8 +375,9 @@ export function wanderAt(m: Mass, x: number, y: number, z: number, out: Float64A
   if (!(w[0] > 0)) { out[0] = out[1] = out[2] = 0; return; }
   const k = 1 / (1.7 * Math.min(m.fam[1].s, m.fam[2].s)), s = m.seed;
   out[0] = w[0] * vnoise(x * k * 0.6, y * k * 0.6, z * k * 0.6, (s ^ 0x13198a2e) | 0);
-  out[1] = w[1] * vnoise(x * k, y * k, z * k, (s ^ 0x03707344) | 0);
-  out[2] = w[2] * vnoise(x * k, y * k, z * k, (s ^ 0x243f6a88) | 0);
+  // (the joints also swing slowly, over several blocks, by more: a joint followed up a face curves and leans)
+  out[1] = w[1] * (vnoise(x * k, y * k, z * k, (s ^ 0x03707344) | 0) + SWING * vnoise(x * k * 0.3, y * k * 0.3, z * k * 0.3, (s ^ 0x299f31d0) | 0));
+  out[2] = w[2] * (vnoise(x * k, y * k, z * k, (s ^ 0x243f6a88) | 0) + SWING * vnoise(x * k * 0.3, y * k * 0.3, z * k * 0.3, (s ^ 0x082efa98) | 0));
 }
 
 /** A field that can be told to hold its slow parts (the wander of its planes) as they are at one point, for many
@@ -307,20 +389,30 @@ export type HeldField = Field & { hold(x: number, y: number, z: number): void; r
 export function createField(m: Mass, o: FieldOptions & { reach?: number }): HeldField {
   const [f0, f1, f2] = m.fam, [p0, p1, p2] = m.planes, [l0, l1, l2] = m.lo, [d0, d1, d2] = m.dim, keep = m.keep, hard = m.hard;
   const top = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.25 * top), deep = Math.min(0.5 * top, 4 * g), recess = Math.min(o.recess, maxRecess(m));
-  const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, o.reach ?? 0, 0.1 * top));
-  const waveLow = 1 / (0.6 * Math.min(f0.s, f1.s, f2.s)), seedA = (m.seed ^ 0x1b873593) | 0, seedK = (m.seed ^ 0x45d9f3b3) | 0, crackWave = 1 / (0.35 * Math.min(f1.s, f2.s));
+  const tilt = 0.5 * o.rough, scarA = SCAR[0] * scarSize(m), scarB = SCAR[1] * scarSize(m);
+  // (the field is true only so far from the surface, so the broken faces may move the surface out no further)
+  const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, o.reach ?? 0, 0.1 * top, 1.2 * tilt * (scarA + scarB))), out = -0.85 * M;
+  const patchWave = 1 / (2.5 * scarA), seedA = (m.seed ^ 0x2b7e1516) | 0, scarsA = createScars((m.seed ^ 0x1b873593) | 0), scarsB = createScars((m.seed ^ 0x7ed55d16) | 0), seedK = (m.seed ^ 0x45d9f3b3) | 0, crackWave = 1 / (0.35 * Math.min(f1.s, f2.s));
   const chips = m.chips, fillet = Math.max(r, 0.004), drift = new Float64Array(3), base = m.base;
   let held = false;
   // For each family: the block slabs within reach of the point (its own first), each with its index and distance.
   const idx = [new Int32Array(LIST), new Int32Array(LIST), new Int32Array(LIST)], dist = [new Float64Array(LIST), new Float64Array(LIST), new Float64Array(LIST)];
-  const cnt = [0, 0, 0], low = [0, 0, 0];
+  const cnt = [0, 0, 0], low = [0, 0, 0], under = [0, 0, 0], over = [0, 0, 0];
   const heal = m.heal, face = m.face;
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  // (how far back a bed's front stands, 0 to 1: nothing for most beds, far for the few soft ones)
+  const soft = (i: number) => (1 - hard[i]) * (1 - hard[i]);
+  const blend = Math.max(0.06, 0.07 * f1.s), lip = Math.max(0.04, 0.06 * f0.s), brow = face ? Math.max(fillet, 0.1 * Math.min(f1.s, 0.3 * face.top)) : 0;
+  const seedP = (m.seed ^ 0x452821e6) | 0, seedT = (m.seed ^ 0x38d01377) | 0;
+  // (a pillar's stand changes slowly up its height; its top is a share of the most a top may drop)
+  const standOf = (k: number, y: number) => face!.step * 1.4 * vnoise(k * 5.37 + 0.31, y / 5, 7.7, seedP);
+  const dropOf = (k: number) => face!.drop * unit1(k, seedT);
   const near = (f: number, fam: Family, p: Float64Array, lo: number, n: number, t: number): boolean => {
     let k = Math.floor(t / fam.s) - lo + EDGE;
     if (k < 1 || k > n + 2 * EDGE - 2) return false;
     if (t < p[k]) k--; else if (t >= p[k + 1]) k++;
     const below = t - p[k], above = p[k + 1] - t, I = idx[f], D = dist[f];
-    I[0] = k - EDGE; D[0] = 0;
+    I[0] = k - EDGE; D[0] = 0; under[f] = below; over[f] = above;
     let c = 1;
     for (let j = k - 1, d = below, e = 0; d < M && j >= 0 && e < 4; j--, e++) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
     low[f] = c - 1;
@@ -377,15 +469,35 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
       if (notch > v) v = notch;
     }
     if (face) {
-      // (carved back to the cliff's curved face, the cut joined to the rest by the same small fillet as a broken corner)
-      const cut = z - frontAt(face, x, y), gapTo = cut > v ? cut - v : v - cut;
+      // The pillar the point is in: how far across it (0 and 1 at its two joints), and how near its nearer joint.
+      // What differs from pillar to pillar is eased from one to the next close to the joint, so the face is one
+      // surface with a steep step there, not a jump.
+      const below = under[1], above = over[1], wide = below + above, u = below / wide, q = 4 * u * (1 - u);
+      const nearer = below < above ? below : above, next = l1 + I1[0] + (below < above ? -1 : 1), mine = l1 + I1[0];
+      const ease = nearer < blend ? 0.5 * (1 - smooth(nearer / blend)) : 0;
+      let stand = standOf(mine, y), drop = dropOf(mine);
+      if (ease > 0) { stand += (standOf(next, y) - stand) * ease; drop += (dropOf(next) - drop) * ease; }
+      // (the bed the point is in, likewise: a softer bed's front stands back, with a rounded lip above and below)
+      const b0 = under[0], a0 = over[0], nearBed = b0 < a0 ? b0 : a0, bed = I0[0] + EDGE;
+      let back = soft(bed);
+      if (nearBed < lip) back += (soft(b0 < a0 ? bed - 1 : bed + 1) - back) * 0.5 * (1 - smooth(nearBed / lip));
+      const front = frontAt(face, x, y) + stand + face.bulge * wide * (q - 0.5) - face.ledge * back;
+      // (the pillar's top, lower toward its joints, meets its front in a rounded brow)
+      const ahead = z - front, over1 = y - (face.top - drop - 0.6 * face.bulge * wide * (1 - q) - face.drop * 0.5 * (1 + vnoise(x / 2.3, z / 1.9, 3.3, seedT))), apart = ahead > over1 ? ahead - over1 : over1 - ahead;
+      const cut = (ahead > over1 ? ahead : over1) + (apart < brow ? ((brow - apart) * (brow - apart)) / (4 * brow) : 0), gapTo = cut > v ? cut - v : v - cut;
       v = (cut > v ? cut : v) + (gapTo < fillet ? ((fillet - gapTo) * (fillet - gapTo)) / (4 * fillet) : 0);
     }
     for (let i = 0; i < chips.length; i++) {
-      const c = chips[i], cut = c.n[0] * x + c.n[1] * y + c.n[2] * z - c.d, gapTo = cut > v ? cut - v : v - cut;
+      const c = chips[i], flat = c.n[0] * x + c.n[1] * y + c.n[2] * z - c.d, ox = x - c.c[0], oy = y - c.c[1], oz = z - c.c[2];
+      const cut = flat + c.dome * (ox * ox + oy * oy + oz * oz - flat * flat), gapTo = cut > v ? cut - v : v - cut;
       v = (cut > v ? cut : v) + (gapTo < fillet ? ((fillet - gapTo) * (fillet - gapTo)) / (4 * fillet) : 0);
     }
-    if (o.rough > 0) v += o.rough * vnoise(x * waveLow, y * waveLow, z * waveLow, seedA);
+    if (tilt > 0) {
+      // (the small scars come in patches: some of a face is freshly flaked and some worn smooth)
+      const patch = 0.45 + 1.1 * vnoise(x * patchWave, y * patchWave, z * patchWave, seedA), fresh = patch < 0 ? 0 : patch > 1 ? 1 : patch;
+      const s = scarA * (scarsA(x / scarA, y / scarA, z / scarA, tilt) + 0.2 * tilt) + fresh * scarB * (scarsB(x / scarB, y / scarB, z / scarB, tilt) + 0.2 * tilt);
+      v += s > out ? s : out;
+    }
     // (the underside is cut flat a little below the bury depth: nothing is spent on rock nobody will see)
     return base - y > v ? base - y : v;
   }) as HeldField;

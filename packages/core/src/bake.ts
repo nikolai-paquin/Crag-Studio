@@ -65,7 +65,7 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     for (let step = 0; step < 40; step++) {
       const v = f(px + nx * t, py + ny * t, pz + nz * t);
       if (Math.abs(v) < 2e-4) { hit = true; break; }
-      t -= v * 0.8;
+      t -= v * 0.55;
       if (t > o.search || t < -o.search) break;
     }
     // (no fine surface found within reach: the texel takes the level's own surface)

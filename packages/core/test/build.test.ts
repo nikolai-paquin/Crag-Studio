@@ -46,8 +46,8 @@ describe('build', () => {
       const r = { ...defaults(recipe.kind).form, ...recipe.form };
       expect(rock.pieces[0].bounds.min[1]).toBeLessThanOrEqual(-r.bury + 1e-6);
     });
-    it('is mostly flat faces along its beds and joints', () => {
-      expect(flatShare(levels[0], rock.facts.planes)).toBeGreaterThan(0.5);
+    it('keeps a share of its surface along its beds, joints and broken faces', () => {
+      expect(flatShare(levels[0], rock.facts.planes)).toBeGreaterThan(0.2);
     });
     it('builds the same bytes every time, and a preview too', () => {
       expect(fingerprint(build(recipe))).toBe(fingerprint(rock));

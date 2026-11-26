@@ -14,7 +14,7 @@ A rock is one small JSON file, `rocks/<kind>/<id>/recipe.json`, under 2 KB. The 
 | `version` | 1 |
 | `id` | Lower-case words joined by hyphens; the folder's name. |
 | `name` | What the studio shows. |
-| `kind` | `boulder`. The other kinds (`cliff`, `outcrop`, `cave`) arrive with their milestones. |
+| `kind` | `boulder` or `cliff`. The other kinds (`outcrop`, `cave`) arrive with their milestones. |
 | `seed` | A whole number from 0 to 4294967295. Every random choice comes from it. |
 
 Each layer draws its random numbers from its own branch of the seed, so changing one layer does not reshuffle the others.
@@ -23,63 +23,55 @@ Fields are added when the milestone that makes them do something arrives. The fu
 
 ## form: what piece is cut from the rock
 
-| Field | Range (default) | Meaning |
+| Field | Range (default: boulder, cliff) | Meaning |
 |---|---|---|
-| `width` | 0.1 to 12 m (1.6) | How wide the piece is. It is built of whole blocks, so it comes out within about a block of this. |
-| `height` | 0.1 to 12 m (1.1) | How far it stands above the ground line (y = 0). |
-| `depth` | 0.1 to 12 m (1.3) | How far it runs front to back. |
-| `bury` | 0 to 3 m (0.15) | How far it reaches below the ground line, at least. The lowest bed kept is whole, so it usually reaches further. |
+| `width` | 0.1 to 12 m (1.6); cliff 4 to 16 m (10) | How wide the piece is. It is framed by whole blocks, so it comes out within about a block of this. |
+| `height` | 0.1 to 12 m (1.1); cliff 2 to 12 m (7) | How far it stands above the ground line (y = 0). |
+| `depth` | 0.1 to 12 m (1.3); cliff 1 to 6 m (3) | How far it runs front to back. A cliff's face is at z = 0 looking along +z; its depth runs back into the hill. |
+| `bury` | 0 to 3 m (0.15, 0.6) | How far it reaches below the ground line, at least. |
+| `batter` | cliff only, 0 to 30° (5) | How far the face leans back from upright. |
+| `relief` | cliff only, 0 to 1 (0.7) | How much the face stands forward and back: broad swells, pillars between joints that stand forward or back of their neighbours, and tops at different heights. |
 
-The largest of width, height and depth sets the size class, which sets the budgets: under 1 m a **stone**, under 4 m a **boulder**, otherwise a **block**.
+A boulder's largest dimension sets its size class, which sets the budgets: under 1 m a **stone**, under 4 m a **boulder**, otherwise a **block**. A cliff piece is always budgeted as a **cliff**.
 
 ## fabric: how the rock is built
 
-| Field | Range (default) | Meaning |
+| Field | Range (default: boulder, cliff) | Meaning |
 |---|---|---|
-| `beds` | 0.05 to 4 m (0.45) | The thickness of the rock's layers. |
-| `bedVary` | 0 to 1 (0.4) | How unequal the beds are. |
-| `dip` | 0 to 60° (5) | How far the beds are tilted from level. |
-| `strike` | 0 to 180° (20) | The compass line the beds tilt about; the joints turn with it. |
-| `jointA`, `jointB` | 0.1 to 6 m (0.7, 0.9) | The spacing of the two sets of steep joints. |
-| `jointAngle` | 50 to 90° (85) | The angle between the two sets: 90 gives square blocks. |
-| `jointVary` | 0 to 1 (0.4) | How irregular the joint spacing is. |
+| `beds` | 0.05 to 4 m (0.5, 1.5) | The thickness of the rock's layers. |
+| `bedVary` | 0 to 1 (0.5, 0.9) | How unequal the beds are. |
+| `dip` | 0 to 60° (8, 2) | How far the beds are tilted from level. |
+| `strike` | 0 to 180° (20, 4) | The compass line the beds tilt about; the joints turn with it. |
+| `jointA`, `jointB` | 0.1 to 6 m (1.3 and 1.6; 2.2 and 1.3) | The spacing of the two sets of steep joints. On a cliff the first set splits the face into pillars. |
+| `jointAngle` | 50 to 90° (80, 82) | The angle between the two sets. |
+| `jointVary` | 0 to 1 (0.5, 0.9) | How irregular the joint spacing is. |
+| `lean` | 0 to 25° (6, 4) | How far the steep joints lean from upright, each set its own way. 0 gives upright, square-cut blocks. |
+| `wander` | 0 to 1 (0.6, 0.8) | How far the beds and joints wander from flat planes; the joints also swing slowly over several blocks. |
+| `persist` | 0 to 1 (0.3, 0.55) | How often a joint is really there between two blocks. Lower, and blocks join into larger pieces (at most four blocks) with no crack between. |
 
 ## break: what has fallen away
 
-| Field | Range (default) | Meaning |
+| Field | Range (default: boulder, cliff) | Meaning |
 |---|---|---|
-| `loss` | 0 to 1 (0.35) | The share of outer blocks above the ground that have fallen away. |
-| `depth` | 1 to 3 (1) | How many blocks deep the loss may reach. |
-| `rough` | 0 to 1 (0.4) | How rough a face is: a low, broad unevenness in the mesh, and a fine grain in the normal map. |
+| `loss` | 0 to 1 (0.15, 0.25) | The share of outer blocks above the ground that have fallen away. A boulder's block falls only with nothing on top of it. |
+| `depth` | 1 to 3 (1, 2) | How many blocks deep the loss may reach. |
+| `rough` | 0 to 1 (0.4, 0.6) | How broken the faces are: every face is made of the scars of flakes that have come off it, at two sizes, the smaller in patches. 0 leaves smooth faces. |
+| `chips` | 0 to 24 (12, 0) | How many faces the piece is broken to. On a boulder they go all the way round, so with a dozen nothing of the block it was cut from is left. |
+| `chipDepth` | 0 to 1 (0.5, 0.3) | How deep those cuts go (never past two thirds of the way to the middle). |
 
 ## weather
 
-| Field | Range (default) | Meaning |
+| Field | Range (default: boulder, cliff) | Meaning |
 |---|---|---|
-| `round` | 0 to 1 (0.25) | How far edges and corners have weathered round. Corners go first. Rounding finer than the mesh can hold is baked into the maps. |
-| `open` | 0 to 1 (0.3) | How far the joints have opened into cracks. Baked into the maps. |
+| `round` | 0 to 1 (0.3, 0.7) | How far edges and corners have weathered round. Corners go first. Rounding finer than the mesh can hold is baked into the maps. |
+| `open` | 0 to 1 (0.3, 0.8) | How far the joints have opened into cracks. A crack opens and pinches shut along its length. Mostly baked into the maps. |
+| `recess` | 0 to 1 (0.2, 0.3) | How far the few soft beds stand back, leaving the harder ones as ledges. |
 
 ## surface
 
 | Field | Range (default) | Meaning |
 |---|---|---|
-| `colour` | `#rrggbb` (`#9a6a4c`) | The rock's lighter colour. |
-| `colourDark` | `#rrggbb` (`#5b4033`) | Its darker colour, mottled with the lighter one. |
+| `colour`, `colourDark` | `#rrggbb` (`#9a6a4c`, `#5b4033`) | The rock's lighter and darker colours, mottled together. |
 | `tintVary` | 0 to 1 (0.35) | How much one bed or block differs in colour from the next. |
-
-The Natural Textures preset, staining, lichen and moss come with M1 and M5.
-
-## What is built
-
-`build(recipe)` gives a rock with one piece (kits of several come with the cliff kind). A piece has four levels of detail. Each level is a closed mesh (positions, normals, tangents, texture coordinates, indices) with its own four maps:
-
-| Map | Holds |
-|---|---|
-| `colour` | Colour, sRGB. |
-| `normal` | The fine surface's direction in the level's tangent frame, +Y up the picture, as glTF asks. |
-| `orm` | Red ambient occlusion, green roughness, blue metalness. |
-| `height` | Red the fine surface's height about the level's own surface (128 on it; `heightRange` metres either way), green the vein mask (empty until M5), blue the foot mask (255 at and below the ground line, fading out above it). |
-
-Level 0's maps are 512, 1024 or 2048 pixels by size class; each lower level's are half the side of the one above, and the lowest level's are never over 128.
-
-`build(recipe, { quality: 'preview' })` gives one mesh coloured at its vertices, in well under 300 ms, for following a slider.
+| `bands` | 0 to 1 (0.5) | How strong the fine colour bands along the beds are. |
+| `stain` | 0 to 1 (0.5) | How much dark staining runs down the steep faces. |

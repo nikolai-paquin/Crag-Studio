@@ -7,6 +7,7 @@
 - Sandstone bands and stains.
 - `stand()` and `standRock()`; the canyon bench (`npm run bench`); review sheets (`npm run review`).
 - Core's own sine, cosine and length, so Node and every browser build the same bytes.
+- After review (2026-11-26): faces made of the scars of what has broken off them; a boulder broken to a many-sided lump; a wall's face in pillars; joints that lean (`fabric.lean`) and swing.
 
 ## M0, foundation (2026-11-25)
 

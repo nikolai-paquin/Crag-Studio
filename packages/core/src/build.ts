@@ -9,7 +9,7 @@
 import { bake, type Maps } from './bake';
 import { contour, type Solid } from './contour';
 import { closed } from './check';
-import { createField, createGrain, createMass, maxRecess, maxRound, reachOf } from './mass';
+import { createField, createGrain, createMass, maxRecess, maxRound, reachOf, roughReach } from './mass';
 import { createRandom } from './random';
 import { BUDGET, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
 import { simplify } from './simplify';
@@ -58,13 +58,13 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const size = sizeClass(r), { min, max } = mass.bounds;
   const span = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   const h = span / (full ? GRID[size] : size === 'cliff' ? 48 : 40);
-  const round = r.weather.round * maxRound(mass), gap = r.weather.open * Math.min(0.03, 0.012 * Math.min(mass.fam[1].s, mass.fam[2].s)), rough = r.break.rough * 0.03 * Math.min(mass.fam[0].s, mass.fam[1].s, mass.fam[2].s), recess = r.weather.recess * maxRecess(mass);
+  const round = r.weather.round * maxRound(mass), gap = r.weather.open * Math.min(0.03, 0.012 * Math.min(mass.fam[1].s, mass.fam[2].s)), rough = r.break.rough, recess = r.weather.recess * maxRecess(mass);
   // The mesh is cut from a field that keeps only what the grid can hold: rounding finer than a cube, and the cracks
   // along the joints, are left to the maps.
   const reach = Math.min(reachOf(mass), 0.3);
   const coarse = createField(mass, { round: round >= 0.75 * h ? round : 0, gap: gap >= 2.5 * h ? gap : 0, recess, rough });
   const fine = createField(mass, { round, gap, recess, rough, reach }), grain = createGrain(mass, r.break.rough * 0.0012, r.surface.bands * 0.003);
-  const pad = 2 * h + rough;
+  const pad = 2 * h + roughReach(mass, rough);
   const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
   if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
   mark('contour');
