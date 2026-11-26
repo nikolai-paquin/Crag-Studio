@@ -97,8 +97,9 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     for (let k = 1; k <= 3; k++) { const d = (o.reach * k) / 3, v = f(qx + gx * d, qy + gy * d, qz + gz * d); shut += Math.max(0, d - v) / d; }
     const ao = Math.max(0, 1 - 0.95 * (shut / 3));
     o.shade(qx - gx * 0.002, qy - gy * 0.002, qz - gz * 0.002, gx, gy, gz, rgb);
-    // (a little of the hollows' shade goes into the colour too: dust and damp gather there)
-    const dirt = 0.72 + 0.28 * ao;
+    // (only a little of the hollows' shade goes into the colour, for the dust and damp that gather there: the
+    // occlusion map already dims the sky's light in them, and darkening both made shaded rock near black)
+    const dirt = 0.9 + 0.1 * ao;
     colour[i * 4] = toSrgb8(rgb[0] * dirt); colour[i * 4 + 1] = toSrgb8(rgb[1] * dirt); colour[i * 4 + 2] = toSrgb8(rgb[2] * dirt); colour[i * 4 + 3] = 255;
     orm[i * 4] = Math.round(255 * ao); orm[i * 4 + 1] = Math.round(255 * rgb[3]); orm[i * 4 + 2] = 0; orm[i * 4 + 3] = 255;
     const foot = qy <= 0 ? 1 : qy >= o.foot ? 0 : 1 - (qy / o.foot) * (qy / o.foot) * (3 - (2 * qy) / o.foot);

@@ -11,6 +11,23 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-25 · **After your three notes on M1: lighting, the brick-like wall, the grid on the boulder. The gate passes (295 checks). The M1 gate stays open.**
+
+  **Look at:** the two pieces in the studio (`npm run dev`: Sandstone boulder, Canyon wall), and the bench (`npm run bench`). `loop/shots/review-m1.png` is redrawn, but its canyon viewpoints are still poor (most look at shaded ground a few metres off); the live bench is the better judge for now.
+
+  **Lighting.** The land does not cast shadows with a shadow map; it works out, per fragment, whether the sun clears the land's skyline. That is now spliced into the pieces' materials in the bench, the way Terrain does it for its own loose stones, so a piece in the land's shadow is in shadow (`?shade=none` turns it off to compare). With that in and the maps off (`?plain`), the pieces sit close to the land's tone, which showed the remaining darkness was mine: the bake darkened hollows in the colour map and again in the occlusion map, and the rock's average colour sat well below the recipe's. Both corrected. In sun the pieces are now in the land's tonal range; in deep shade, stacked ledges still read darker than the slope behind them.
+
+  **The wall.** It was built as courses: every bed its own slab, every joint through every bed, whole rectangles falling out. Now:
+  - the rock is carved back to a curved face (ribs and bays a few metres across, leaning by its batter) that cuts across beds and joints alike;
+  - beds are about three times thicker, and thin bedding is only colour and fine relief;
+  - joints stop and start (`fabric.persist`): where one is missing, the blocks either side are one piece, up to four blocks, so pieces come in mixed sizes and shapes and fall whole;
+  - beds and joints wander more.
+  What the picture shows: a massive wall of a few thick beds with one or two large pieces fallen from it and hairline cracks, its outline no longer a grid. It is plainer than before, its steps where pieces fell are still square-cut, and its ends are flat cuts. It does not look like brickwork; whether it looks like sandstone is yours to say.
+
+  **The grid on the boulder.** It was every joint and bed parting drawn as a crack along its whole length at one bold width. Joints inside a boulder are now mostly missing (`persist` 0.3), and a crack is at most a third as wide and opens and pinches shut along its length. The picture shows a faceted block with soft bands and one short crack, no grid. It is smooth, close to plastic: it has no small-scale surface breakage yet.
+
+  **Not done:** `docs/RECIPE.md` still lacks the fields added in M1 (now also `persist`); the review sheet's viewpoints; everything listed as not checked in the entry below.
+
 - 2026-11-25 · **M1: one sandstone boulder and one cliff piece, stood in Terrain's first canyon. The gate passes (295 checks). It does not look like rock from walking height yet; this entry says where it stands and why.**
 
   **Open:** `loop/shots/review-m1.png` (the review sheet: each row a place in the canyon, the land as Terrain alone draws it beside the same view with Crag's pieces; the last row the two pieces by themselves). Live: `npm run bench`, then http://localhost:5214 (Terrain's first canyon by Terrain's own renderer, 400 cliff pieces and 27 boulders stood round a steep place near the middle; drag to look, WASD to walk; `?pieces=none` shows the land alone). The pieces in the studio: `npm run dev`, Sandstone boulder and Canyon wall.
@@ -88,6 +105,9 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
   **Downloaded:** the npm packages the plan listed, at Foliage's versions, except `meshoptimizer`, which was not needed. Playwright's Chromium was already on the machine. Nothing else.
 
 ## From the owner
+
+- 2026-11-25 · "Give the pieces the land's lighting in the bench." Done: see the entry of the same date under "For the owner".
+- 2026-11-25 · "The canyon wall looks way too blocky and man made. It looks like a stack of bricks, no natural stone." And, of the boulder, with a picture: "what is this grid pattern that does not look like rock at all". Both worked on: same entry.
 
 - 2026-11-25 · On M1's question, whether Terrain should leave off its own rock relief where Crag's pieces stand: "Yes, draft that ask" (in the session). Drafted as `docs/TERRAIN-ASK-RELIEF.md`, a prompt to paste into a session in the Terrain repo; nothing in Terrain was touched. The M1 review itself is still open.
 

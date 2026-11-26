@@ -99,12 +99,15 @@ export function createRock(rock: Rock): RockObject {
 /**
  * Many copies of one built rock, stood about a land: each its own object with its levels of detail, all sharing the
  * rock's geometry, materials and maps. `places` gives each copy's position, turn about the upright and scale.
+ * `dress`, if given, is handed each level's material once before it is used, for a scene that lights its own way
+ * (a land's shadow, say) to splice that in.
  */
-export function standRock(rock: Rock, places: readonly { x: number; y: number; z: number; turn: number; scale: readonly [number, number, number] }[]): THREE.Group & { dispose(): void } {
+export function standRock(rock: Rock, places: readonly { x: number; y: number; z: number; turn: number; scale: readonly [number, number, number] }[], dress?: (material: THREE.MeshStandardMaterial) => void): THREE.Group & { dispose(): void } {
   const group = new THREE.Group() as THREE.Group & { dispose(): void };
   group.name = `${rock.id} stood`;
   const piece = rock.pieces[0], levels = piece.levels.map(meshOf);
   const span = Math.hypot(piece.bounds.max[0] - piece.bounds.min[0], piece.bounds.max[1] - piece.bounds.min[1], piece.bounds.max[2] - piece.bounds.min[2]);
+  if (dress) for (const l of levels) dress(l.looks.lit as THREE.MeshStandardMaterial);
   for (const p of places) {
     const lod = new THREE.LOD(), size = span * Math.max(p.scale[0], p.scale[1], p.scale[2]);
     levels.forEach((l, i) => { const m = new THREE.Mesh(l.mesh.geometry, l.looks.lit); m.castShadow = m.receiveShadow = true; lod.addLevel(m, i === 0 ? 0 : size * 6 * 2.2 ** (i - 1)); });

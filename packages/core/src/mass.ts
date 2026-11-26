@@ -55,6 +55,11 @@ export interface Mass {
   bounds: { min: V; max: V };
   /** Flat cuts that break corners off: the rock lies where n . p <= d for every one. */
   chips: { n: V; d: number }[];
+  /** For each block, which of its three far sides has no joint: bit f set means the block and the next one along
+   * family f are one piece of rock (no crack between them, and they fall together or not at all). */
+  heal: Uint8Array;
+  /** A cliff's face: a curved surface the rock is carved back to (null for other kinds). */
+  face: { batter: number; swell: number; seed: number } | null;
   /** The piece's flat underside: no rock below this height (a little under its bury depth). */
   base: number;
   /** How far each family's planes wander from flat, metres. */
@@ -69,6 +74,14 @@ const indexOf = (f: Family, t: number) => {
   const k = Math.floor(t / f.s);
   return t < planeAt(f, k) ? k - 1 : t >= planeAt(f, k + 1) ? k + 1 : k;
 };
+
+/** How far forward (along +z) a cliff's face stands at a place across it (x) and up it (y), metres: its lean, and
+ * broad swells of two sizes, the larger a few metres across and taller than wide. */
+export function frontAt(face: NonNullable<Mass['face']>, x: number, y: number): number {
+  // (the larger swell is sharpened on its outward side, so buttresses stand as rounded ribs between wider bays)
+  const broad = vnoise(x / 4.2, y / 9, 0.37, face.seed), rib = broad > 0 ? broad * (1.6 - 0.6 * broad) : broad;
+  return -face.batter * (y > 0 ? y : 0) + face.swell * (1.3 * rib + 0.4 * vnoise(x / 1.7, y / 2.6, 5.11, face.seed));
+}
 
 /** Builds the mass for a recipe: its three plane families and which blocks are rock. */
 export function createMass(r: Recipe, seed: number): Mass {
@@ -113,17 +126,19 @@ export function createMass(r: Recipe, seed: number): Mass {
   const keep = new Uint8Array(count);
   const id = (i: number, j: number, k: number) => i + n0 * (j + n1 * k);
   const mid = (f: number, i: number) => (planes[f][i + EDGE] + planes[f][i + EDGE + 1]) / 2;
-  const centreY = new Float32Array(count), centreZ = new Float32Array(count);
+  const centreY = new Float32Array(count), centreZ = new Float32Array(count), behind = new Float32Array(count);
   const floor = y0 - 0.85 * fam[0].s;
   let best = -1, bestD = Infinity;
-  // (a cliff's face is not a plane: it leans back by its batter and stands forward and back in broad swells)
-  const batter = cliff ? (sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD)) : 0, swell = cliff ? (form.relief ?? 0) * 0.8 * Math.max(fabric.jointA, fabric.jointB) : 0, swellSeed = (seed ^ 0x4cf5ad43) | 0;
+  // A cliff's face is not a plane and not a wall of blocks: the rock is carved back to a curved surface that leans by
+  // its batter and stands forward and back in broad swells (buttresses and bays), cutting across beds and joints
+  // alike, as a massive sandstone face does. Blocks then fall from behind that surface.
+  const face = cliff ? { batter: sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD), swell: (form.relief ?? 0) * 0.55 * Math.max(fabric.jointA, fabric.jointB), seed: (seed ^ 0x4cf5ad43) | 0 } : null;
+  const frontOf = (x: number, y: number) => (face ? frontAt(face, x, y) : 0);
   for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
     const p = at(mid(0, i), mid(1, j), mid(2, k));
     let d: number;
     if (cliff) {
-      const front = -batter * Math.max(0, p[1]) + swell * vnoise(p[0] / 3.1, p[1] / 4.3, 0.5, swellSeed);
-      const inside = Math.abs(p[0]) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= front;
+      const inside = Math.abs(p[0]) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= z1;
       // (the middle block is the one nearest the foot of the face's middle)
       d = inside ? 0.2 + 0.01 * hyp(p[0], p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
     } else {
@@ -136,24 +151,49 @@ export function createMass(r: Recipe, seed: number): Mass {
     }
     centreY[id(i, j, k)] = p[1];
     centreZ[id(i, j, k)] = p[2];
+    behind[id(i, j, k)] = frontOf(p[0], p[1]) - p[2];
     if (d <= 1) keep[id(i, j, k)] = 1;
     if (d < bestD) { bestD = d; best = id(i, j, k); }
   }
   keep[best] = 1; // (a piece smaller than one block is that one block)
 
-  // Loss: outer blocks above the ground fall away, one pass per block of depth.
+  // Joints do not all run through: where one is missing, the blocks either side are one piece of rock. A joint
+  // is there with the chance `persist` (a bed's parting a little more often), so pieces come in many sizes and
+  // shapes, not as courses of equal bricks (the persistence of joints: International Society for Rock Mechanics,
+  // "Suggested methods for the quantitative description of discontinuities in rock masses", 1978).
+  const heal = new Uint8Array(count), persist = fabric.persist ?? 1, group = new Int32Array(count).map((_, c) => c), members = new Uint8Array(count).fill(1);
+  const rootOf = (c: number) => { while (group[c] !== c) { group[c] = group[group[c]]; c = group[c]; } return c; };
+  const NEXT = [1, n0, n0 * n1], SIZE = [n0, n1, n2];
+  if (persist < 1) for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
+    const c = id(i, j, k), at3 = [i, j, k];
+    for (let f = 0; f < 3; f++) {
+      if (at3[f] + 1 >= SIZE[f] || unit3(i + lo[0], j + lo[1], k + lo[2], (seed ^ Math.imul(f + 1, 0x7f4a7c15)) | 0) < (f ? persist : Math.min(1, persist + 0.25))) continue;
+      // (a piece is at most four blocks: left unchecked, missing joints would link the whole mass into one)
+      const a = rootOf(c), b = rootOf(c + NEXT[f]);
+      if (a !== b && members[a] + members[b] > 4) continue;
+      heal[c] |= 1 << f;
+      if (a !== b) { group[b] = a; members[a] += members[b]; }
+    }
+  }
+
+  // Loss: pieces above the ground fall away, one pass per block of depth. From a boulder, the outer ones; from a
+  // cliff, those just behind its face, never the last layer at its back (its back is in the hill, and a hole right
+  // through would show it). A piece of several blocks falls whole, as far as it lies within reach of the face.
   const NB = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   const has = (i: number, j: number, k: number) => i >= 0 && j >= 0 && k >= 0 && i < n0 && j < n1 && k < n2 && keep[id(i, j, k)] === 1;
+  const stepBack = fam[2].s;
   for (let pass = 0; pass < r.break.depth; pass++) {
-    const gone: number[] = [];
+    const within = (c: number) => keep[c] === 1 && c !== best && centreY[c] > 0 && (!cliff || (behind[c] < (pass + 1.1) * stepBack && centreZ[c] > z0 + 1.2 * stepBack));
+    const falls = new Set<number>();
     for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
       const c = id(i, j, k);
-      // (only what stands above the ground can fall; and from a cliff, only from its front half: its back is in the hill)
-      if (!keep[c] || c === best || centreY[c] <= 0 || (cliff && centreZ[c] < -0.5 * form.depth)) continue;
-      if (NB.every(([a, b, d]) => has(i + a, j + b, k + d))) continue;
-      if (unit3(i + lo[0], j + lo[1], k + lo[2], (seed ^ Math.imul(pass + 1, 0x6b43a9b5)) | 0) < r.break.loss * 0.6) gone.push(c);
+      if (!within(c)) continue;
+      const bare = cliff && pass === 0 ? behind[c] < 0.6 * stepBack : !NB.every(([a, b, d]) => has(i + a, j + b, k + d));
+      if (!bare) continue;
+      const g = rootOf(c), gi = g % n0, gj = Math.floor(g / n0) % n1, gk = Math.floor(g / (n0 * n1));
+      if (unit3(gi + lo[0], gj + lo[1], gk + lo[2], (seed ^ Math.imul(pass + 1, 0x6b43a9b5)) | 0) < r.break.loss * 0.6) falls.add(g);
     }
-    for (const c of gone) keep[c] = 0;
+    if (falls.size) for (let c = 0; c < count; c++) if (within(c) && falls.has(rootOf(c))) keep[c] = 0;
   }
 
   // Blocks that touch only along an edge or at a corner would pinch the surface there (it would no longer be the
@@ -214,7 +254,7 @@ export function createMass(r: Recipe, seed: number): Mass {
     const rx = dir[0] * half[0], ry = dir[1] * half[1], rz = dir[2] * half[2], reach = Math.sqrt(rx * rx + ry * ry + rz * rz);
     chips.push({ n: dir, d: dir[0] * c[0] + dir[1] * c[1] + dir[2] * c[2] + reach * (1 - (r.break.chipDepth ?? 0.3) * (0.25 + 0.75 * unit1(3, s2))) });
   }
-  const w = fabric.wander ?? 0, wander: [number, number, number] = [0.22 * w * fam[0].s, 0.13 * w * fam[1].s, 0.13 * w * fam[2].s];
+  const w = fabric.wander ?? 0, wander: [number, number, number] = [0.2 * w * Math.min(fam[0].s, fam[1].s), 0.2 * w * fam[1].s, 0.2 * w * fam[2].s];
   // (most beds are hard and a few soft, so the soft ones show as separate recesses, not as steps at every bed)
   const hard = new Float64Array(planes[0].length);
   // (multiplied out, not raised to a power: a power's last bit can differ from one JavaScript engine to the next)
@@ -222,7 +262,7 @@ export function createMass(r: Recipe, seed: number): Mass {
   for (let a = 0; a < 3; a++) { const grow = wander[0] + wander[1] + wander[2]; min[a] -= grow; max[a] += grow; }
   const base = -(form.bury + Math.max(0.02, 0.03 * form.height));
   min[1] = Math.max(min[1], base);
-  return { fam, lo, dim, planes, keep, kept: queue.length, thin, bounds: { min, max }, chips, base, wander, hard, seed };
+  return { fam, lo, dim, planes, keep, kept: queue.length, thin, bounds: { min, max }, chips, heal, face, base, wander, hard, seed };
 }
 
 /** A field over space: negative inside the rock, positive outside, about the distance to the surface near it. */
@@ -268,12 +308,13 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
   const [f0, f1, f2] = m.fam, [p0, p1, p2] = m.planes, [l0, l1, l2] = m.lo, [d0, d1, d2] = m.dim, keep = m.keep, hard = m.hard;
   const top = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.25 * top), deep = Math.min(0.5 * top, 4 * g), recess = Math.min(o.recess, maxRecess(m));
   const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, o.reach ?? 0, 0.1 * top));
-  const waveLow = 1 / (0.6 * Math.min(f0.s, f1.s, f2.s)), seedA = (m.seed ^ 0x1b873593) | 0;
+  const waveLow = 1 / (0.6 * Math.min(f0.s, f1.s, f2.s)), seedA = (m.seed ^ 0x1b873593) | 0, seedK = (m.seed ^ 0x45d9f3b3) | 0, crackWave = 1 / (0.35 * Math.min(f1.s, f2.s));
   const chips = m.chips, fillet = Math.max(r, 0.004), drift = new Float64Array(3), base = m.base;
   let held = false;
   // For each family: the block slabs within reach of the point (its own first), each with its index and distance.
   const idx = [new Int32Array(LIST), new Int32Array(LIST), new Int32Array(LIST)], dist = [new Float64Array(LIST), new Float64Array(LIST), new Float64Array(LIST)];
-  const cnt = [0, 0, 0];
+  const cnt = [0, 0, 0], low = [0, 0, 0];
+  const heal = m.heal, face = m.face;
   const near = (f: number, fam: Family, p: Float64Array, lo: number, n: number, t: number): boolean => {
     let k = Math.floor(t / fam.s) - lo + EDGE;
     if (k < 1 || k > n + 2 * EDGE - 2) return false;
@@ -282,6 +323,7 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
     I[0] = k - EDGE; D[0] = 0;
     let c = 1;
     for (let j = k - 1, d = below, e = 0; d < M && j >= 0 && e < 4; j--, e++) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
+    low[f] = c - 1;
     for (let j = k + 1, d = above, e = 0; d < M && j < p.length - 1 && e < 4; j++, e++) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
     cnt[f] = c;
     return true;
@@ -308,7 +350,11 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
             if (d < other) other = d;
             if (own) { if (!b && !c) { if (qa < e0) e0 = qa; } else if (!a && !c) { if (qb < e1) e1 = qb; } else if (!a && !b && qc < e2) e2 = qc; }
           } else if (own && a + b + c > 0) {
-            if (!b && !c) { if (qa < joint) joint = qa; } else if (!a && !c) { if (qb < joint) joint = qb; } else if (!a && !b && qc < joint) joint = qc;
+            // (rock next door: a crack lies between, unless the joint is missing there)
+            const cell = i + d0 * (j + d1 * k), mine = oi + d0 * (oj + d1 * ok);
+            if (!b && !c) { if ((a === 1 && low[0] > 0 ? !(heal[cell] & 1) : a === low[0] + 1 && !(heal[mine] & 1)) && qa < joint) joint = qa; }
+            else if (!a && !c) { if ((b === 1 && low[1] > 0 ? !(heal[cell] & 2) : b === low[1] + 1 && !(heal[mine] & 2)) && qb < joint) joint = qb; }
+            else if (!a && !b) { if ((c === 1 && low[2] > 0 ? !(heal[cell] & 4) : c === low[2] + 1 && !(heal[mine] & 4)) && qc < joint) joint = qc; }
           }
         }
       }
@@ -323,8 +369,18 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
       }
     } else v = Math.sqrt(other);
     if (recess > 0) v += recess * (1 - hard[oi + EDGE]);
-    // (a crack: a notch along the joint, as wide as `gap` at the surface and closing by `deep`)
-    if (g > 0 && own && joint < g && v > -deep) { const notch = g * (1 + v / deep) * 0.5 - joint; if (notch > v) v = notch; }
+    // (a crack: a notch along the joint, at most as wide as `gap` at the surface and closing by `deep`)
+    if (g > 0 && own && joint < g && v > -deep) {
+      // (a crack is not a ruled line: it opens and pinches shut along its length, and is hair-thin for much of it)
+      const open = vnoise(x * crackWave, y * crackWave, z * crackWave, seedK) * 1.3 + 0.25, wide = g * (open < 0 ? 0 : open > 1 ? 1 : open);
+      const notch = wide * (1 + v / deep) * 0.5 - joint;
+      if (notch > v) v = notch;
+    }
+    if (face) {
+      // (carved back to the cliff's curved face, the cut joined to the rest by the same small fillet as a broken corner)
+      const cut = z - frontAt(face, x, y), gapTo = cut > v ? cut - v : v - cut;
+      v = (cut > v ? cut : v) + (gapTo < fillet ? ((fillet - gapTo) * (fillet - gapTo)) / (4 * fillet) : 0);
+    }
     for (let i = 0; i < chips.length; i++) {
       const c = chips[i], cut = c.n[0] * x + c.n[1] * y + c.n[2] * z - c.d, gapTo = cut > v ? cut - v : v - cut;
       v = (cut > v ? cut : v) + (gapTo < fillet ? ((fillet - gapTo) * (fillet - gapTo)) / (4 * fillet) : 0);

@@ -4,3 +4,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 
 2026-11-25 · T-001 to T-004 · main session (no subagent) · pass · gate passed, 183 checks · M0 built in one sitting; review gate opened
 2026-11-25 · T-101 to T-106 · main session (no subagent) · pass · gate passed, 295 checks · M1 built; review gate opened
+2026-11-25 · T-107 · main session (no subagent) · pass · gate passed, 295 checks · owner's notes on M1: land's shadow on the pieces, carved cliff face, joints that stop and start, hairline cracks

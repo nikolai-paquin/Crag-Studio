@@ -58,7 +58,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const size = sizeClass(r), { min, max } = mass.bounds;
   const span = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   const h = span / (full ? GRID[size] : size === 'cliff' ? 48 : 40);
-  const round = r.weather.round * maxRound(mass), gap = r.weather.open * 0.035, rough = r.break.rough * 0.03 * Math.min(mass.fam[0].s, mass.fam[1].s, mass.fam[2].s), recess = r.weather.recess * maxRecess(mass);
+  const round = r.weather.round * maxRound(mass), gap = r.weather.open * Math.min(0.03, 0.012 * Math.min(mass.fam[1].s, mass.fam[2].s)), rough = r.break.rough * 0.03 * Math.min(mass.fam[0].s, mass.fam[1].s, mass.fam[2].s), recess = r.weather.recess * maxRecess(mass);
   // The mesh is cut from a field that keeps only what the grid can hold: rounding finer than a cube, and the cracks
   // along the joints, are left to the maps.
   const reach = Math.min(reachOf(mass), 0.3);

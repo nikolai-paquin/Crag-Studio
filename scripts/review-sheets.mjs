@@ -73,9 +73,9 @@ const html = `<!doctype html><meta charset="utf-8"><style>
   .none { display: grid; place-content: center; text-align: center; background: #16171a; color: #5c6068; } small { font-size: 11px; }
   figcaption { color: #8a8f98; font-size: 12px; padding: 2px 2px 0; } b { color: #cf7a5c; font-weight: 500; }
 </style>
-<h1>Crag review sheet, M${milestone}: Terrain's first canyon from walking height (eye 1.7 m, ${light} light)</h1>
+<h1>Crag review sheet, M${milestone}: Terrain's first canyon from walking height or a little above it (${light} light)</h1>
 <p>${stats.cliffs} cliff pieces and ${stats.boulders} boulders stood within reach. Terrain's drawn surface stands up to ${stats.lifted.toFixed(1)} m off its height grid on steep rock. Commit ${commit}.</p>
-${rows.map((r) => `<div class="row">${tile(r.reference ? data(r.reference) : null, `<b>${r.name}</b> · reference`)}${tile(data(r.land), 'the land as Terrain alone draws it')}${tile(data(r.rock), `with Crag's pieces · x ${r.spot.x.toFixed(0)}, z ${r.spot.z.toFixed(0)}, facing ${r.spot.turn.toFixed(0)}°`)}</div>`).join('\n')}
+${rows.map((r) => `<div class="row">${tile(r.reference ? data(r.reference) : null, `<b>${r.name}</b> · reference`)}${tile(data(r.land), 'the land as Terrain alone draws it')}${tile(data(r.rock), `with Crag's pieces · x ${r.spot.x.toFixed(0)}, z ${r.spot.z.toFixed(0)}, facing ${r.spot.turn.toFixed(0)}°${r.spot.lift ? `, eye ${r.spot.lift} m above walking height` : ''}`)}</div>`).join('\n')}
 ${pieces.length ? `<div class="row">${pieces.map((p) => tile(data(p), `the piece by itself, in the studio: ${p.split('/').pop().replace('.png', '')}`)).join('')}</div>` : ''}`;
 const sheetPage = await (await browser.newContext({ viewport: { width: 1512, height: 900 }, deviceScaleFactor: 1 })).newPage();
 await sheetPage.setContent(html);

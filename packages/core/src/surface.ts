@@ -26,7 +26,9 @@ export function createShade(r: Recipe, m: Mass): Shade {
   const bedN = m.fam[0].n, along = m.fam[1].n;
   return (x, y, z, nx, ny, nz, out) => {
     blockAt(m, x, y, z, block);
-    const mottle = 0.5 + 0.22 * vnoise(x * 2.1, y * 2.1, z * 2.1, s1) + 0.12 * vnoise(x * 7.3, y * 7.3, z * 7.3, s2);
+    // (the rock is mostly its lighter colour, the darker one coming through in patches and bands: so its average sits
+    // near the colour the recipe names, which is also the land's own rock colour)
+    const mottle = 0.72 + 0.22 * vnoise(x * 2.1, y * 2.1, z * 2.1, s1) + 0.12 * vnoise(x * 7.3, y * 7.3, z * 7.3, s2);
     const bed = unit1(block[0], s3) - 0.5, piece = unit3(block[0], block[1], block[2], s3) - 0.5;
     // (the laminae: height through the bed, tilted by the bed's own angle, read at two thicknesses)
     const t = bedN[0] * x + bedN[1] * y + bedN[2] * z + (unit1(block[0], s4) - 0.5) * 0.5 * (along[0] * x + along[1] * y + along[2] * z);
@@ -39,7 +41,7 @@ export function createShade(r: Recipe, m: Mass): Shade {
     // (stains: only on steep faces, in streaks that run down)
     const steep = 1 - Math.min(1, Math.abs(ny) * 1.6), streak = vnoise(x * 5.1 + nz * 3, y * 0.45, z * 5.1 + nx * 3, s5) * 0.6 + vnoise(x * 13, y * 1.1, z * 13, s2) * 0.4;
     const stained = stain * steep * Math.min(1, Math.max(0, (streak + 0.15) * 2.4));
-    for (let c = 0; c < 3; c++) out[c] = (dark[c] + (light[c] - dark[c]) * k) * gain * (1 - 0.55 * stained);
+    for (let c = 0; c < 3; c++) out[c] = (dark[c] + (light[c] - dark[c]) * k) * gain * (1 - 0.4 * stained);
     out[3] = Math.min(1, Math.max(0.55, 0.88 - 0.1 * (k - 0.5) - 0.12 * stained));
   };
 }
