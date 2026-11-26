@@ -10,6 +10,10 @@
 // - G. M. Nielson, "Dual marching cubes" (IEEE Visualization 2004), and S. Schaefer, T. Ju and J. Warren, "Manifold
 //   dual contouring" (IEEE TVCG, 2007): a cube crossed by two separate sheets of surface gets a vertex for each, so
 //   two sheets never share a vertex and every edge of the mesh has exactly two triangles.
+// - Where two sheets of surface touch along an edge or at a point (two blocks meeting corner to corner, a groove
+//   closing to nothing), the mesh there is parted: the vertex is given once to each sheet, so every edge again has
+//   exactly two triangles (A. Guéziec, G. Taubin, F. Lazarus and B. Horn, "Cutting and stitching: converting sets of
+//   polygons to manifold surfaces", IEEE TVCG, 2001).
 // - The eigenvectors by Jacobi's rotations (C. G. J. Jacobi, 1846), the standard method for small symmetric matrices.
 import type { Field } from './mass';
 
@@ -175,7 +179,7 @@ export function contour(field: Field, min: readonly number[], max: readonly numb
     if (!(val[Math.floor(ekey[s] / 3)] < 0)) { const t = a; a = d; d = t; const u = b; b = c; c = u; }
     if (flat(a, b, c, d) >= flat(b, c, d, a) - 1e-9) tris.push(a, b, c, a, c, d); else tris.push(b, c, d, b, d, a);
   }
-  return largest({ positions: Float64Array.from(verts), indices: Uint32Array.from(tris) });
+  return largest(part({ positions: Float64Array.from(verts), indices: Uint32Array.from(tris) }));
 }
 
 /** The largest connected part of a mesh (by triangles), with unused vertices dropped. */
@@ -198,4 +202,93 @@ export function largest(m: Solid): Solid {
     }
   }
   return { positions: Float64Array.from(pos), indices: Uint32Array.from(idx) };
+}
+
+/**
+ * Parts a mesh wherever sheets of surface touch along an edge or at a point, so that every edge has two triangles
+ * and every vertex one fan. Round an edge with more than two triangles, each is matched with the one next to it on
+ * its rock side: the two then wrap one body of rock, and bodies that only touched are left as separate surfaces.
+ * (Where that leaves one sheet folded back on itself along the edge, the match is made across the air side there
+ * instead, which parts it.) Vertices are then given once to each fan of triangles round them. The triangles and
+ * their order do not change.
+ */
+export function part(m: Solid): Solid {
+  const P = m.positions, T = m.indices, nv = P.length / 3, nt = T.length / 3;
+  // Every edge's triangles, by its two vertices (lower number first).
+  const edges = new Map<number, number[]>();
+  const keyOf = (corner: number) => { const t = Math.floor(corner / 3), a = T[corner], b = T[t * 3 + (corner % 3 + 1) % 3]; return a < b ? a * nv + b : b * nv + a; };
+  for (let i = 0; i < nt * 3; i++) { const key = keyOf(i), list = edges.get(key); if (list) list.push(i); else edges.set(key, [i]); }
+  const busy: [number, { corner: number; angle: number; forward: boolean }[]][] = [];
+  for (const [key, list] of edges) {
+    if (list.length <= 2) continue;
+    const a = Math.floor(key / nv), b = key % nv;
+    let ex = P[b * 3] - P[a * 3], ey = P[b * 3 + 1] - P[a * 3 + 1], ez = P[b * 3 + 2] - P[a * 3 + 2];
+    const el = Math.hypot(ex, ey, ez) || 1;
+    ex /= el; ey /= el; ez /= el;
+    // (two directions square to the edge, to measure each triangle's angle round it)
+    let ux = Math.abs(ex) < 0.9 ? 0 : ey, uy = Math.abs(ex) < 0.9 ? -ez : -ex, uz = Math.abs(ex) < 0.9 ? ey : 0;
+    const ul = Math.hypot(ux, uy, uz) || 1;
+    ux /= ul; uy /= ul; uz /= ul;
+    const wx = ey * uz - ez * uy, wy = ez * ux - ex * uz, wz = ex * uy - ey * ux;
+    busy.push([key, list.map((corner) => {
+      const t = Math.floor(corner / 3), third = T[t * 3 + (corner % 3 + 2) % 3];
+      const dx = P[third * 3] - P[a * 3], dy = P[third * 3 + 1] - P[a * 3 + 1], dz = P[third * 3 + 2] - P[a * 3 + 2];
+      // (a triangle that runs a to b has its rock on the side of falling angle; one that runs b to a, of rising angle)
+      return { corner, angle: Math.atan2(dx * wx + dy * wy + dz * wz, dx * ux + dy * uy + dz * uz), forward: T[corner] === a };
+    }).sort((p, q) => p.angle - q.angle || p.corner - q.corner)]);
+  }
+  if (!busy.length) {
+    // (no edge is crowded; a vertex may still hold two fans, which the pass below parts)
+    let simple = true;
+    for (const list of edges.values()) if (list.length !== 2) { simple = false; break; }
+    if (!simple) return m;
+  }
+  const airSide = new Set<number>(), cornerOf = (t: number, v: number) => t * 3 + (T[t * 3] === v ? 0 : T[t * 3 + 1] === v ? 1 : 2);
+  let out = m;
+  for (let round = 0; round < 4; round++) {
+    // mate[t*3+c]: the triangle across the edge that leaves corner c of triangle t.
+    const mate = new Int32Array(nt * 3).fill(-1);
+    for (const list of edges.values()) if (list.length === 2) { mate[list[0]] = Math.floor(list[1] / 3); mate[list[1]] = Math.floor(list[0] / 3); }
+    for (const [key, around] of busy) {
+      const step = airSide.has(key) ? 1 : -1, n = around.length;
+      for (let i = 0; i < n; i++) {
+        if (!around[i].forward) continue;
+        // (the nearest triangle on that side that runs the other way and is not yet matched)
+        for (let k = 1; k < n; k++) {
+          const o = around[(i + step * k + n * k) % n];
+          if (o.forward || mate[o.corner] >= 0) continue;
+          mate[around[i].corner] = Math.floor(o.corner / 3); mate[o.corner] = Math.floor(around[i].corner / 3);
+          break;
+        }
+      }
+    }
+    // Fans: the corners at a vertex that are joined through matched edges are one vertex.
+    const parent = new Int32Array(nt * 3).map((_, i) => i);
+    const find = (i: number) => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+    for (let t = 0; t < nt; t++) for (let c = 0; c < 3; c++) {
+      const o = mate[t * 3 + c];
+      if (o < 0) continue;
+      parent[find(cornerOf(o, T[t * 3 + c]))] = find(t * 3 + c);
+      parent[find(cornerOf(o, T[t * 3 + (c + 1) % 3]))] = find(t * 3 + (c + 1) % 3);
+    }
+    const id = new Int32Array(nt * 3).fill(-1), pos: number[] = [], idx = new Uint32Array(nt * 3);
+    for (let i = 0; i < nt * 3; i++) {
+      const r = find(i);
+      if (id[r] < 0) { id[r] = pos.length / 3; pos.push(P[T[r] * 3], P[T[r] * 3 + 1], P[T[r] * 3 + 2]); }
+      idx[i] = id[r];
+    }
+    if (pos.length === P.length && !busy.length) return m;
+    out = { positions: Float64Array.from(pos), indices: idx };
+    // Any edge still crowded is one sheet touching itself: match it the other way and part again.
+    const count = pos.length / 3, used = new Set<number>();
+    let again = false;
+    for (let i = 0; i < nt * 3; i++) {
+      const k = idx[i] * count + idx[Math.floor(i / 3) * 3 + (i % 3 + 1) % 3];
+      if (!used.has(k)) { used.add(k); continue; }
+      const key = keyOf(i);
+      if (!airSide.has(key)) { airSide.add(key); again = true; }
+    }
+    if (!again) break;
+  }
+  return out;
 }

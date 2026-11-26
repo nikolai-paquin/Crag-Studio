@@ -3,15 +3,15 @@
 //   recipe -> mass (blocks kept and lost) -> field -> contour (dense closed mesh)
 //          -> simplify to each level's triangle budget -> unwrap -> bake that level's maps
 //
-// Each level has maps of its own, half the side of the level above (so all four cost a third more than level 0's
-// alone): a level of 80 triangles could not keep its outline if it had to keep level 0's chart seams.
+// Each level has maps of its own, half the side of the level above (so all four cost about a third more than level
+// 0's alone): a level of 80 triangles could not keep its outline if it had to keep level 0's chart seams.
 // A preview skips the levels and the maps: one mesh, coloured at its vertices, quick enough to follow a slider.
 import { bake, type Maps } from './bake';
 import { contour, type Solid } from './contour';
 import { closed } from './check';
 import { createField, createGrain, createMass, maxRound, reachOf } from './mass';
 import { createRandom } from './random';
-import { BUDGET, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
+import { BUDGET, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
 import { simplify } from './simplify';
 import { createShade, toSrgb8 } from './surface';
 import { unwrap, type Unwrapped } from './unwrap';
@@ -44,7 +44,8 @@ export interface BuildOptions {
 }
 
 const GRID: Record<SizeClass, number> = { stone: 72, boulder: 96, block: 120 };
-const now = () => (typeof performance !== 'undefined' ? performance.now() : 0);
+// (the time a build took is reported, never used: it does not touch what is built)
+const now = () => (globalThis as { performance?: { now(): number } }).performance?.now() ?? 0;
 
 /** Builds a recipe's rock. The same recipe always gives the same bytes. */
 export function build(input: Recipe, options: BuildOptions = {}): Rock {
@@ -61,15 +62,8 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const coarse = createField(mass, { round: round >= 0.75 * h ? round : 0, gap: 0, rough });
   const fine = createField(mass, { round, gap, rough }), grain = createGrain(mass, r.break.rough * 0.0012);
   const pad = 2 * h + rough;
-  // (where two sheets of surface pass through one pair of cubes the mesh can come out pinched along an edge; the
-  // grid is then moved by part of a cube and the surface cut again: at most a few times, and always the same few)
-  let dense: Solid | null = null;
-  for (let attempt = 0; attempt < 5 && !dense; attempt++) {
-    const shift = attempt * 0.23 * h;
-    const tried = contour(coarse, [min[0] - pad - shift, min[1] - pad - shift * 0.7, min[2] - pad - shift * 0.4], [max[0] + pad, max[1] + pad, max[2] + pad], h);
-    if (closed({ positions: tried.positions, indices: tried.indices, weld: Uint32Array.from({ length: tried.positions.length / 3 }, (_, i) => i) }).ok) dense = tried;
-  }
-  if (!dense) throw new Error('The surface pinches at this setting: change the seed or a spacing a little.');
+  const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
+  if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
   const shade = createShade(r, mass);
   const levels: Level[] = [];
   const whole = dense, bounds = (s: Solid): Piece['bounds'] => {
@@ -89,9 +83,9 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     let mesh = whole;
     for (let l = 0; l < 4; l++) {
       mesh = simplify(mesh, Math.floor(budget.triangles[l] * 0.95));
-      const mapSize = budget.map >> l, gutter = mapSize >= 512 ? 2 : 1;
-      const u = unwrap(mesh, mapSize, gutter);
-      const maps = bake(u, { size: mapSize, gutter, fine, grain, shade, search: span * [0.04, 0.07, 0.12, 0.22][l], reach: reachOf(mass) * 0.9, foot: Math.min(0.5, Math.max(0.05, 0.12 * r.form.height)) });
+      const side = mapSize(size, l), gutter = side >= 512 ? 2 : 1;
+      const u = unwrap(mesh, side, gutter);
+      const maps = bake(u, { size: side, gutter, fine, grain, shade, search: span * [0.04, 0.07, 0.12, 0.22][l], reach: reachOf(mass) * 0.9, foot: Math.min(0.5, Math.max(0.05, 0.12 * r.form.height)) });
       levels.push({ ...u, triangles: u.indices.length / 3, maps });
     }
   }

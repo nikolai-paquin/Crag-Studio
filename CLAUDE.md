@@ -1,0 +1,35 @@
+# Crag
+
+An open-source WebGL generator for rock (boulders, cliff faces, outcrops, cave walls, ore veins) built from a small recipe. The full plan is `PLAN.md`; read it only when a task needs the wider picture.
+
+## Layout
+
+- `packages/core` — the generator (`@crag/core`). Pure TypeScript, **no three.js and no DOM**: a recipe goes in; closed typed-array meshes at four levels of detail, each with baked maps, come out. Runs in Node and in a worker. `mass.ts` (the rock cut into blocks, as a field), `contour.ts` (field to closed mesh), `simplify.ts` (levels), `unwrap.ts`, `bake.ts`, `surface.ts`, `check.ts`, `build.ts`.
+- `packages/three` — the three.js adapter (`@crag/three`): a built rock as meshes with its maps, and the stage. three.js is a peer dependency, never bundled.
+- `packages/export` — GLB writer with levels of detail (`@crag/export`), its own PNG and JPEG encoders, and the `crag` command.
+- `apps/studio` — the editor and test bench. Reads the packages from source. Scripts drive it through `window.cragStudio`.
+- `rocks/<kind>/<id>/recipe.json` — one folder per rock. Format: `docs/RECIPE.md`.
+- `scripts/gate.mjs` — the gate. `loop/` — the agent loop's files.
+- Read-only neighbours, never written to: Foliage (`~/Foliage Generator`), Terrain (`~/World Builder | Terrian builder`), Natural Textures (`~/Web Texture Studio Texture.io`).
+
+## Commands
+
+- `npm run dev` — the studio at http://localhost:5211
+- `npm run gate` — every check. A change is done only when this prints `GATE PASSED`.
+- `npm run gate -- --no-shots` skips the browser checks; `--only a,b` limits the per-recipe work to those ids (the last line then says `partial`); `--update` accepts the present screenshots and fingerprints as baselines, only when the look or the output was meant to change.
+- `npm run crag -- export rocks/<kind>/<id>/recipe.json -o out/` — the GLB (after `npm run build`).
+
+## Rules
+
+- **Generated, not scanned.** Every mesh and texture is made in code. No photogrammetry, no downloaded meshes or textures.
+- **Deterministic.** The same recipe and seed must give byte-identical meshes and maps. All randomness comes from the seeded generator and the whole-number hashes in `core`; never `Math.random()` or the clock in `core`.
+- **No copied code.** Never paste from Shadertoy or any source without a licence that allows MIT reuse. Implement from papers and cite them (author, title, year) in a comment above the code.
+- **Nothing is downloaded without the owner's go-ahead**: list each file with its name, source, size and licence first. Reference photographs are CC0 only, live in `reference/` (git-ignored), and need the owner's say to list or fetch.
+- **Every piece is a closed solid.** Every level of every piece: each edge shared by exactly two triangles, faces outward, reaching below its ground line. Detail is baked into maps, never worked out per pixel at run time.
+- **Budgets** (the gate enforces them; set by the owner on 2026-11-25, PLAN.md section 5): recipe 2 KB; triangles at levels 0 to 3: stone (under 1 m) 1,200 / 400 / 120 / 40, boulder (1 to 4 m) 4,000 / 1,200 / 350 / 80, block or outcrop (4 to 12 m) 8,000 / 2,500 / 700 / 150, cliff or cave piece 12,000 / 4,000 / 1,200 / 250; level 0 maps 512 / 1024 / 2048 / 2048 pixels; GLB with maps 0.4 / 1.2 / 3 / 3.5 MB; full build 6 s (stone, boulder) or 25 s; preview build 300 ms; lowest level alone 60 KB; adapter bundle 120 KB gzipped without three.js; screenshots within 1.5% of baseline. If a number cannot be met, stop and ask.
+- **Library guarantees:** honour reduced motion, pause off screen, cap pixel ratio at 2, return null instead of throwing when WebGL is missing, make no network calls.
+- **No new dependencies** in `packages/*` without writing the reason in `loop/REVIEW.md`.
+- **Comments** say what a thing is and why, in plain English. Tests go beside each package in `test/`.
+- **Never** push, publish to npm, loosen a budget, or start a scheduled task.
+- Work on a local branch (`loop/m<N>`), commit as you go, and stop at each review gate.
+- Whether a rock *looks* right is the owner's call. Do not claim it does; say what the screenshot shows.

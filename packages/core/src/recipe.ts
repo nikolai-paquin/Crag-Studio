@@ -129,9 +129,13 @@ export type SizeClass = 'stone' | 'boulder' | 'block';
 export const sizeClass = (r: Recipe): SizeClass => { const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
 
 /** The owner's budgets (PLAN.md, section 5): triangles at each of the four levels, and the side of level 0's maps in
- * pixels. Each lower level's maps are half the side of the one above. */
+ * pixels. */
 export const BUDGET: Record<SizeClass, { triangles: readonly [number, number, number, number]; map: number }> = {
   stone: { triangles: [1200, 400, 120, 40], map: 512 },
   boulder: { triangles: [4000, 1200, 350, 80], map: 1024 },
   block: { triangles: [8000, 2500, 700, 150], map: 2048 },
 };
+
+/** The side of a level's maps, pixels: half the level above's, and never over 128 at the lowest level (which is
+ * drawn a few dozen pixels tall, and must fit the budget for the lowest level alone). */
+export const mapSize = (size: SizeClass, level: number) => (level >= 3 ? Math.min(128, BUDGET[size].map >> 3) : BUDGET[size].map >> level);

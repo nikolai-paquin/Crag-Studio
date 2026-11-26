@@ -108,3 +108,29 @@ describe('noise', () => {
     expect(hi - lo).toBeGreaterThan(1);
   });
 });
+
+describe('part', () => {
+  it('gives two boxes that touch along an edge a surface each', async () => {
+    const { part } = await import('../src/contour');
+    // Two unit cubes, corner to corner along the z edge at x = y = 1: 16 vertices if apart, 14 as given (two shared).
+    const cube = (ox: number, oy: number, share: Map<string, number>, pos: number[]) => {
+      const id = (x: number, y: number, z: number) => { const k = `${x},${y},${z}`; if (!share.has(k)) { share.set(k, pos.length / 3); pos.push(x, y, z); } return share.get(k)!; };
+      const v = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => id(ox + (i & 1), oy + ((i >> 1) & 1), (i >> 2) & 1));
+      return [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]].flatMap(([a, b, c, d]) => [v[a], v[b], v[c], v[a], v[c], v[d]]);
+    };
+    const share = new Map<string, number>(), pos: number[] = [];
+    const idx = [...cube(0, 0, share, pos), ...cube(1, 1, share, pos)];
+    const joined = { positions: Float64Array.from(pos), indices: Uint32Array.from(idx) };
+    expect(joined.positions.length / 3).toBe(14);
+    expect(closed(asLevel(joined)).ok).toBe(false);
+    const parted = part(joined), c = closed(asLevel(parted));
+    expect(parted.positions.length / 3).toBe(16);
+    expect(c).toMatchObject({ ok: true, openEdges: 0, sharedEdges: 0, pinched: 0 });
+    expect(c.volume).toBeCloseTo(2, 9);
+    // (each cube is then a surface of its own)
+    expect(largest(parted).indices.length).toBe(36);
+    // A mesh with nothing to part comes back as it was.
+    const dense = contour(ball, [-0.7, -0.7, -0.7], [0.7, 0.7, 0.7], 0.1);
+    expect(part(dense)).toBe(dense);
+  });
+});

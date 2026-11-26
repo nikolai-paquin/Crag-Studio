@@ -1,3 +1,4 @@
+<!-- From Foliage's loop (same author, MIT). -->
 # One run of the loop
 
 You are the project manager. Keep your own reading small: this file, `BOARD.md`, `ROUTER.md`.

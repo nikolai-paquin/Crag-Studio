@@ -1,0 +1,262 @@
+#!/usr/bin/env node
+// The gate: every check a change must pass. Prints one line per check and ends with GATE PASSED or GATE FAILED (n).
+// Adapted from Foliage's gate, itself from Texture.io's (same author, MIT); the checks are rewritten for rock.
+//
+//   node scripts/gate.mjs            every check
+//   --no-shots                       skip the browser checks (screenshots, the studio, the browser's own build)
+//   --only a,b                       per-recipe checks for these ids only (the last line then says "partial")
+//   --update                         accept the present screenshots and fingerprints as the baselines
+//
+// The budgets below are the owner's (PLAN.md section 5, CLAUDE.md). They are not to be changed here without the
+// owner's say.
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const flag = (name) => args.includes(name);
+const value = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const only = value('--only')?.split(',').filter(Boolean) ?? null;
+const update = flag('--update'), shots = !flag('--no-shots');
+
+const MB = 1024 * 1024;
+const BUDGET = {
+  recipeBytes: 2048,
+  bundleGzipKB: 120, // core + three adapter, without three.js
+  previewMs: 300,
+  lowestBytes: 60 * 1024,
+  shotDiffShare: 0.015,
+  outline: [1, 0.97, 0.94, 0.88], // the least a level may keep of level 0's outline
+  boundsShare: 0.02,
+  size: {
+    stone: { triangles: [1200, 400, 120, 40], map: 512, glb: 0.4 * MB, buildMs: 6000 },
+    boulder: { triangles: [4000, 1200, 350, 80], map: 1024, glb: 1.2 * MB, buildMs: 6000 },
+    block: { triangles: [8000, 2500, 700, 150], map: 2048, glb: 3 * MB, buildMs: 25000 },
+  },
+  flatShare: 0.5, // (reported; a floor for the angular kinds, which is every kind so far)
+};
+const PORT = 5212;
+
+let failed = 0, checks = 0;
+const ok = (name, detail = '') => { checks++; console.log(`ok    ${name}${detail ? `  (${detail})` : ''}`); };
+const fail = (name, detail = '') => { checks++; failed++; console.log(`FAIL  ${name}${detail ? `  (${detail})` : ''}`); };
+const check = (pass, name, detail = '') => (pass ? ok(name, detail) : fail(name, detail));
+const run = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { cwd: root, encoding: 'utf8', shell: false, ...opts });
+const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+
+// 1. Types and unit tests.
+{
+  const types = run('npm', ['run', 'typecheck', '--silent']);
+  check(types.status === 0, 'types', types.status === 0 ? '' : (types.stdout + types.stderr).trim().split('\n').slice(0, 6).join(' | '));
+  const unit = run('npx', ['vitest', 'run', '--reporter=dot']);
+  const line = (unit.stdout + unit.stderr).split('\n').find((l) => /Tests\s/.test(l))?.trim() ?? '';
+  check(unit.status === 0, 'unit tests', line.replace(/\s+/g, ' '));
+}
+
+// 2. The build, and the size of what a page would load (without three.js).
+{
+  const built = run('npm', ['run', 'build', '--silent']);
+  check(built.status === 0, 'build', built.status === 0 ? '' : (built.stdout + built.stderr).trim().split('\n').slice(-4).join(' | '));
+  if (built.status !== 0) { console.log(`GATE FAILED (${failed})`); process.exit(1); }
+  const gz = ['packages/core/dist/index.js', 'packages/three/dist/index.js'].map((f) => gzipSync(readFileSync(join(root, f))).length);
+  check((gz[0] + gz[1]) / 1024 <= BUDGET.bundleGzipKB, 'bundle size', `core ${kb(gz[0])} + adapter ${kb(gz[1])} gzipped of ${BUDGET.bundleGzipKB} KB`);
+  const three = readFileSync(join(root, 'packages/three/dist/index.js'), 'utf8'), core = readFileSync(join(root, 'packages/core/dist/index.js'), 'utf8');
+  check(/from\s*["']three["']/.test(three) && !/WebGLRenderer\s*=|class WebGLRenderer/.test(three), 'three.js is not bundled into the adapter');
+  check(!/from\s*["']three/.test(core) && !/\bdocument\.|\bwindow\./.test(core), 'core has no three.js and no DOM');
+  check(!/Math\.random\(|Date\.now\(/.test(core), 'core takes no randomness or time from the machine');
+}
+
+// 3. Rules that can be read from the files.
+{
+  const walk = (dir, out = []) => { for (const f of readdirSync(dir)) { if (f === 'node_modules' || f === 'dist' || f.startsWith('.')) continue; const p = join(dir, f); if (statSync(p).isDirectory()) walk(p, out); else out.push(p); } return out; };
+  const pictures = [...(existsSync(join(root, 'rocks')) ? walk(join(root, 'rocks')) : []), ...(existsSync(join(root, 'assets')) ? walk(join(root, 'assets')) : [])].filter((f) => /\.(png|jpe?g|webp|ktx2|glb|gltf|obj|fbx|exr|hdr)$/i.test(f)).map((f) => relative(root, f));
+  const provenance = JSON.parse(readFileSync(join(root, 'PROVENANCE.json'), 'utf8'));
+  const missing = pictures.filter((f) => !provenance.some((p) => p.path === f && /^(CC0|original work)/i.test(p.licence ?? '')));
+  check(!missing.length, 'every picture and model under rocks/ and assets/ has provenance (CC0 or original work)', missing.length ? missing.slice(0, 4).join(', ') : `${pictures.length} files`);
+  const source = [...walk(join(root, 'packages')), ...walk(join(root, 'apps'))].filter((f) => /\.(ts|mjs|css|html)$/.test(f) && !f.includes(`${join('test', '')}`));
+  const refs = source.filter((f) => /['"`/]reference\//.test(readFileSync(f, 'utf8')));
+  check(!refs.length, 'nothing in packages/ or apps/ reads the reference photographs', refs.map((f) => relative(root, f)).join(', '));
+  const neighbours = source.filter((f) => /Foliage Generator|Terrian builder|Texture Studio/.test(readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
+  check(!neighbours.length, 'no package or app reads a neighbouring repo', neighbours.map((f) => relative(root, f)).join(', '));
+}
+
+// 4. Every recipe: where it is, what it holds, and the rock it builds.
+const core = await import('@crag/core'), exporter = await import('@crag/export');
+const recipes = [];
+{
+  const kinds = existsSync(join(root, 'rocks')) ? readdirSync(join(root, 'rocks')).filter((k) => statSync(join(root, 'rocks', k)).isDirectory()) : [];
+  for (const kind of kinds) for (const id of readdirSync(join(root, 'rocks', kind))) {
+    const file = join(root, 'rocks', kind, id, 'recipe.json');
+    if (existsSync(file)) recipes.push({ kind, id, file });
+  }
+  check(recipes.length > 0, 'recipes found', `${recipes.length}`);
+  const ids = recipes.map((r) => r.id);
+  check(new Set(ids).size === ids.length, 'no id is used twice');
+}
+const chosen = only ? recipes.filter((r) => only.includes(r.id)) : recipes;
+const fingerprintFile = join(root, 'tests/fingerprints.json');
+const fingerprints = existsSync(fingerprintFile) ? JSON.parse(readFileSync(fingerprintFile, 'utf8')) : {};
+const nodePrints = {};
+for (const { kind, id, file } of chosen) {
+  const text = readFileSync(file, 'utf8'), bytes = Buffer.byteLength(text);
+  let input;
+  try { input = JSON.parse(text); } catch { fail(`${id}: recipe is JSON`); continue; }
+  const problems = core.validate(input);
+  check(!problems.length, `${id}: recipe is valid`, problems.join(' '));
+  if (problems.length) continue;
+  check(input.id === id && input.kind === kind, `${id}: sits at rocks/<kind>/<id>/recipe.json`, `rocks/${kind}/${id}`);
+  check(bytes <= BUDGET.recipeBytes, `${id}: recipe size`, `${bytes} of ${BUDGET.recipeBytes} B`);
+
+  // Built twice: the same bytes, and (the least of the two) within the time.
+  const times = [], rocks = [];
+  for (let i = 0; i < 2; i++) { const t = performance.now(); rocks.push(core.build(input)); times.push(performance.now() - t); }
+  const rock = rocks[0], print = core.fingerprint(rock), budget = BUDGET.size[rock.size], levels = rock.pieces[0].levels;
+  nodePrints[id] = print;
+  check(print === core.fingerprint(rocks[1]), `${id}: builds the same bytes twice`, print);
+  if (update) fingerprints[id] = print;
+  check(fingerprints[id] === print, `${id}: fingerprint as recorded`, fingerprints[id] === print ? print : `now ${print}, recorded ${fingerprints[id] ?? 'none'}: run with --update if the output was meant to change`);
+  check(Math.min(...times) <= budget.buildMs, `${id}: full build time`, `${Math.round(Math.min(...times))} of ${budget.buildMs} ms (${rock.size})`);
+  const previews = [];
+  let preview;
+  for (let i = 0; i < 4; i++) { const t = performance.now(); preview = core.build(input, { quality: 'preview' }); previews.push(performance.now() - t); }
+  check(Math.min(...previews) <= BUDGET.previewMs, `${id}: preview build time`, `${Math.round(Math.min(...previews))} of ${BUDGET.previewMs} ms`);
+  check(core.closed(preview.pieces[0].levels[0]).ok, `${id}: preview is closed`);
+
+  check(levels.length === 4, `${id}: four levels of detail`, levels.map((l) => l.triangles).join(' / '));
+  const span = (l) => { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < l.positions.length; i++) { lo[i % 3] = Math.min(lo[i % 3], l.positions[i]); hi[i % 3] = Math.max(hi[i % 3], l.positions[i]); } return { lo, hi }; };
+  const box0 = span(levels[0]), diagonal = Math.hypot(...box0.hi.map((v, a) => v - box0.lo[a]));
+  levels.forEach((l, i) => {
+    const c = core.closed(l);
+    check(c.openEdges === 0 && c.sharedEdges === 0 && c.zeroTriangles === 0 && c.pinched === 0, `${id} level ${i}: watertight`, `${c.openEdges} open edges, ${c.sharedEdges} edges with more than two triangles, ${c.zeroTriangles} triangles without area, ${c.pinched} pinched vertices`);
+    check(c.volume > 0, `${id} level ${i}: faces look outward`, `volume ${c.volume.toFixed(3)} m3`);
+    check(l.triangles <= budget.triangles[i], `${id} level ${i}: triangles`, `${l.triangles} of ${budget.triangles[i]}`);
+    const outline = core.silhouette(levels[0], l), b = span(l), moved = Math.max(...b.lo.map((v, a) => Math.abs(v - box0.lo[a])), ...b.hi.map((v, a) => Math.abs(v - box0.hi[a]))) / diagonal;
+    check(outline >= BUDGET.outline[i], `${id} level ${i}: keeps the outline`, `${outline.toFixed(3)}, at least ${BUDGET.outline[i]}`);
+    check(moved <= BUDGET.boundsShare, `${id} level ${i}: keeps its bounding box`, `moved ${(moved * 100).toFixed(2)}% of its diagonal, at most ${BUDGET.boundsShare * 100}%`);
+    const m = l.maps;
+    check(!!m && m.size === core.mapSize(rock.size, i) && core.mapSize(rock.size, 0) === budget.map, `${id} level ${i}: map size`, m ? `${m.size} px` : 'no maps');
+    if (!m) return;
+    check(m.overlap < 0.005, `${id} level ${i}: charts do not overlap`, `${(m.overlap * 100).toFixed(2)}% of covered texels claimed twice; ${l.charts} charts cover ${(m.cover * 100).toFixed(0)}% at ${l.density.toFixed(0)} px a metre`);
+    let worst = 0, opaque = true;
+    for (let t = 0; t < m.normal.length; t += 4) { const x = m.normal[t] / 127.5 - 1, y = m.normal[t + 1] / 127.5 - 1, z = m.normal[t + 2] / 127.5 - 1; worst = Math.max(worst, Math.abs(Math.hypot(x, y, z) - 1)); if (m.colour[t + 3] !== 255) opaque = false; }
+    check(worst < 0.03 && opaque, `${id} level ${i}: maps are whole (unit normals, no empty texel)`, `normal length off by at most ${worst.toFixed(3)}`);
+    for (let v = 0; v < l.uvs.length; v++) if (!(l.uvs[v] >= 0 && l.uvs[v] <= 1)) { fail(`${id} level ${i}: texture coordinates inside the map`); break; }
+  });
+  const bury = core.normalise(input).form.bury;
+  check(rock.pieces[0].bounds.min[1] <= -bury + 1e-6, `${id}: reaches below its ground line`, `${(-rock.pieces[0].bounds.min[1]).toFixed(2)} m, at least ${bury} m`);
+  const flat = core.flatShare(levels[0], rock.facts.planes);
+  check(flat >= BUDGET.flatShare, `${id}: flat faces along its beds and joints`, `${(flat * 100).toFixed(0)}% of level 0's surface, at least ${BUDGET.flatShare * 100}%`);
+
+  // The GLB: within its size, readable, the same bytes twice.
+  const out = await exporter.exportGLB(rock, input), again = await exporter.exportGLB(rock, input), low = await exporter.exportGLB(rock, input, { levels: [3] });
+  check(out.glb.length <= budget.glb, `${id}: GLB size`, `${kb(out.glb.length)} of ${kb(budget.glb)}`);
+  check(low.glb.length <= BUDGET.lowestBytes, `${id}: lowest level alone`, `${kb(low.glb.length)} of ${kb(BUDGET.lowestBytes)}`);
+  check(Buffer.from(out.glb).equals(Buffer.from(again.glb)), `${id}: GLB is the same bytes twice`);
+  try {
+    const { json } = exporter.readGLB(out.glb);
+    check(json.meshes.length === 4 && json.images.length === 16 && json.nodes[1].extensions.MSFT_lod.ids.length === 3, `${id}: GLB holds four levels, each with four pictures`);
+  } catch (e) { fail(`${id}: GLB reads back`, String(e)); }
+}
+if (update) { mkdirSync(dirname(fingerprintFile), { recursive: true }); writeFileSync(fingerprintFile, `${JSON.stringify(fingerprints, null, 2)}\n`); }
+
+// 5. The studio in a browser: each rock drawn, compared with its baseline; the script API; the browser's own build.
+if (shots && chosen.length) {
+  const { chromium } = await import('playwright');
+  const { PNG } = await import('pngjs');
+  const pixelmatch = (await import('pixelmatch')).default;
+  const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: join(root, 'apps/studio'), stdio: 'ignore' });
+  const base = `http://localhost:${PORT}`;
+  let up = false;
+  for (let i = 0; i < 80 && !up; i++) { try { up = (await fetch(base)).ok; } catch { await new Promise((r) => setTimeout(r, 250)); } }
+  check(up, 'the built studio is served', base);
+  // (the software renderer, so the same picture whatever the machine's graphics card)
+  let browser = null;
+  try { browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); } catch (e) { fail('a browser to draw with', `${String(e).split('\n')[0]} (npx playwright install chromium)`); }
+  if (up && browser) {
+    mkdirSync(join(root, 'loop/shots'), { recursive: true });
+    mkdirSync(join(root, 'tests/baseline'), { recursive: true });
+    const taken = [];
+    for (const { id } of chosen) {
+      const context = await browser.newContext({ viewport: { width: 900, height: 640 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      const page = await context.newPage(), errors = [], outside = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      page.on('request', (r) => { if (!r.url().startsWith(base) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.push(r.url()); });
+      await page.goto(`${base}/?rock=${id}&shot`);
+      const ready = await page.waitForFunction(() => window.__ready === true || typeof window.__failed === 'string', null, { timeout: 180000 }).then(() => page.evaluate(() => window.__ready === true), () => false);
+      check(ready, `${id}: the studio builds and draws it`, ready ? '' : await page.evaluate(() => window.__failed ?? 'timed out'));
+      if (ready) {
+        const stats = await page.evaluate(() => window.cragStudio.stats());
+        check(stats.fingerprint === nodePrints[id], `${id}: the browser's worker builds the same bytes as Node`, `${stats.fingerprint} and ${nodePrints[id]}`);
+        check(stats.closed.length === 4 && stats.closed.every(Boolean), `${id}: the studio reports four closed levels`);
+        const shot = await page.screenshot({ type: 'png' });
+        writeFileSync(join(root, 'loop/shots', `${id}.png`), shot);
+        taken.push({ id, shot });
+        const baseline = join(root, 'tests/baseline', `${id}.png`);
+        if (update || !existsSync(baseline)) { writeFileSync(baseline, shot); ok(`${id}: screenshot`, update ? 'baseline updated' : 'first baseline written'); }
+        else {
+          const a = PNG.sync.read(readFileSync(baseline)), b = PNG.sync.read(shot);
+          if (a.width !== b.width || a.height !== b.height) fail(`${id}: screenshot`, 'a different size from its baseline');
+          else { const share = pixelmatch(a.data, b.data, null, a.width, a.height, { threshold: 0.12 }) / (a.width * a.height); check(share <= BUDGET.shotDiffShare, `${id}: screenshot`, `${(share * 100).toFixed(2)}% of pixels differ, at most ${BUDGET.shotDiffShare * 100}%`); }
+        }
+        // (the picture is not blank: the stage's middle differs from its corner)
+        const p = PNG.sync.read(shot), at = (x, y) => { const i = (y * p.width + x) * 4; return p.data[i] + p.data[i + 1] + p.data[i + 2]; };
+        let lit = 0;
+        for (let y = 120; y < 440; y += 8) for (let x = 250; x < 550; x += 8) if (Math.abs(at(x, y) - at(222, 4)) > 24) lit++;
+        check(lit > 100, `${id}: something is drawn on the stage`, `${lit} of 1,520 sample points differ from the background`);
+        // The GLB's pictures open in the browser at the right sizes.
+        const pictures = await page.evaluate(async () => {
+          const glb = await window.cragStudio.exportGLB(), dv = new DataView(glb.buffer, glb.byteOffset, glb.byteLength), n = dv.getUint32(12, true);
+          const json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + n))), bin = glb.subarray(20 + n + 8), out = [];
+          for (const image of json.images) {
+            const v = json.bufferViews[image.bufferView];
+            try { const b = await createImageBitmap(new Blob([bin.slice(v.byteOffset, v.byteOffset + v.byteLength)], { type: image.mimeType })); out.push(b.width); } catch { out.push(0); }
+          }
+          return out;
+        });
+        check(pictures.length === 16 && pictures.every((w, i) => w === stats.maps[Math.floor(i / 4)]), `${id}: the GLB's pictures open in a browser`, pictures.join(' '));
+        // The script API: an edit, and undo by setting it back.
+        const edited = await page.evaluate(async () => {
+          const s = window.cragStudio, before = s.stats().fingerprint, was = s.recipe().seed;
+          await s.set('seed', was + 1);
+          const changed = s.stats().fingerprint;
+          await s.set('seed', was);
+          let refused = false;
+          try { await s.set('form.width', 9999); } catch { refused = true; }
+          return { differs: changed !== before, back: s.stats().fingerprint === before, refused, list: s.list().length, shot: s.screenshot().length };
+        });
+        check(edited.differs && edited.back && edited.refused && edited.list > 0 && edited.shot > 1000, `${id}: the script API edits, restores, refuses a bad value and takes a picture`, JSON.stringify(edited));
+      }
+      check(!errors.length, `${id}: no page errors`, errors.slice(0, 3).join(' | '));
+      check(!outside.length, `${id}: no requests outside the page's own origin`, outside.slice(0, 3).join(' '));
+      await context.close();
+    }
+    // The page at a phone's size.
+    {
+      const context = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      await page.goto(`${base}/?rock=${chosen[0].id}&shot`);
+      await page.waitForFunction(() => window.__ready === true || typeof window.__failed === 'string', null, { timeout: 180000 }).catch(() => {});
+      const box = await page.locator('#stage').boundingBox(), wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      check(!!box && box.height >= 280 && wide <= 376, 'phone layout: the stage shows and nothing runs off the side', `stage ${Math.round(box?.height ?? 0)} px tall, page ${wide} px wide`);
+      await context.close();
+    }
+    // A contact sheet of this run's pictures, for the review.
+    if (taken.length) {
+      const cols = Math.min(3, taken.length), rows = Math.ceil(taken.length / cols), sheet = new PNG({ width: cols * 900, height: rows * 640 });
+      sheet.data.fill(8);
+      taken.forEach(({ shot }, i) => { const p = PNG.sync.read(shot); PNG.bitblt(p, sheet, 0, 0, Math.min(900, p.width), Math.min(640, p.height), (i % cols) * 900, Math.floor(i / cols) * 640); });
+      writeFileSync(join(root, 'loop/shots/latest.png'), PNG.sync.write(sheet));
+      ok('contact sheet', 'loop/shots/latest.png');
+    }
+  }
+  await browser?.close();
+  server.kill();
+}
+
+const partial = only ? ` (partial: ${chosen.length} of ${recipes.length})` : !shots ? ' (without the browser checks)' : '';
+console.log(failed ? `GATE FAILED (${failed})` : `GATE PASSED${partial}`);
+process.exit(failed ? 1 : 0);

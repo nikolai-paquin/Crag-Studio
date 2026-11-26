@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUDGET, build, closed, defaults, fingerprint, flatShare, silhouette, validate, type Recipe } from '@crag/core';
+import { BUDGET, build, closed, defaults, fingerprint, flatShare, mapSize, silhouette, validate, type Recipe } from '@crag/core';
 
 // Every recipe in rocks/, as the gate reads them.
 const recipes: Recipe[] = [];
@@ -20,7 +20,7 @@ describe('build', () => {
       levels.forEach((l, i) => {
         expect(l.triangles, `level ${i}`).toBeLessThanOrEqual(budget.triangles[i]);
         expect(closed(l), `level ${i}`).toMatchObject({ ok: true, openEdges: 0, sharedEdges: 0, zeroTriangles: 0, pinched: 0 });
-        expect(l.maps!.size).toBe(budget.map >> i);
+        expect(l.maps!.size).toBe(mapSize(rock.size, i));
       });
     });
     it('keeps its outline and its volume down the levels', () => {
@@ -77,6 +77,16 @@ describe('build', () => {
     for (const t of tries) {
       const rock = build({ ...base, ...t } as Recipe, { quality: 'preview' });
       expect(closed(rock.pieces[0].levels[0]).ok, JSON.stringify(t)).toBe(true);
+    }
+  });
+});
+
+describe('build at the ends of the sliders', () => {
+  it('closes every level of the block with its rounding and its loss turned right up', () => {
+    const block = recipes.find((r) => r.id === 'block') ?? defaults('boulder');
+    for (const weather of [{ round: 1, open: 1 }, { round: 0.85, open: 0 }]) for (const seed of [block.seed, 5, 11]) {
+      const rock = build({ ...block, seed, weather, break: { loss: 0.9, depth: 2, rough: 0.6 } } as Recipe);
+      for (const l of rock.pieces[0].levels) expect(closed(l).ok, `${JSON.stringify(weather)} seed ${seed}`).toBe(true);
     }
   });
 });
