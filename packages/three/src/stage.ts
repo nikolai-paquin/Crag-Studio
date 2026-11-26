@@ -34,6 +34,8 @@ export interface Stage {
   setView(view: View): void;
   view(): Required<View>;
   setIdleTurn(on: boolean): void;
+  /** Hides what lies under the ground line (the part of a piece that is buried when it is stood on land). */
+  setGroundCut(on: boolean): void;
   /** Calls fn after every frame drawn (none is drawn while nothing changes). Returns a function that stops it. */
   onFrame(fn: (dt: number, t: number) => void): () => void;
   /** Draws one frame now. */
@@ -266,6 +268,7 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
       schedule();
     },
     view: () => ({ turn: turnTo, tilt: tiltTo, zoom: zoomTo }),
+    setGroundCut(on) { renderer.clippingPlanes = on ? [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)] : []; dirty = true; schedule(); },
     setIdleTurn(on) { idle = on && !still && !motionOff(); since = IDLE; schedule(); },
     onFrame(fn) { frames.add(fn); return () => frames.delete(fn); },
     render() { resize(); turn = turnTo; tilt = tiltTo; zoom = zoomTo; place(); if (!lost) draw(); dirty = false; for (const fn of frames) fn(0, clock); },

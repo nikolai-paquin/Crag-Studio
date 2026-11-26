@@ -1,13 +1,18 @@
 # Board
 
-**Gate:** open: M0 review (2026-11-25). The loop stops here until the owner writes under "From the owner" in `REVIEW.md`.
-**Milestone:** M0 foundation, on branch `loop/m0`.
+**Gate:** none open (the owner passed M0 on 2026-11-25 with "Start M1")
+**Milestone:** M1, one sandstone boulder and one cliff piece stood in Terrain's first canyon, on branch `loop/m1`.
 
 Task line: `T-id · type/difficulty · what · files · acceptance`. Status is the section it sits in.
 
 ## Queue
 
-Nothing is queued until the M0 review. M1's tasks (one sandstone boulder and one cliff piece, stood in Terrain's first canyon) are written after it, from the owner's notes.
+- T-101 · fabric/hard · Weathering works on the outer shape, not on every block: rounded outer edges, joints as cracks, soft beds weathered back, broken corners · `packages/core/src/mass.ts` · every level closed; the block no longer builds as separate rounded bricks
+- T-102 · fabric/hard · The `cliff` kind: a wall piece with a free front face, and its budgets · `packages/core`, `scripts/gate.mjs` · a cliff recipe passes the gate
+- T-103 · surface/hard · Sandstone surface: laminae and cross-bedding along the beds, stains running down · `packages/core/src/surface.ts` · maps whole, GLB within budget
+- T-104 · stand/hard · `stand()`: pieces chosen, sized and stood from where Terrain says rock is · `packages/core/src/stand.ts` · unit tests on a made-up land
+- T-105 · feature/hard · Canyon bench: Terrain's first canyon drawn by Terrain's own renderer, pieces stood on it, walked at 1.7 m · `apps/bench` · the bench loads and takes pictures from a script
+- T-106 · chore · Review sheets from walking height, with a reference tile beside each · `scripts/review-sheets.mjs` · sheets written to `loop/shots/review/`
 
 ## Done
 

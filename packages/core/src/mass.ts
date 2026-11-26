@@ -16,19 +16,28 @@
 // blocks" (The Visual Computer, 2020), and T. Ito, T. Fujimoto, K. Muraoka and N. Chiba, "Modeling rocky scenery
 // taking into account joints" (Computer Graphics International, 2003).
 //
-// Weathering. Each kept block is shrunk by half the joint opening and its edges and corners rounded (a rounded box:
-// corners lose most, edges less, faces nothing, the order in which real blocks weather; M. Beardall, M. Farley,
-// D. Ouderkirk and others, "Goblins by spheroidal weathering", Eurographics Workshop on Natural Phenomena, 2007).
-// The grooves this opens between blocks are closed at a set depth by the unshrunk body moved inward, so the piece
-// stays one solid.
+// Weathering works on the rock's outer shape, from outside in, not on each block:
+// - Outer edges and corners are rounded (corners lose most, edges less, faces nothing, the order in which rock
+//   weathers; M. Beardall, M. Farley, D. Ouderkirk and others, "Goblins by spheroidal weathering", Eurographics
+//   Workshop on Natural Phenomena, 2007). Edges inside the mass, where two blocks of rock meet, are left alone.
+// - Joints between two blocks of rock are cracks: a narrow notch, widest at the surface, closing a little way in.
+// - Each bed has its own hardness, and the surface of a softer bed stands further back, so beds show as ledges and
+//   recesses along the face (differential weathering of beds; J. Dorsey, A. Edelman, H. W. Jensen, J. Legakis and
+//   H. K. Pedersen, "Modeling and rendering of weathered stone", SIGGRAPH 1999, weather stone from its surface inward
+//   by its local hardness in the same spirit).
+// - Corners are broken off by flat cuts, as a fallen block's are (Terrain's small stones are cut from a ball by planes
+//   in the same way), joined to the rest by a small fillet (A. Ricci, "A constructive geometry for computer
+//   graphics", The Computer Journal, 1973, blends solids' defining functions like this).
 import { type V, RAD, inverseRows, norm, rotate } from './kit';
 import { unit1, unit3, vnoise } from './noise';
 import type { Recipe } from './recipe';
 
 /** One family of parallel planes: its unit normal, mean spacing, how far a plane may move (in spacings) and its seed. */
-export interface Family { n: V; s: number; jitter: number; seed: number }
+export interface Family { n: V; s: number; jitter: number; seed: number;
+  /** Added to a point's place along the normal before the planes are looked up: it slides the whole family. */
+  off: number }
 
-const EDGE = 3; // spare planes kept beyond the block table on each side, so neighbours can always be looked up
+const EDGE = 5; // spare planes kept beyond the block table on each side, so neighbours can always be looked up
 
 export interface Mass {
   fam: [Family, Family, Family];
@@ -44,6 +53,14 @@ export interface Mass {
   thin: number;
   /** The box that holds every kept block. */
   bounds: { min: V; max: V };
+  /** Flat cuts that break corners off: the rock lies where n . p <= d for every one. */
+  chips: { n: V; d: number }[];
+  /** The piece's flat underside: no rock below this height (a little under its bury depth). */
+  base: number;
+  /** How far each family's planes wander from flat, metres. */
+  wander: [number, number, number];
+  /** Each bed's hardness, 0 (softest) to 1, from index lo[0] - EDGE. */
+  hard: Float64Array;
   seed: number;
 }
 
@@ -60,23 +77,29 @@ export function createMass(r: Recipe, seed: number): Mass {
   const bedN = norm(rotate([0, 1, 0], strike, fabric.dip * RAD));
   const jointB = norm(rotate(strike, [0, 1, 0], fabric.jointAngle * RAD));
   const fam: [Family, Family, Family] = [
-    { n: bedN, s: fabric.beds, jitter: 0.6 * fabric.bedVary, seed: (seed ^ 0x51ed270b) | 0 },
-    { n: strike, s: fabric.jointA, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x2f8a6d15) | 0 },
-    { n: jointB, s: fabric.jointB, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x7c3b9e61) | 0 },
+    { n: bedN, s: fabric.beds, jitter: 0.6 * fabric.bedVary, seed: (seed ^ 0x51ed270b) | 0, off: 0 },
+    { n: strike, s: fabric.jointA, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x2f8a6d15) | 0, off: 0 },
+    { n: jointB, s: fabric.jointB, jitter: 0.6 * fabric.jointVary, seed: (seed ^ 0x7c3b9e61) | 0, off: 0 },
   ];
+  // (a boulder's joints are slid so that a block's middle sits on the piece's middle: a boulder narrower than its
+  // joint spacing is then one whole block, not the meeting of four)
+  if (r.kind === 'boulder') for (const f of [fam[1], fam[2]]) { const k = indexOf(f, 0); f.off = (planeAt(f, k) + planeAt(f, k + 1)) / 2; }
   const inv = inverseRows(fam[0].n, fam[1].n, fam[2].n);
   if (!inv) throw new Error('The beds and joints lie in one plane; change the dip or the joint angle.');
-  const at = (a: number, b: number, c: number): V => [inv[0][0] * a + inv[0][1] * b + inv[0][2] * c, inv[1][0] * a + inv[1][1] * b + inv[1][2] * c, inv[2][0] * a + inv[2][1] * b + inv[2][2] * c];
+  const at = (ta: number, tb: number, tc: number): V => { const a = ta - fam[0].off, b = tb - fam[1].off, c = tc - fam[2].off; return [inv[0][0] * a + inv[0][1] * b + inv[0][2] * c, inv[1][0] * a + inv[1][1] * b + inv[1][2] * c, inv[2][0] * a + inv[2][1] * b + inv[2][2] * c]; };
 
-  // The piece's box, from the ground line down by `bury` and up by `height`.
-  const hx = form.width / 2, hz = form.depth / 2, y0 = -form.bury, y1 = form.height, cy = (y0 + y1) / 2, hy = (y1 - y0) / 2;
+  // The piece's box, from the ground line down by `bury` and up by `height`. A boulder is centred on the origin; a
+  // cliff piece has its face at z = 0, looking along +z, and runs back from it by `depth`.
+  const cliff = r.kind === 'cliff', hx = form.width / 2, y0 = -form.bury, y1 = form.height, cy = (y0 + y1) / 2, hy = (y1 - y0) / 2;
+  const z0 = cliff ? -form.depth : -form.depth / 2, z1 = cliff ? 0.5 * Math.max(fabric.jointA, fabric.jointB) : form.depth / 2, hz = form.depth / 2;
   const lo: [number, number, number] = [0, 0, 0], dim: [number, number, number] = [0, 0, 0];
   const planes = [] as unknown as [Float64Array, Float64Array, Float64Array];
   let thin = Infinity;
   for (let f = 0; f < 3; f++) {
     let tMin = Infinity, tMax = -Infinity;
     for (let c = 0; c < 8; c++) {
-      const t = fam[f].n[0] * (c & 1 ? hx : -hx) + fam[f].n[1] * (c & 2 ? y1 : y0 - 2 * fabric.beds) + fam[f].n[2] * (c & 4 ? hz : -hz);
+      const t = fam[f].n[0] * (c & 1 ? hx : -hx) + fam[f].n[1] * (c & 2 ? y1 : y0 - 2 * fabric.beds) + fam[f].n[2] * (c & 4 ? z1 : z0)
+      
       tMin = Math.min(tMin, t); tMax = Math.max(tMax, t);
     }
     lo[f] = indexOf(fam[f], tMin) - 1;
@@ -90,17 +113,29 @@ export function createMass(r: Recipe, seed: number): Mass {
   const keep = new Uint8Array(count);
   const id = (i: number, j: number, k: number) => i + n0 * (j + n1 * k);
   const mid = (f: number, i: number) => (planes[f][i + EDGE] + planes[f][i + EDGE + 1]) / 2;
-  const centreY = new Float32Array(count);
+  const centreY = new Float32Array(count), centreZ = new Float32Array(count);
   const floor = y0 - 0.85 * fam[0].s;
   let best = -1, bestD = Infinity;
+  // (a cliff's face is not a plane: it leans back by its batter and stands forward and back in broad swells)
+  const batter = cliff ? Math.tan((form.batter ?? 0) * RAD) : 0, swell = cliff ? (form.relief ?? 0) * 0.8 * Math.max(fabric.jointA, fabric.jointB) : 0, swellSeed = (seed ^ 0x4cf5ad43) | 0;
   for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
-    const p = at(mid(0, i), mid(1, j), mid(2, k)), x = p[0] / hx, z = p[2] / hz;
-    // (a rounded box: the fourth-power "superquadric" of A. H. Barr, "Superquadrics and angle-preserving
-    // transformations", IEEE Computer Graphics and Applications, 1981. Below its middle it is a straight-sided
-    // prism that runs on under the ground, far enough that the lowest bed kept ends at or below `bury`)
-    const y = p[1] >= cy ? (p[1] - cy) / hy : p[1] >= floor ? 0 : 2;
-    const d = x * x * x * x + y * y * y * y + z * z * z * z;
+    const p = at(mid(0, i), mid(1, j), mid(2, k));
+    let d: number;
+    if (cliff) {
+      const front = -batter * Math.max(0, p[1]) + swell * vnoise(p[0] / 3.1, p[1] / 4.3, 0.5, swellSeed);
+      const inside = Math.abs(p[0]) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= front;
+      // (the middle block is the one nearest the foot of the face's middle)
+      d = inside ? 0.2 + 0.01 * Math.hypot(p[0], p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
+    } else {
+      const x = p[0] / hx, z = p[2] / hz;
+      // (a rounded box: the fourth-power "superquadric" of A. H. Barr, "Superquadrics and angle-preserving
+      // transformations", IEEE Computer Graphics and Applications, 1981. Below its middle it is a straight-sided
+      // prism that runs on under the ground, far enough that the lowest bed kept ends at or below `bury`)
+      const y = p[1] >= cy ? (p[1] - cy) / hy : p[1] >= floor ? 0 : 2;
+      d = x * x * x * x + y * y * y * y + z * z * z * z;
+    }
     centreY[id(i, j, k)] = p[1];
+    centreZ[id(i, j, k)] = p[2];
     if (d <= 1) keep[id(i, j, k)] = 1;
     if (d < bestD) { bestD = d; best = id(i, j, k); }
   }
@@ -113,7 +148,8 @@ export function createMass(r: Recipe, seed: number): Mass {
     const gone: number[] = [];
     for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
       const c = id(i, j, k);
-      if (!keep[c] || c === best || centreY[c] <= 0) continue;
+      // (only what stands above the ground can fall; and from a cliff, only from its front half: its back is in the hill)
+      if (!keep[c] || c === best || centreY[c] <= 0 || (cliff && centreZ[c] < -0.5 * form.depth)) continue;
       if (NB.every(([a, b, d]) => has(i + a, j + b, k + d))) continue;
       if (unit3(i + lo[0], j + lo[1], k + lo[2], (seed ^ Math.imul(pass + 1, 0x6b43a9b5)) | 0) < r.break.loss * 0.6) gone.push(c);
     }
@@ -166,56 +202,99 @@ export function createMass(r: Recipe, seed: number): Mass {
       for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], p[a]); max[a] = Math.max(max[a], p[a]); }
     }
   }
-  return { fam, lo, dim, planes, keep, kept: queue.length, thin, bounds: { min, max }, seed };
+  // Broken corners: flat cuts through the outer part of the piece, each facing out and mostly up.
+  const chips: Mass['chips'] = [], n = Math.round(r.break.chips ?? 0), c: V = [(min[0] + max[0]) / 2, (Math.max(0, min[1]) + max[1]) / 2, (min[2] + max[2]) / 2];
+  const half: V = [(max[0] - min[0]) / 2, (max[1] - Math.max(0, min[1])) / 2, (max[2] - min[2]) / 2];
+  for (let i = 0; i < n; i++) {
+    const s2 = (seed ^ Math.imul(i + 1, 0x632be5ab)) | 0, u = unit1(1, s2) * 2 - 1, a = unit1(2, s2) * 2 * Math.PI, q = Math.sqrt(1 - u * u);
+    let dir: V = [q * Math.cos(a), Math.abs(u) * 0.8 + 0.1 * u, q * Math.sin(a)];
+    if (cliff) dir = [dir[0] * 0.6, dir[1], Math.abs(dir[2]) + 0.4];
+    dir = norm(dir);
+    // (how far the piece reaches that way, and the cut a share of that in from its skin)
+    const reach = Math.sqrt((dir[0] * half[0]) ** 2 + (dir[1] * half[1]) ** 2 + (dir[2] * half[2]) ** 2);
+    chips.push({ n: dir, d: dir[0] * c[0] + dir[1] * c[1] + dir[2] * c[2] + reach * (1 - (r.break.chipDepth ?? 0.3) * (0.25 + 0.75 * unit1(3, s2))) });
+  }
+  const w = fabric.wander ?? 0, wander: [number, number, number] = [0.22 * w * fam[0].s, 0.13 * w * fam[1].s, 0.13 * w * fam[2].s];
+  // (most beds are hard and a few soft, so the soft ones show as separate recesses, not as steps at every bed)
+  const hard = new Float64Array(planes[0].length);
+  for (let i = 0; i < hard.length; i++) hard[i] = 1 - unit1(lo[0] - EDGE + i, (seed ^ 0x2545f491) | 0) ** 3;
+  for (let a = 0; a < 3; a++) { const grow = wander[0] + wander[1] + wander[2]; min[a] -= grow; max[a] += grow; }
+  const base = -(form.bury + Math.max(0.02, 0.03 * form.height));
+  min[1] = Math.max(min[1], base);
+  return { fam, lo, dim, planes, keep, kept: queue.length, thin, bounds: { min, max }, chips, base, wander, hard, seed };
 }
 
 /** A field over space: negative inside the rock, positive outside, about the distance to the surface near it. */
 export type Field = (x: number, y: number, z: number) => number;
 
 export interface FieldOptions {
-  /** Rounding radius of block edges, metres. */
+  /** Rounding radius of the outer edges and corners, metres. */
   round: number;
-  /** Width of the opened joints, metres. */
+  /** Width of the cracks along joints at the surface, metres (0: none). */
   gap: number;
+  /** How far the softest bed's surface stands back, metres. */
+  recess: number;
   /** Height of the low, broad unevenness of a face, metres. */
   rough: number;
 }
 
-/** How far from the surface the field is true, metres: beyond it the field holds this value. */
-export const reachOf = (m: Mass) => 0.45 * Math.min(m.fam[0].s, m.fam[1].s, m.fam[2].s);
-/** The most a block's edges can be rounded, metres. */
-export const maxRound = (m: Mass) => 0.2 * Math.min(m.fam[0].s, m.fam[1].s, m.fam[2].s);
+const LIST = 9; // a point's own block and up to four each side, in each family
+const tightest = (m: Mass) => Math.min(0.45 * Math.min(m.fam[1].s, m.fam[2].s), 1.5 * m.fam[0].s);
+/** The furthest from the surface a field can be asked to be true, metres. */
+export const reachOf = (m: Mass) => tightest(m);
+/** The most the outer edges can be rounded, and the most a soft bed can stand back, metres. */
+export const maxRound = (m: Mass) => 0.45 * tightest(m);
+export const maxRecess = (m: Mass) => 0.45 * tightest(m);
 
-/** The mass as a field, with its blocks rounded and its joints opened as asked. */
-export function createField(m: Mass, o: FieldOptions): Field {
-  const [f0, f1, f2] = m.fam, [p0, p1, p2] = m.planes, [l0, l1, l2] = m.lo, [d0, d1, d2] = m.dim, keep = m.keep;
-  const M = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.1 * m.thin) / 2;
-  const carve = r > 0 || g > 0;
-  // (how deep a groove between two blocks may go before the solid body behind closes it)
-  const core = carve ? Math.min(M * 0.6, Math.max(1.3 * r, 3 * g) + g) : 0;
-  const waveLow = 1 / (0.6 * m.thin), seedA = (m.seed ^ 0x1b873593) | 0;
+/** How far each family's planes have wandered at a point: beds undulate gently and joints waver, so no face is a
+ * perfect plane. Written to `out`. It changes slowly (over a metre or more). */
+export function wanderAt(m: Mass, x: number, y: number, z: number, out: Float64Array) {
+  const w = m.wander;
+  if (!(w[0] > 0)) { out[0] = out[1] = out[2] = 0; return; }
+  const k = 1 / (1.7 * Math.min(m.fam[1].s, m.fam[2].s)), s = m.seed;
+  out[0] = w[0] * vnoise(x * k * 0.6, y * k * 0.6, z * k * 0.6, (s ^ 0x13198a2e) | 0);
+  out[1] = w[1] * vnoise(x * k, y * k, z * k, (s ^ 0x03707344) | 0);
+  out[2] = w[2] * vnoise(x * k, y * k, z * k, (s ^ 0x243f6a88) | 0);
+}
+
+/** A field that can be told to hold its slow parts (the wander of its planes) as they are at one point, for many
+ * readings close round that point, and to let go again. */
+export type HeldField = Field & { hold(x: number, y: number, z: number): void; release(): void };
+
+/** The mass as a field, weathered as asked. `reach` is how far from the surface it must be true (for reading
+ * occlusion); it is made true at least as far as its own rounding, recess and cracks need. */
+export function createField(m: Mass, o: FieldOptions & { reach?: number }): HeldField {
+  const [f0, f1, f2] = m.fam, [p0, p1, p2] = m.planes, [l0, l1, l2] = m.lo, [d0, d1, d2] = m.dim, keep = m.keep, hard = m.hard;
+  const top = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.25 * top), deep = Math.min(0.5 * top, 4 * g), recess = Math.min(o.recess, maxRecess(m));
+  const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, o.reach ?? 0, 0.1 * top));
+  const waveLow = 1 / (0.6 * Math.min(f0.s, f1.s, f2.s)), seedA = (m.seed ^ 0x1b873593) | 0;
+  const chips = m.chips, fillet = Math.max(r, 0.004), drift = new Float64Array(3), base = m.base;
+  let held = false;
   // For each family: the block slabs within reach of the point (its own first), each with its index and distance.
-  const idx = [new Int32Array(5), new Int32Array(5), new Int32Array(5)], dist = [new Float64Array(5), new Float64Array(5), new Float64Array(5)];
-  const cnt = [0, 0, 0], inner = [0, 0, 0];
+  const idx = [new Int32Array(LIST), new Int32Array(LIST), new Int32Array(LIST)], dist = [new Float64Array(LIST), new Float64Array(LIST), new Float64Array(LIST)];
+  const cnt = [0, 0, 0];
   const near = (f: number, fam: Family, p: Float64Array, lo: number, n: number, t: number): boolean => {
     let k = Math.floor(t / fam.s) - lo + EDGE;
     if (k < 1 || k > n + 2 * EDGE - 2) return false;
     if (t < p[k]) k--; else if (t >= p[k + 1]) k++;
     const below = t - p[k], above = p[k + 1] - t, I = idx[f], D = dist[f];
-    I[0] = k - EDGE; D[0] = 0; inner[f] = below < above ? below : above;
+    I[0] = k - EDGE; D[0] = 0;
     let c = 1;
-    for (let j = k - 1, d = below; d < M && j >= 0 && c < 3; j--) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
-    for (let j = k + 1, d = above, e = 0; d < M && j < p.length - 1 && e < 2; j++, e++) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
+    for (let j = k - 1, d = below, e = 0; d < M && j >= 0 && e < 4; j--, e++) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
+    for (let j = k + 1, d = above, e = 0; d < M && j < p.length - 1 && e < 4; j++, e++) { I[c] = j - EDGE; D[c++] = d; d += p[j + 1] - p[j]; }
     cnt[f] = c;
     return true;
   };
-  return (x, y, z) => {
-    if (!near(0, f0, p0, l0, d0, f0.n[0] * x + f0.n[1] * y + f0.n[2] * z) || !near(1, f1, p1, l1, d1, f1.n[0] * x + f1.n[1] * y + f1.n[2] * z)
-      || !near(2, f2, p2, l2, d2, f2.n[0] * x + f2.n[1] * y + f2.n[2] * z)) return M;
+  const field = ((x: number, y: number, z: number) => {
+    if (!held) wanderAt(m, x, y, z, drift);
+    if (!near(0, f0, p0, l0, d0, f0.n[0] * x + f0.n[1] * y + f0.n[2] * z + drift[0] + f0.off) || !near(1, f1, p1, l1, d1, f1.n[0] * x + f1.n[1] * y + f1.n[2] * z + drift[1] + f1.off)
+      || !near(2, f2, p2, l2, d2, f2.n[0] * x + f2.n[1] * y + f2.n[2] * z + drift[2] + f2.off)) return M;
     const I0 = idx[0], I1 = idx[1], I2 = idx[2], D0 = dist[0], D1 = dist[1], D2 = dist[2];
     const oi = I0[0], oj = I1[0], ok = I2[0];
     const own = oi >= 0 && oj >= 0 && ok >= 0 && oi < d0 && oj < d1 && ok < d2 ? keep[oi + d0 * (oj + d1 * ok)] : 0;
-    let other = M * M, shrunk = M;
+    // The nearest block of the other sort (air from inside the rock, rock from outside); and from inside, the nearest
+    // air straight across each family's planes (for rounding) and the nearest joint with rock beyond it (for cracks).
+    let other = M * M, e0 = M, e1 = M, e2 = M, joint = M;
     for (let a = 0; a < cnt[0]; a++) {
       const i = I0[a], qa = D0[a], inI = i >= 0 && i < d0;
       for (let b = 0; b < cnt[1]; b++) {
@@ -223,31 +302,59 @@ export function createField(m: Mass, o: FieldOptions): Field {
         for (let c = 0; c < cnt[2]; c++) {
           const k = I2[c], qc = D2[c];
           const rock = inJ && k >= 0 && k < d2 ? keep[i + d0 * (j + d1 * k)] : 0;
-          if (rock !== own) { const d = qa * qa + qb * qb + qc * qc; if (d < other) other = d; }
-          if (rock && carve) {
-            // (the block shrunk by half the joint opening, as a rounded box)
-            const sx = (a ? qa : -inner[0]) + g + r, sy = (b ? qb : -inner[1]) + g + r, sz = (c ? qc : -inner[2]) + g + r;
-            const ox = sx > 0 ? sx : 0, oy = sy > 0 ? sy : 0, oz = sz > 0 ? sz : 0, top = sx > sy ? (sx > sz ? sx : sz) : sy > sz ? sy : sz;
-            const v = Math.sqrt(ox * ox + oy * oy + oz * oz) + (top < 0 ? top : 0) - r;
-            if (v < shrunk) shrunk = v;
+          if (rock !== own) {
+            const d = qa * qa + qb * qb + qc * qc;
+            if (d < other) other = d;
+            if (own) { if (!b && !c) { if (qa < e0) e0 = qa; } else if (!a && !c) { if (qb < e1) e1 = qb; } else if (!a && !b && qc < e2) e2 = qc; }
+          } else if (own && a + b + c > 0) {
+            if (!b && !c) { if (qa < joint) joint = qa; } else if (!a && !c) { if (qb < joint) joint = qb; } else if (!a && !b && qc < joint) joint = qc;
           }
         }
       }
     }
-    let v = own ? -Math.sqrt(other) : Math.sqrt(other);
-    if (carve) { v += core; if (shrunk < v) v = shrunk; }
+    let v: number;
+    if (own) {
+      v = -Math.sqrt(other);
+      if (r > 0 && (e0 < r || e1 < r || e2 < r)) {
+        // (a rounded outer edge or corner: the rounded box's own formula, on the distances to the air each way)
+        const a = e0 < r ? r - e0 : 0, b = e1 < r ? r - e1 : 0, c = e2 < r ? r - e2 : 0, rounded = Math.sqrt(a * a + b * b + c * c) - r;
+        if (rounded > v) v = rounded;
+      }
+    } else v = Math.sqrt(other);
+    if (recess > 0) v += recess * (1 - hard[oi + EDGE]);
+    // (a crack: a notch along the joint, as wide as `gap` at the surface and closing by `deep`)
+    if (g > 0 && own && joint < g && v > -deep) { const notch = g * (1 + v / deep) * 0.5 - joint; if (notch > v) v = notch; }
+    for (let i = 0; i < chips.length; i++) {
+      const c = chips[i], cut = c.n[0] * x + c.n[1] * y + c.n[2] * z - c.d, gapTo = cut > v ? cut - v : v - cut;
+      v = (cut > v ? cut : v) + (gapTo < fillet ? ((fillet - gapTo) * (fillet - gapTo)) / (4 * fillet) : 0);
+    }
     if (o.rough > 0) v += o.rough * vnoise(x * waveLow, y * waveLow, z * waveLow, seedA);
+    // (the underside is cut flat a little below the bury depth: nothing is spent on rock nobody will see)
+    return base - y > v ? base - y : v;
+  }) as HeldField;
+  field.hold = (x, y, z) => { wanderAt(m, x, y, z, drift); held = true; };
+  field.release = () => { held = false; };
+  return field;
+}
+
+/** The rock's fine grain alone, as a height in metres: read for the normal picture only. `laminae` adds the fine
+ * layering of a bedded rock, thin plates a centimetre or two thick lying along the beds. */
+export function createGrain(m: Mass, height: number, laminae = 0): Field {
+  const seedB = (m.seed ^ 0x38b34ae5) | 0, seedC = (m.seed ^ 0x5bd1e995) | 0, seedD = (m.seed ^ 0x6a09e667) | 0, n = m.fam[0].n;
+  return (x, y, z) => {
+    let v = height * (vnoise(x * 17, y * 17, z * 17, seedB) + 0.4 * vnoise(x * 53, y * 53, z * 53, seedC));
+    if (laminae > 0) {
+      // (each lamina a slightly different height: stepped, not waved, with its edge wandering a little)
+      const t = (n[0] * x + n[1] * y + n[2] * z) * 70 + 1.5 * vnoise(x * 2.3, y * 2.3, z * 2.3, seedD);
+      v += laminae * (unit1(Math.floor(t), seedD) - 0.5);
+    }
     return v;
   };
 }
 
-/** The rock's fine grain alone, as a height in metres: read for the normal picture only. */
-export function createGrain(m: Mass, height: number): Field {
-  const seedB = (m.seed ^ 0x38b34ae5) | 0, seedC = (m.seed ^ 0x5bd1e995) | 0;
-  return (x, y, z) => height * (vnoise(x * 17, y * 17, z * 17, seedB) + 0.4 * vnoise(x * 53, y * 53, z * 53, seedC));
-}
-
 /** Which block a point lies in: its three indices written to `out`. */
+const spot = new Float64Array(3);
 export function blockAt(m: Mass, x: number, y: number, z: number, out: Int32Array) {
-  for (let f = 0; f < 3; f++) out[f] = indexOf(m.fam[f], m.fam[f].n[0] * x + m.fam[f].n[1] * y + m.fam[f].n[2] * z);
+  wanderAt(m, x, y, z, spot);
+  for (let f = 0; f < 3; f++) out[f] = indexOf(m.fam[f], m.fam[f].n[0] * x + m.fam[f].n[1] * y + m.fam[f].n[2] * z + spot[f] + m.fam[f].off);
 }

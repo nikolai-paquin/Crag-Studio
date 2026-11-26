@@ -50,6 +50,8 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-25 · "Start M1" (in the session, after reading the M0 entry). No notes on M0; the open decisions were not answered, so: no reference photographs are listed or fetched, and Terrain's pack command is not run (the bench asks Terrain's own code for the same numbers instead).
+
 ## Handled
 
 ## Parked

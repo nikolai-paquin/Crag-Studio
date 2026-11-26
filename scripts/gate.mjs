@@ -35,6 +35,7 @@ const BUDGET = {
     stone: { triangles: [1200, 400, 120, 40], map: 512, glb: 0.4 * MB, buildMs: 6000 },
     boulder: { triangles: [4000, 1200, 350, 80], map: 1024, glb: 1.2 * MB, buildMs: 6000 },
     block: { triangles: [8000, 2500, 700, 150], map: 2048, glb: 3 * MB, buildMs: 25000 },
+    cliff: { triangles: [12000, 4000, 1200, 250], map: 2048, glb: 3.5 * MB, buildMs: 25000 },
   },
   flatShare: 0.5, // (reported; a floor for the angular kinds, which is every kind so far)
 };

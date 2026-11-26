@@ -43,6 +43,8 @@ const view = {
   level: (LEVELS as readonly string[]).includes(params.get('level') ?? '') ? params.get('level')! : shot ? '0' : 'auto',
   show: (SHOWS as readonly string[]).includes(params.get('show') ?? '') ? (params.get('show') as Show) : 'lit' as Show,
   wire: params.has('wire'),
+  // (what is under the ground line is hidden unless asked for: it is buried when the piece is stood on land)
+  whole: params.has('whole'),
 };
 const shared = recipeFromHash(location.hash);
 let work: Recipe = shared ?? structuredClone(fileOf(params.get('rock') ?? '') ?? entries[0] ?? defaults('boulder'));
@@ -52,6 +54,7 @@ const past = new History<Recipe>(structuredClone(work));
 const stage = createStage($('stage'), { lighting: view.light, still: shot, zoom: Number(params.get('zoom')) || 1 });
 if (stage && (params.has('turn') || params.has('tilt'))) stage.setView({ turn: params.has('turn') ? (Number(params.get('turn')) * Math.PI) / 180 : undefined, tilt: params.has('tilt') ? (Number(params.get('tilt')) * Math.PI) / 180 : undefined });
 if (stage && shot && !params.has('turn')) stage.setView({ turn: 0.6 });
+stage?.setGroundCut(!view.whole);
 
 // Building. Two workers: one answers previews, one makes full builds and is stopped and started afresh when the
 // recipe changes under it, so a full build of an old recipe never holds up the next.
@@ -157,8 +160,8 @@ const inspector = createInspector($('panel'), {
   reset: () => { const f = fileOf(work.id); if (f) change((r) => Object.assign(r, structuredClone(f)), ''); },
   setSeed: (n) => change((r) => { r.seed = n; }, 'seed'),
   view: {
-    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; },
-    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v),
+    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get whole() { return view.whole; },
+    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v),
   },
 });
 function change(edit: (r: Recipe) => void, key: string) {
@@ -175,6 +178,7 @@ function restore(r: Recipe) { work = structuredClone(r); inspector.render(work);
 function setLight(l: Lighting) { view.light = l; stage?.setLighting(l); inspector.sync(work); address(); }
 function setLevel(l: string) { view.level = l; object?.setLevel(l === 'auto' ? 'auto' : Number(l)); inspector.sync(work); address(); stage?.render(); label(); }
 function setShow(s: Show) { view.show = s; if (object && full) object.setShow(s); inspector.sync(work); address(); stage?.render(); }
+function setWhole(on: boolean) { view.whole = on; stage?.setGroundCut(!on); inspector.sync(work); address(); }
 function setWire(on: boolean) { view.wire = on; object?.setWireframe(on); inspector.sync(work); address(); stage?.render(); }
 function address() {
   if (shot) return;
@@ -182,6 +186,7 @@ function address() {
   if (view.light !== 'studio') q.set('light', view.light);
   if (view.level !== 'auto') q.set('level', view.level);
   if (view.show !== 'lit') q.set('show', view.show);
+  if (view.whole) q.set('whole', '');
   const file = fileOf(work.id), edited = !file || minimalJson(file) !== minimalJson(work);
   history.replaceState(null, '', `?${q}${edited ? shareUrl(work, '') : ''}`);
 }
@@ -201,7 +206,7 @@ function select(id: string) {
 }
 
 // The list, grouped by kind, with a filter.
-const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders' };
+const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders', cliff: 'Cliffs' };
 const items = new Map<string, HTMLButtonElement>();
 for (const kind of KINDS) {
   const mine = entries.filter((r) => r.kind === kind);

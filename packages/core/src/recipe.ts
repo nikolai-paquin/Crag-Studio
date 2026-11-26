@@ -11,7 +11,7 @@
 // Fields are added as the milestone that makes them do something arrives; none is listed here that has no effect.
 
 export const RECIPE_VERSION = 1;
-export const KINDS = ['boulder'] as const;
+export const KINDS = ['boulder', 'cliff'] as const;
 export type Kind = (typeof KINDS)[number];
 export const LAYERS = ['form', 'fabric', 'break', 'weather', 'surface'] as const;
 export type Layer = (typeof LAYERS)[number];
@@ -29,17 +29,22 @@ export interface FieldSpec {
 
 /** The piece: its size in metres (the rock is built of whole blocks, so it comes out within about a block of this)
  * and how far it reaches below the ground line. */
-export interface Form { width: number; height: number; depth: number; bury: number }
+export interface Form { width: number; height: number; depth: number; bury: number;
+  /** A cliff piece only: how far its face leans back, degrees, and how much it stands forward and back in broad swells. */
+  batter?: number; relief?: number }
 /** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
  * (their spacings, the angle between the sets, how irregular). Lengths in metres, angles in degrees. */
-export interface Fabric { beds: number; bedVary: number; dip: number; strike: number; jointA: number; jointB: number; jointAngle: number; jointVary: number }
-/** What has fallen away: the share of outer blocks lost, how many blocks deep the loss may reach, and how rough a
- * broken face is. */
-export interface Break { loss: number; depth: number; rough: number }
-/** Rounding of edges and corners, and how far the joints have opened into cracks. */
-export interface Weather { round: number; open: number }
-/** The rock's two colours and how much beds and blocks differ in tint. */
-export interface Surface { colour: string; colourDark: string; tintVary: number }
+export interface Fabric { beds: number; bedVary: number; dip: number; strike: number; jointA: number; jointB: number; jointAngle: number; jointVary: number;
+  /** How far the beds and joints wander from flat planes, 0..1. */
+  wander: number }
+/** What has fallen away: the share of outer blocks lost, how many blocks deep the loss may reach, how rough a
+ * broken face is, how many corners are broken off by flat cuts and how deep those cuts go. */
+export interface Break { loss: number; depth: number; rough: number; chips: number; chipDepth: number }
+/** Rounding of outer edges and corners, how far the joints have opened into cracks, and how far soft beds stand back. */
+export interface Weather { round: number; open: number; recess: number }
+/** The rock's two colours, how much beds and blocks differ in tint, how strong the fine bands along the beds are,
+ * and how much dark staining runs down its steep faces. */
+export interface Surface { colour: string; colourDark: string; tintVary: number; bands: number; stain: number }
 
 export interface Recipe {
   version: number; id: string; name: string; kind: Kind; seed: number;
@@ -50,14 +55,25 @@ export const num = (key: string, min: number, max: number, def: number): FieldSp
 export const int = (key: string, min: number, max: number, def: number): FieldSpec => ({ key, type: 'int', min, max, default: def });
 export const colour = (key: string, def: string): FieldSpec => ({ key, type: 'colour', default: def });
 
+const SURFACE = [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35), num('bands', 0, 1, 0.5), num('stain', 0, 1, 0.5)];
 const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
+  // A boulder: one fallen block or a few, its corners broken and worn.
   boulder: {
     form: [num('width', 0.1, 12, 1.6), num('height', 0.1, 12, 1.1), num('depth', 0.1, 12, 1.3), num('bury', 0, 3, 0.15)],
-    fabric: [num('beds', 0.05, 4, 0.45), num('bedVary', 0, 1, 0.4), num('dip', 0, 60, 5), num('strike', 0, 180, 20),
-      num('jointA', 0.1, 6, 0.7), num('jointB', 0.1, 6, 0.9), num('jointAngle', 50, 90, 85), num('jointVary', 0, 1, 0.4)],
-    break: [num('loss', 0, 1, 0.35), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4)],
-    weather: [num('round', 0, 1, 0.25), num('open', 0, 1, 0.3)],
-    surface: [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35)],
+    fabric: [num('beds', 0.05, 4, 0.5), num('bedVary', 0, 1, 0.5), num('dip', 0, 60, 8), num('strike', 0, 180, 20),
+      num('jointA', 0.1, 6, 1.3), num('jointB', 0.1, 6, 1.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.5), num('wander', 0, 1, 0.5)],
+    break: [num('loss', 0, 1, 0.15), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4), int('chips', 0, 12, 8), num('chipDepth', 0, 1, 0.55)],
+    weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.3), num('recess', 0, 1, 0.2)],
+    surface: SURFACE,
+  },
+  // A cliff piece: a length of wall with its face at z = 0 looking along +z, its back and foot in the ground.
+  cliff: {
+    form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 6), num('relief', 0, 1, 0.5)],
+    fabric: [num('beds', 0.05, 4, 0.45), num('bedVary', 0, 1, 0.7), num('dip', 0, 60, 2), num('strike', 0, 180, 4),
+      num('jointA', 0.1, 6, 2.1), num('jointB', 0.1, 6, 1.5), num('jointAngle', 50, 90, 84), num('jointVary', 0, 1, 0.7), num('wander', 0, 1, 0.6)],
+    break: [num('loss', 0, 1, 0.3), int('depth', 1, 3, 2), num('rough', 0, 1, 0.5), int('chips', 0, 12, 0), num('chipDepth', 0, 1, 0.3)],
+    weather: [num('round', 0, 1, 0.4), num('open', 0, 1, 0.4), num('recess', 0, 1, 0.7)],
+    surface: SURFACE,
   },
 };
 
@@ -125,8 +141,8 @@ export function normalise(input: unknown): Recipe {
 }
 
 /** The size class a piece is budgeted by, from its largest dimension in metres. */
-export type SizeClass = 'stone' | 'boulder' | 'block';
-export const sizeClass = (r: Recipe): SizeClass => { const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
+export type SizeClass = 'stone' | 'boulder' | 'block' | 'cliff';
+export const sizeClass = (r: Recipe): SizeClass => { if (r.kind === 'cliff') return 'cliff'; const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
 
 /** The owner's budgets (PLAN.md, section 5): triangles at each of the four levels, and the side of level 0's maps in
  * pixels. */
@@ -134,6 +150,7 @@ export const BUDGET: Record<SizeClass, { triangles: readonly [number, number, nu
   stone: { triangles: [1200, 400, 120, 40], map: 512 },
   boulder: { triangles: [4000, 1200, 350, 80], map: 1024 },
   block: { triangles: [8000, 2500, 700, 150], map: 2048 },
+  cliff: { triangles: [12000, 4000, 1200, 250], map: 2048 },
 };
 
 /** The side of a level's maps, pixels: half the level above's, and never over 128 at the lowest level (which is

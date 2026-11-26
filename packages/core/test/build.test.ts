@@ -69,10 +69,12 @@ describe('build', () => {
     const base = defaults('boulder');
     const tries: Partial<Recipe>[] = [
       { form: { ...base.form, width: 0.5, height: 0.4, depth: 0.45 } },
-      { fabric: { ...base.fabric, dip: 35, jointAngle: 60, beds: 0.2 }, weather: { round: 1, open: 1 } },
-      { break: { loss: 1, depth: 3, rough: 1 }, seed: 99 },
+      { fabric: { ...base.fabric, dip: 35, jointAngle: 60, beds: 0.2 }, weather: { round: 1, open: 1, recess: 1 } },
+      { break: { loss: 1, depth: 3, rough: 1, chips: 12, chipDepth: 1 }, seed: 99 },
       { fabric: { ...base.fabric, beds: 1.5, jointA: 2, jointB: 2 } },
-      { weather: { round: 0, open: 0 }, break: { loss: 0, depth: 1, rough: 0 } },
+      { weather: { round: 0, open: 0, recess: 0 }, break: { loss: 0, depth: 1, rough: 0, chips: 0, chipDepth: 0 } },
+      { ...defaults('cliff'), seed: 4 },
+      { ...defaults('cliff'), seed: 9, weather: { round: 1, open: 1, recess: 1 }, break: { loss: 1, depth: 3, rough: 1, chips: 4, chipDepth: 0.5 } },
     ];
     for (const t of tries) {
       const rock = build({ ...base, ...t } as Recipe, { quality: 'preview' });
@@ -84,8 +86,8 @@ describe('build', () => {
 describe('build at the ends of the sliders', () => {
   it('closes every level of the block with its rounding and its loss turned right up', () => {
     const block = recipes.find((r) => r.id === 'block') ?? defaults('boulder');
-    for (const weather of [{ round: 1, open: 1 }, { round: 0.85, open: 0 }]) for (const seed of [block.seed, 5, 11]) {
-      const rock = build({ ...block, seed, weather, break: { loss: 0.9, depth: 2, rough: 0.6 } } as Recipe);
+    for (const weather of [{ round: 1, open: 1, recess: 1 }, { round: 0.85, open: 0, recess: 0.3 }]) for (const seed of [block.seed, 5, 11]) {
+      const rock = build({ ...block, seed, weather, break: { loss: 0.9, depth: 2, rough: 0.6, chips: 8, chipDepth: 0.6 } } as Recipe);
       for (const l of rock.pieces[0].levels) expect(closed(l).ok, `${JSON.stringify(weather)} seed ${seed}`).toBe(true);
     }
   });

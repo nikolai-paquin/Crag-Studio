@@ -9,7 +9,7 @@
 import { bake, type Maps } from './bake';
 import { contour, type Solid } from './contour';
 import { closed } from './check';
-import { createField, createGrain, createMass, maxRound, reachOf } from './mass';
+import { createField, createGrain, createMass, maxRecess, maxRound, reachOf } from './mass';
 import { createRandom } from './random';
 import { BUDGET, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
 import { simplify } from './simplify';
@@ -35,7 +35,7 @@ export interface Rock {
   size: SizeClass;
   pieces: Piece[];
   /** What was built: blocks of rock in the mass, the unit directions of its three plane families, and milliseconds spent. */
-  facts: { blocks: number; planes: number[][]; dense: number; ms: number };
+  facts: { blocks: number; planes: number[][]; dense: number; ms: number; steps: Record<string, number> };
 }
 
 export interface BuildOptions {
@@ -43,27 +43,31 @@ export interface BuildOptions {
   quality?: 'preview' | 'full';
 }
 
-const GRID: Record<SizeClass, number> = { stone: 72, boulder: 96, block: 120 };
+const GRID: Record<SizeClass, number> = { stone: 72, boulder: 96, block: 120, cliff: 150 };
 // (the time a build took is reported, never used: it does not touch what is built)
 const now = () => (globalThis as { performance?: { now(): number } }).performance?.now() ?? 0;
 
 /** Builds a recipe's rock. The same recipe always gives the same bytes. */
 export function build(input: Recipe, options: BuildOptions = {}): Rock {
-  const started = now();
+  const started = now(), steps: Record<string, number> = {};
+  let lap = started;
+  const mark = (name: string) => { const t = now(); steps[name] = (steps[name] ?? 0) + t - lap; lap = t; };
   const r = normalise(input), full = (options.quality ?? 'full') === 'full';
   const rng = createRandom(r.seed).fork(r.kind);
   const mass = createMass(r, rng.fork('fabric').next());
   const size = sizeClass(r), { min, max } = mass.bounds;
   const span = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
-  const h = span / (full ? GRID[size] : 40);
-  const round = r.weather.round * maxRound(mass), gap = r.weather.open * 0.06 * mass.thin, rough = r.break.rough * 0.03 * mass.thin;
-  // The mesh is cut from a field that keeps only what the grid can hold: rounding finer than a cube, and the joints'
-  // opening, are left to the maps.
-  const coarse = createField(mass, { round: round >= 0.75 * h ? round : 0, gap: 0, rough });
-  const fine = createField(mass, { round, gap, rough }), grain = createGrain(mass, r.break.rough * 0.0012);
+  const h = span / (full ? GRID[size] : size === 'cliff' ? 48 : 40);
+  const round = r.weather.round * maxRound(mass), gap = r.weather.open * 0.035, rough = r.break.rough * 0.03 * Math.min(mass.fam[0].s, mass.fam[1].s, mass.fam[2].s), recess = r.weather.recess * maxRecess(mass);
+  // The mesh is cut from a field that keeps only what the grid can hold: rounding finer than a cube, and the cracks
+  // along the joints, are left to the maps.
+  const reach = Math.min(reachOf(mass), 0.3);
+  const coarse = createField(mass, { round: round >= 0.75 * h ? round : 0, gap: gap >= 2.5 * h ? gap : 0, recess, rough });
+  const fine = createField(mass, { round, gap, recess, rough, reach }), grain = createGrain(mass, r.break.rough * 0.0012, r.surface.bands * 0.003);
   const pad = 2 * h + rough;
   const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
   if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
+  mark('contour');
   const shade = createShade(r, mass);
   const levels: Level[] = [];
   const whole = dense, bounds = (s: Solid): Piece['bounds'] => {
@@ -74,7 +78,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   if (!full) {
     const u = unwrap(whole, 2048, 1), colours = new Uint8Array(u.positions.length), rgb = new Float64Array(4);
     for (let v = 0; v < colours.length; v += 3) {
-      shade(u.positions[v] - u.normals[v] * 0.002, u.positions[v + 1] - u.normals[v + 1] * 0.002, u.positions[v + 2] - u.normals[v + 2] * 0.002, rgb);
+      shade(u.positions[v] - u.normals[v] * 0.002, u.positions[v + 1] - u.normals[v + 1] * 0.002, u.positions[v + 2] - u.normals[v + 2] * 0.002, u.normals[v], u.normals[v + 1], u.normals[v + 2], rgb);
       colours[v] = toSrgb8(rgb[0]); colours[v + 1] = toSrgb8(rgb[1]); colours[v + 2] = toSrgb8(rgb[2]);
     }
     levels.push({ ...u, triangles: u.indices.length / 3, colours });
@@ -83,16 +87,19 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     let mesh = whole;
     for (let l = 0; l < 4; l++) {
       mesh = simplify(mesh, Math.floor(budget.triangles[l] * 0.95));
+      mark('simplify');
       const side = mapSize(size, l), gutter = side >= 512 ? 2 : 1;
       const u = unwrap(mesh, side, gutter);
-      const maps = bake(u, { size: side, gutter, fine, grain, shade, search: span * [0.04, 0.07, 0.12, 0.22][l], reach: reachOf(mass) * 0.9, foot: Math.min(0.5, Math.max(0.05, 0.12 * r.form.height)) });
+      mark('unwrap');
+      const maps = bake(u, { size: side, gutter, fine, grain, shade, search: span * [0.04, 0.07, 0.12, 0.22][l], reach: reach * 0.9, foot: Math.min(0.5, Math.max(0.05, 0.12 * r.form.height)) });
+      mark('bake');
       levels.push({ ...u, triangles: u.indices.length / 3, maps });
     }
   }
   return {
     id: r.id, kind: r.kind, size,
     pieces: [{ name: r.id, levels, bounds: bounds(whole) }],
-    facts: { blocks: mass.kept, planes: mass.fam.map((f) => [...f.n]), dense: whole.indices.length / 3, ms: now() - started },
+    facts: { blocks: mass.kept, planes: mass.fam.map((f) => [...f.n]), dense: whole.indices.length / 3, ms: now() - started, steps },
   };
 }
 

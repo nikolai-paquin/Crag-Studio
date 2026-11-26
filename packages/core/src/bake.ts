@@ -13,7 +13,7 @@
 //   illumination model", Eurographics Workshop on Rendering, 1998, measured on a distance field as in A. Evans, "Fast
 //   approximations for global illumination on dynamic scenes", SIGGRAPH 2006 course).
 // - Texels beside a chart are filled from it, so a blurred or minified map never shows the background at a seam.
-import type { Field } from './mass';
+import type { Field, HeldField } from './mass';
 import { type Shade, toSrgb8 } from './surface';
 import type { Unwrapped } from './unwrap';
 
@@ -38,7 +38,7 @@ export interface Maps {
 export interface BakeOptions {
   size: number; gutter: number;
   /** The fine surface, and its grain as a height (read only for the normal's direction, so the other maps stay smooth). */
-  fine: Field; grain: Field; shade: Shade;
+  fine: HeldField; grain: Field; shade: Shade;
   /** How far along the normal to look for the fine surface, and how far out the occlusion reads, metres. */
   search: number; reach: number;
   /** The height over which the foot mask fades above the ground line, metres. */
@@ -57,7 +57,9 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     const nl = Math.hypot(nx, ny, nz) || 1;
     nx /= nl; ny /= nl; nz /= nl;
     const px = at(P, 0, 3), py = at(P, 1, 3), pz = at(P, 2, 3);
-    // Along the normal to the fine surface.
+    // Along the normal to the fine surface. (The march and the slope are read close round one point: the field's slow
+    // parts are held as they are there.)
+    f.hold(px, py, pz);
     let t = 0, hit = false;
     for (let step = 0; step < 40; step++) {
       const v = f(px + nx * t, py + ny * t, pz + nz * t);
@@ -68,10 +70,14 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     // (no fine surface found within reach: the texel takes the level's own surface)
     if (!hit) t = 0;
     const qx = px + nx * t, qy = py + ny * t, qz = pz + nz * t;
-    let gx = f(qx + eps, qy, qz) - f(qx - eps, qy, qz), gy = f(qx, qy + eps, qz) - f(qx, qy - eps, qz), gz = f(qx, qy, qz + eps) - f(qx, qy, qz - eps);
+    // The surface's direction: the field's slope, from four points at the corners of a small tetrahedron (as many
+    // readings as there are unknowns and one to spare, where the six of central differences cost half as much again).
+    const a0 = f(qx + eps, qy - eps, qz - eps), a1 = f(qx - eps, qy - eps, qz + eps), a2 = f(qx - eps, qy + eps, qz - eps), a3 = f(qx + eps, qy + eps, qz + eps);
+    let gx = a0 - a1 - a2 + a3, gy = -a0 - a1 + a2 + a3, gz = -a0 + a1 - a2 + a3;
     const gl = Math.hypot(gx, gy, gz);
     // (the grain's slope is added for the normal picture only)
-    let hx = gx + fg(qx + eps, qy, qz) - fg(qx - eps, qy, qz), hy = gy + fg(qx, qy + eps, qz) - fg(qx, qy - eps, qz), hz = gz + fg(qx, qy, qz + eps) - fg(qx, qy, qz - eps);
+    const b0 = fg(qx + eps, qy - eps, qz - eps), b1 = fg(qx - eps, qy - eps, qz + eps), b2 = fg(qx - eps, qy + eps, qz - eps), b3 = fg(qx + eps, qy + eps, qz + eps);
+    let hx = gx + b0 - b1 - b2 + b3, hy = gy - b0 - b1 + b2 + b3, hz = gz - b0 + b1 - b2 + b3;
     const hl = Math.hypot(hx, hy, hz);
     if (gl > 1e-12) { gx /= gl; gy /= gl; gz /= gl; } else { gx = nx; gy = ny; gz = nz; }
     if (hl > 1e-12) { hx /= hl; hy /= hl; hz /= hl; } else { hx = gx; hy = gy; hz = gz; }
@@ -85,10 +91,11 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     let lx = hx * tx + hy * ty + hz * tz, ly = hx * bx + hy * by + hz * bz, lz = hx * nx + hy * ny + hz * nz;
     if (lz < 0.08) { lz = 0.08; const l = Math.hypot(lx, ly, lz); lx /= l; ly /= l; lz /= l; }
     normal[i * 4] = Math.round(127.5 + 127.5 * lx); normal[i * 4 + 1] = Math.round(127.5 + 127.5 * ly); normal[i * 4 + 2] = Math.round(127.5 + 127.5 * lz); normal[i * 4 + 3] = 255;
+    f.release();
     let shut = 0;
-    for (let k = 1; k <= 4; k++) { const d = (o.reach * k) / 4, v = f(qx + gx * d, qy + gy * d, qz + gz * d); shut += Math.max(0, d - v) / d; }
-    const ao = Math.max(0, 1 - 0.95 * (shut / 4));
-    o.shade(qx - gx * 0.002, qy - gy * 0.002, qz - gz * 0.002, rgb);
+    for (let k = 1; k <= 3; k++) { const d = (o.reach * k) / 3, v = f(qx + gx * d, qy + gy * d, qz + gz * d); shut += Math.max(0, d - v) / d; }
+    const ao = Math.max(0, 1 - 0.95 * (shut / 3));
+    o.shade(qx - gx * 0.002, qy - gy * 0.002, qz - gz * 0.002, gx, gy, gz, rgb);
     // (a little of the hollows' shade goes into the colour too: dust and damp gather there)
     const dirt = 0.72 + 0.28 * ao;
     colour[i * 4] = toSrgb8(rgb[0] * dirt); colour[i * 4 + 1] = toSrgb8(rgb[1] * dirt); colour[i * 4 + 2] = toSrgb8(rgb[2] * dirt); colour[i * 4 + 3] = 255;
