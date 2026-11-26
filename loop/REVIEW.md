@@ -5,7 +5,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 ## Decisions waiting on the owner
 
 - **The M1 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **What Terrain should do about its own rock relief where pieces stand** (`docs/TERRAIN-ASKS.md`, item 0). This is the main thing M1 found, and it decides how M2 goes.
+- **The ask for Terrain** is drafted (`docs/TERRAIN-ASK-RELIEF.md`); it is yours to read, change and run in the Terrain repo. M2's judging waits on it.
 - **Reference photographs.** Still none listed or fetched; the sheets show a grey tile. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
 - **`loop/limits.json`** and **the accent**, as before.
 
@@ -88,6 +88,8 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
   **Downloaded:** the npm packages the plan listed, at Foliage's versions, except `meshoptimizer`, which was not needed. Playwright's Chromium was already on the machine. Nothing else.
 
 ## From the owner
+
+- 2026-11-25 · On M1's question, whether Terrain should leave off its own rock relief where Crag's pieces stand: "Yes, draft that ask" (in the session). Drafted as `docs/TERRAIN-ASK-RELIEF.md`, a prompt to paste into a session in the Terrain repo; nothing in Terrain was touched. The M1 review itself is still open.
 
 - 2026-11-25 · "Start M1" (in the session, after reading the M0 entry). No notes on M0; the open decisions were not answered, so: no reference photographs are listed or fetched, and Terrain's pack command is not run (the bench asks Terrain's own code for the same numbers instead).
 
