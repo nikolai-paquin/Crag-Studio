@@ -1,0 +1,341 @@
+// The studio: the list of rocks on the left, the stage in the middle with the rock's figures under it, the inspector
+// built from the recipe's schema on the right. Keyboard first: Cmd-K for everything, undo and redo, share links.
+// A change is shown at once as a quick preview (one mesh, coloured at its vertices) and, when the sliders rest, as
+// the full build (four levels with their baked maps), both made in workers.
+//
+// Address: ?rock=<id> picks a rock; &seed= &light= &level= &show= &zoom= &turn= &tilt= set the view; &shot holds
+// everything still for a screenshot and sets window.__ready when the full build is drawn; #r=<payload> carries an
+// edited recipe. Scripts drive it through window.cragStudio (see api below).
+// The page's shape follows Foliage's studio, and the script API Terrain's (same author, MIT).
+import { defaults, KINDS, normalise, schema, validate, type Kind, type Recipe, type Rock } from '@crag/core';
+import { createRock, createStage, LIGHTINGS, SHOWS, type Lighting, type RockObject, type Show } from '@crag/three';
+import { createInspector, type Where } from './inspector';
+import { createPalette, type Command } from './palette';
+import { codeSnippet, minimalJson, minimalRecipe, recipeFromHash, shareUrl } from './share';
+import { createShortcuts } from './shortcuts';
+import { History } from './state';
+import { copy, toast, topBar } from './ui';
+import type { BuildReply, BuildRequest } from './worker';
+
+const $ = (id: string) => document.getElementById(id)!;
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => {
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  n.append(...kids);
+  return n;
+};
+
+// The recipes: every rocks/<kind>/<id>/recipe.json, found at build time.
+const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const entries: Recipe[] = [];
+for (const [path, json] of Object.entries(files)) {
+  const problems = validate(json);
+  if (problems.length) console.warn(`${path}: ${problems.join(' ')}`); else entries.push(normalise(json));
+}
+entries.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.localeCompare(b.name));
+const fileOf = (id: string) => entries.find((r) => r.id === id);
+
+const params = new URLSearchParams(location.search);
+const shot = params.has('shot');
+const LEVELS = ['auto', '0', '1', '2', '3'] as const;
+const view = {
+  light: (LIGHTINGS as readonly string[]).includes(params.get('light') ?? '') ? (params.get('light') as Lighting) : 'studio' as Lighting,
+  level: (LEVELS as readonly string[]).includes(params.get('level') ?? '') ? params.get('level')! : shot ? '0' : 'auto',
+  show: (SHOWS as readonly string[]).includes(params.get('show') ?? '') ? (params.get('show') as Show) : 'lit' as Show,
+  wire: params.has('wire'),
+};
+const shared = recipeFromHash(location.hash);
+let work: Recipe = shared ?? structuredClone(fileOf(params.get('rock') ?? '') ?? entries[0] ?? defaults('boulder'));
+if (!shared && params.has('seed') && Number.isInteger(Number(params.get('seed')))) work.seed = Number(params.get('seed')) >>> 0;
+const past = new History<Recipe>(structuredClone(work));
+
+const stage = createStage($('stage'), { lighting: view.light, still: shot, zoom: Number(params.get('zoom')) || 1 });
+if (stage && (params.has('turn') || params.has('tilt'))) stage.setView({ turn: params.has('turn') ? (Number(params.get('turn')) * Math.PI) / 180 : undefined, tilt: params.has('tilt') ? (Number(params.get('tilt')) * Math.PI) / 180 : undefined });
+if (stage && shot && !params.has('turn')) stage.setView({ turn: 0.6 });
+
+// Building. Two workers: one answers previews, one makes full builds and is stopped and started afresh when the
+// recipe changes under it, so a full build of an old recipe never holds up the next.
+interface Built { recipe: string; rock: Rock; reply: BuildReply }
+let object: RockObject | null = null, full: Built | null = null, fullFor = '', fresh = true, ticket = 0, failure = '';
+let previewBusy = false, previewNext: Recipe | null = null, fullTimer = 0;
+let waiting: ((b: Built) => void)[] = [], failing: ((e: Error) => void)[] = [];
+const spawn = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+const previewer = spawn();
+let fuller = spawn();
+const errorBox = el('p', { className: 'error', hidden: true });
+errorBox.setAttribute('role', 'alert');
+$('stage').append(errorBox);
+const fail = (message: string) => { failure = message; errorBox.textContent = message; errorBox.hidden = !message; };
+
+function show(rock: Rock) {
+  if (!stage) return;
+  const next = createRock(rock);
+  next.setLevel(rock.pieces[0].levels.length > 1 && view.level !== 'auto' ? Number(view.level) : 'auto');
+  if (rock.pieces[0].levels[0].maps) next.setShow(view.show);
+  next.setWireframe(view.wire);
+  stage.setSpecimen(next, !fresh);
+  fresh = false;
+  object?.dispose();
+  object = next;
+  label();
+}
+previewer.onmessage = (e: MessageEvent<BuildReply>) => {
+  previewBusy = false;
+  const key = minimalJson(work);
+  if (e.data.error) fail(e.data.error);
+  // (a preview is shown only while no full build of this very recipe is)
+  else if (e.data.rock && e.data.id === ticket && full?.recipe !== key) { fail(''); show(e.data.rock); }
+  if (previewNext) { const r = previewNext; previewNext = null; preview(r); }
+};
+function preview(r: Recipe) {
+  if (previewBusy) { previewNext = r; return; }
+  previewBusy = true;
+  previewer.postMessage({ id: ticket, recipe: r, quality: 'preview' } satisfies BuildRequest);
+}
+function startFull() {
+  const key = minimalJson(work), id = ticket;
+  if (fullFor) { fuller.terminate(); fuller = spawn(); }
+  fullFor = key;
+  document.body.classList.add('building');
+  fuller.onmessage = (e: MessageEvent<BuildReply>) => {
+    fullFor = '';
+    document.body.classList.remove('building');
+    if (e.data.id !== id || id !== ticket) return;
+    if (e.data.error || !e.data.rock) { fail(e.data.error ?? 'The build failed.'); for (const f of failing.splice(0)) f(new Error(failure)); waiting = []; return; }
+    fail('');
+    full = { recipe: key, rock: e.data.rock, reply: e.data };
+    show(e.data.rock);
+    // (two frames on, so the picture a script takes next holds this build)
+    const done = full;
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const w of waiting.splice(0)) w(done); failing = []; }));
+  };
+  fuller.postMessage({ id, recipe: work, quality: 'full' } satisfies BuildRequest);
+}
+/** Shows the recipe as it now stands: a preview at once (unless `quiet`), the full build when the edits rest. */
+function rebuild(immediate = false) {
+  ticket++;
+  full = full?.recipe === minimalJson(work) ? full : null;
+  clearTimeout(fullTimer);
+  if (!shot && !immediate) preview(work);
+  fullTimer = window.setTimeout(startFull, shot || immediate ? 0 : 350);
+  label();
+}
+const whenBuilt = () => new Promise<Built>((resolve, reject) => {
+  if (full && full.recipe === minimalJson(work) && !fullFor) resolve(full); else { waiting.push(resolve); failing.push(reject); }
+});
+
+// The label under the stage: the rock's name and its figures.
+const fmt = new Intl.NumberFormat('en');
+const cells = new Map<string, HTMLElement>();
+const title = el('h1'), sub = el('span');
+const stats = el('dl', { className: 'stats' });
+for (const k of ['Triangles', 'Levels', 'Maps', 'Recipe', 'GLB', 'Build']) {
+  const dd = el('dd');
+  cells.set(k, dd);
+  stats.append(el('div', {}, el('dt', { textContent: k }), dd));
+}
+$('label').append(el('div', { className: 'title', ariaLive: 'polite' }, title, sub), stats);
+function label() {
+  const put = (k: string, v: string) => { const c = cells.get(k)!; if (c.textContent !== v) c.textContent = v; };
+  title.textContent = work.name;
+  sub.textContent = work.kind;
+  const f = full?.recipe === minimalJson(work) ? full : null, levels = f?.rock.pieces[0].levels;
+  put('Triangles', object ? fmt.format(object.triangles()) : '–');
+  put('Levels', levels ? levels.map((l) => fmt.format(l.triangles)).join(' · ') : '–');
+  put('Maps', levels?.[0].maps ? `${levels[0].maps.size} px` : '–');
+  put('Recipe', `${new TextEncoder().encode(minimalJson(work)).length} B`);
+  put('GLB', f?.reply.glb ? `${(f.reply.glb.length / 1024).toFixed(0)} KB` : '–');
+  // (a time is never the same twice: left out of a screenshot)
+  put('Build', f?.reply.ms && !shot ? `${(f.reply.ms / 1000).toFixed(1)} s` : '–');
+}
+stage?.onFrame(() => { if (object) { const c = cells.get('Triangles')!, v = fmt.format(object.triangles()); if (c.textContent !== v) c.textContent = v; } });
+
+// Editing, with undo.
+const inspector = createInspector($('panel'), {
+  edit(where, key, value) { change((r) => { if (where === 'root') (r as unknown as Record<string, unknown>)[key] = value; else (r[where] as unknown as Record<string, unknown>)[key] = value; }, `${where}.${key}`); },
+  randomise: () => change((r) => { r.seed = Math.floor(Math.random() * 4294967296); }, 'seed'),
+  reset: () => { const f = fileOf(work.id); if (f) change((r) => Object.assign(r, structuredClone(f)), ''); },
+  setSeed: (n) => change((r) => { r.seed = n; }, 'seed'),
+  view: {
+    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; },
+    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v),
+  },
+});
+function change(edit: (r: Recipe) => void, key: string) {
+  const next = structuredClone(work);
+  edit(next);
+  if (validate(next).length) return;
+  work = next;
+  past.push(structuredClone(work), key, performance.now());
+  inspector.sync(work);
+  address();
+  rebuild();
+}
+function restore(r: Recipe) { work = structuredClone(r); inspector.render(work); address(); rebuild(); }
+function setLight(l: Lighting) { view.light = l; stage?.setLighting(l); inspector.sync(work); address(); }
+function setLevel(l: string) { view.level = l; object?.setLevel(l === 'auto' ? 'auto' : Number(l)); inspector.sync(work); address(); stage?.render(); label(); }
+function setShow(s: Show) { view.show = s; if (object && full) object.setShow(s); inspector.sync(work); address(); stage?.render(); }
+function setWire(on: boolean) { view.wire = on; object?.setWireframe(on); inspector.sync(work); address(); stage?.render(); }
+function address() {
+  if (shot) return;
+  const q = new URLSearchParams({ rock: work.id });
+  if (view.light !== 'studio') q.set('light', view.light);
+  if (view.level !== 'auto') q.set('level', view.level);
+  if (view.show !== 'lit') q.set('show', view.show);
+  const file = fileOf(work.id), edited = !file || minimalJson(file) !== minimalJson(work);
+  history.replaceState(null, '', `?${q}${edited ? shareUrl(work, '') : ''}`);
+}
+function select(id: string) {
+  const f = fileOf(id);
+  if (!f) return false;
+  if (shot) { location.search = `?rock=${encodeURIComponent(id)}&shot`; return true; }
+  work = structuredClone(f);
+  past.reset(structuredClone(work));
+  fresh = true;
+  full = null;
+  inspector.render(work);
+  mark();
+  address();
+  rebuild();
+  return true;
+}
+
+// The list, grouped by kind, with a filter.
+const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders' };
+const items = new Map<string, HTMLButtonElement>();
+for (const kind of KINDS) {
+  const mine = entries.filter((r) => r.kind === kind);
+  list.append(el('p', { className: 'kind' }, KIND_NAMES[kind], ...(mine.length ? [el('span', { textContent: String(mine.length) })] : [])));
+  for (const r of mine) {
+    const b = el('button', { className: 'item', textContent: r.name, type: 'button', onclick: () => select(r.id) });
+    items.set(r.id, b);
+    list.append(b);
+  }
+}
+const mark = () => { for (const [id, b] of items) b.setAttribute('aria-current', String(id === work.id)); };
+const filter = $('filter') as HTMLInputElement;
+filter.addEventListener('input', () => {
+  const q = filter.value.trim().toLowerCase();
+  let any = false;
+  for (const [id, b] of items) { b.hidden = !!q && !fileOf(id)!.name.toLowerCase().includes(q); any ||= !b.hidden; }
+  $('none-found').hidden = any || !q;
+});
+filter.addEventListener('keydown', (e) => { if (e.key === 'Escape') { filter.value = ''; filter.dispatchEvent(new Event('input')); filter.blur(); } e.stopPropagation(); });
+
+// The top bar, the palette and the keys.
+const download = async () => {
+  try {
+    const b = await whenBuilt();
+    const url = URL.createObjectURL(new Blob([b.reply.glb as BlobPart], { type: 'model/gltf-binary' }));
+    el('a', { href: url, download: `${work.id}.glb` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`${work.id}.glb, ${(b.reply.glb!.length / 1024).toFixed(0)} KB`);
+  } catch { toast('Nothing to export: the build failed'); }
+};
+const doShare = async () => toast((await copy(shareUrl(work, location.href))) ? 'Link copied' : 'Could not copy');
+const doCopy = async () => toast((await copy(minimalJson(work, 2))) ? 'Recipe copied' : 'Could not copy');
+const doCode = async () => toast((await copy(codeSnippet(work))) ? 'Code copied' : 'Could not copy');
+const shortcuts = createShortcuts();
+$('stage').append(topBar([
+  { label: 'Copy recipe', icon: 'copy', run: doCopy, title: 'Copy the recipe as JSON' },
+  { label: 'Share', icon: 'link', run: doShare, title: 'Copy a link that carries this recipe' },
+  { label: 'Code', icon: 'code', run: doCode, title: 'Copy a snippet that builds this rock in three.js' },
+  { label: 'Export GLB', icon: 'down', run: download, title: 'Download the rock as a GLB with its levels of detail and maps' },
+  { label: 'Keys', icon: 'help', run: () => shortcuts.toggle(), title: 'Keyboard shortcuts (?)' },
+]));
+const undo = () => { if (past.canUndo) restore(past.undo()); };
+const redo = () => { if (past.canRedo) restore(past.redo()); };
+const step = (d: number) => { const i = entries.findIndex((r) => r.id === work.id); if (entries.length) select(entries[(i + d + entries.length) % entries.length].id); };
+const cycle = <T,>(all: readonly T[], now: T) => all[(all.indexOf(now) + 1) % all.length];
+const palette = createPalette((): Command[] => [
+  ...entries.map((r) => ({ id: `rock:${r.id}`, title: r.name, group: 'Rock', run: () => { select(r.id); } })),
+  ...LIGHTINGS.map((l, i) => ({ id: `light:${l}`, title: `Light: ${l}`, group: 'View', hint: String(i + 1), run: () => setLight(l) })),
+  ...LEVELS.map((l) => ({ id: `level:${l}`, title: `Level of detail: ${l}`, group: 'View', run: () => setLevel(l) })),
+  ...SHOWS.map((s) => ({ id: `show:${s}`, title: `Show: ${s}`, group: 'View', run: () => setShow(s) })),
+  { id: 'wire', title: 'Wireframe on and off', group: 'View', hint: 'W', run: () => setWire(!view.wire) },
+  { id: 'random', title: 'Randomise the seed', group: 'Recipe', hint: 'R', run: () => change((r) => { r.seed = Math.floor(Math.random() * 4294967296); }, 'seed') },
+  { id: 'undo', title: 'Undo', group: 'Recipe', hint: '⌘Z', run: undo },
+  { id: 'redo', title: 'Redo', group: 'Recipe', hint: '⇧⌘Z', run: redo },
+  { id: 'copy', title: 'Copy the recipe', group: 'Recipe', run: doCopy },
+  { id: 'share', title: 'Copy a share link', group: 'Recipe', run: doShare },
+  { id: 'code', title: 'Copy code', group: 'Recipe', run: doCode },
+  { id: 'export', title: 'Export GLB', group: 'Recipe', run: download },
+  { id: 'keys', title: 'Keyboard shortcuts', group: 'Help', hint: '?', run: () => shortcuts.open() },
+]);
+addEventListener('keydown', (e) => {
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.toggle(); return; }
+  if (palette.isOpen || shortcuts.isOpen) return;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (mod || e.altKey) return;
+  const t = e.target as HTMLElement;
+  if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
+  const k = e.key;
+  if (k === '?') shortcuts.toggle();
+  else if (k === '/') { e.preventDefault(); filter.focus(); }
+  else if (k === 'r' || k === 'R') change((r) => { r.seed = Math.floor(Math.random() * 4294967296); }, 'seed');
+  else if (k === 'j' || k === 'ArrowDown') { e.preventDefault(); step(1); }
+  else if (k === 'k' || k === 'ArrowUp') { e.preventDefault(); step(-1); }
+  else if (k >= '1' && k <= '4') setLight(LIGHTINGS[Number(k) - 1]);
+  else if (k === 'l' || k === 'L') setLevel(cycle(LEVELS, view.level as (typeof LEVELS)[number]));
+  else if (k === 'm' || k === 'M') setShow(cycle(SHOWS, view.show));
+  else if (k === 'w' || k === 'W') setWire(!view.wire);
+});
+$('sheet').addEventListener('click', () => { const o = document.body.classList.toggle('sheet-open'); $('sheet').setAttribute('aria-expanded', String(o)); });
+
+// The script API (window.cragStudio): what a script or an agent can do without touching the page.
+const fieldOf = (path: string) => { const [layer, key] = path.split('.'); return key ? schema(work.kind)[layer as keyof ReturnType<typeof schema>]?.find((f) => f.key === key) : undefined; };
+const api = {
+  /** The ids of every rock in the list. */
+  list: () => entries.map((r) => r.id),
+  /** Picks a rock by id; resolves when its full build is drawn. */
+  select: async (id: string) => { if (!select(id)) throw new Error(`No rock called "${id}".`); await whenBuilt(); },
+  /** The recipe as it now stands (only what differs from the defaults). */
+  recipe: () => minimalRecipe(work),
+  /** Sets one field, "layer.key" or "seed"; resolves when the full build is drawn. */
+  set: async (path: string, value: number | string | boolean) => {
+    if (path !== 'seed' && !fieldOf(path)) throw new Error(`No field called "${path}".`);
+    const before = minimalJson(work);
+    change((r) => { if (path === 'seed') r.seed = Number(value); else { const [l, k] = path.split('.'); (r[l as Where & keyof Recipe] as unknown as Record<string, unknown>)[k] = value; } }, path);
+    if (minimalJson(work) === before && String(value) !== String(path === 'seed' ? work.seed : (work as unknown as Record<string, Record<string, unknown>>)[path.split('.')[0]][path.split('.')[1]])) throw new Error(`"${value}" is not allowed for "${path}".`);
+    await whenBuilt();
+  },
+  /** Which view the stage shows. Only 'piece' exists yet; 'kit' and 'canyon' come with their milestones. */
+  setView: (name: string) => { if (name !== 'piece') throw new Error(`The "${name}" view is not built yet (M1 and M2).`); },
+  /** Turns the rock and moves the camera: turn and tilt in degrees, zoom in times the fitted view. Resolves after a frame is drawn. */
+  look: (v: { turn?: number; tilt?: number; zoom?: number }) => new Promise<void>((resolve) => {
+    stage?.setView({ turn: v.turn === undefined ? undefined : (v.turn * Math.PI) / 180, tilt: v.tilt === undefined ? undefined : (v.tilt * Math.PI) / 180, zoom: v.zoom });
+    stage?.setIdleTurn(false);
+    requestAnimationFrame(() => { stage?.render(); resolve(); });
+  }),
+  setLight: (l: Lighting) => setLight(l),
+  setLevel: (l: number | 'auto') => setLevel(String(l)),
+  setShow: (s: Show) => setShow(s),
+  /** Builds the recipe in full now; resolves with its figures. */
+  build: async () => { rebuild(true); await whenBuilt(); return api.stats(); },
+  whenBuilt: async () => { await whenBuilt(); },
+  /** The full build's figures, or null while there is none for the recipe as it stands. */
+  stats: () => {
+    const f = full?.recipe === minimalJson(work) ? full : null;
+    if (!f) return null;
+    const levels = f.rock.pieces[0].levels;
+    return {
+      id: work.id, size: f.rock.size, blocks: f.rock.facts.blocks, triangles: levels.map((l) => l.triangles), maps: levels.map((l) => l.maps?.size ?? 0),
+      closed: f.reply.closed ?? [], outline: f.reply.outline ?? [], fingerprint: f.reply.fingerprint ?? '', glbBytes: f.reply.glb?.length ?? 0, buildMs: f.reply.ms ?? 0,
+      drawn: stage?.stats() ?? null, error: failure,
+    };
+  },
+  /** The stage as a PNG data URL, drawn now. */
+  screenshot: () => { stage?.render(); return stage?.canvas.toDataURL('image/png') ?? ''; },
+  /** The GLB of the full build. */
+  exportGLB: async () => (await whenBuilt()).reply.glb!,
+};
+(window as unknown as { cragStudio: typeof api }).cragStudio = api;
+
+if (!stage) $('stage').append(el('p', { className: 'none', textContent: 'This browser cannot draw WebGL, so the rock is not shown. The recipes are still listed.' }));
+if (!entries.length) $('stage').append(el('p', { className: 'none', textContent: 'No rocks yet: add rocks/<kind>/<id>/recipe.json.' }));
+inspector.render(work);
+mark();
+rebuild(shot);
+if (shot) whenBuilt().then(() => { stage?.render(); (window as unknown as { __ready: boolean }).__ready = true; }, () => { (window as unknown as { __ready: boolean; __failed: string }).__failed = failure; });

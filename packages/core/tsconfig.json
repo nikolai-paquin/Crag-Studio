@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "types": ["node"], "lib": ["ES2022"], "paths": { "@crag/core": ["./src/index.ts"] } }, "include": ["src", "test"] }

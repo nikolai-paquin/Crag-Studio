@@ -1,0 +1,97 @@
+// A built rock as three.js objects: one mesh per level of detail, each with its own baked maps (colour, normal,
+// occlusion and roughness), or, for a preview, one mesh coloured at its vertices. three.js is the user's own copy.
+import * as THREE from 'three';
+import type { Level, Rock } from '@crag/core';
+import { disposeObject } from './dispose';
+
+/** What a rock's meshes show: lit as in a game, or one of its maps laid bare, for judging the bake. */
+export const SHOWS = ['lit', 'colour', 'normal', 'data', 'height'] as const;
+export type Show = (typeof SHOWS)[number];
+
+export interface RockObject extends THREE.Group {
+  /** How many levels of detail it has (1 for a preview). */
+  readonly levelCount: number;
+  /** Shows one level (0 the fullest), or 'auto' to choose by distance from the camera. */
+  setLevel(level: number | 'auto'): void;
+  setShow(show: Show): void;
+  setWireframe(on: boolean): void;
+  /** Triangles in the level now drawn. */
+  triangles(): number;
+  /** Frees its geometries, materials and textures. */
+  dispose(): void;
+}
+
+const texture = (data: Uint8Array, size: number, srgb: boolean) => {
+  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
+};
+const srgbToLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+function meshOf(level: Level): { mesh: THREE.Mesh; looks: Record<Show, THREE.Material> } {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(level.positions, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(level.normals, 3));
+  g.setIndex(new THREE.BufferAttribute(level.indices, 1));
+  let lit: THREE.MeshStandardMaterial;
+  const looks = {} as Record<Show, THREE.Material>;
+  if (level.maps) {
+    g.setAttribute('uv', new THREE.BufferAttribute(level.uvs, 2));
+    g.setAttribute('tangent', new THREE.BufferAttribute(level.tangents, 4));
+    const m = level.maps, colour = texture(m.colour, m.size, true), normal = texture(m.normal, m.size, false), orm = texture(m.orm, m.size, false), height = texture(m.height, m.size, false);
+    // (occlusion in red, roughness in green, metalness in blue: three reads each from its own channel of the one picture)
+    lit = new THREE.MeshStandardMaterial({ map: colour, normalMap: normal, aoMap: orm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1 });
+    looks.colour = new THREE.MeshBasicMaterial({ map: colour, toneMapped: false });
+    looks.normal = new THREE.MeshBasicMaterial({ map: normal, toneMapped: false });
+    looks.data = new THREE.MeshBasicMaterial({ map: orm, toneMapped: false });
+    looks.height = new THREE.MeshBasicMaterial({ map: height, toneMapped: false });
+  } else {
+    const c = level.colours ?? new Uint8Array(level.positions.length).fill(150), linear = new Float32Array(c.length);
+    for (let i = 0; i < c.length; i++) linear[i] = srgbToLinear(c[i] / 255);
+    g.setAttribute('color', new THREE.BufferAttribute(linear, 3));
+    lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+    looks.colour = looks.normal = looks.data = looks.height = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  }
+  looks.lit = lit;
+  const mesh = new THREE.Mesh(g, lit);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return { mesh, looks };
+}
+
+/** The three.js objects for a built rock. Levels switch by distance until setLevel() names one. */
+export function createRock(rock: Rock): RockObject {
+  const group = new THREE.Group() as RockObject;
+  group.name = rock.id;
+  const parts: { lod: THREE.LOD; levels: { mesh: THREE.Mesh; looks: Record<Show, THREE.Material> }[]; span: number }[] = [];
+  let chosen: number | 'auto' = 'auto';
+  for (const piece of rock.pieces) {
+    const lod = new THREE.LOD(), levels = piece.levels.map(meshOf);
+    const span = Math.hypot(piece.bounds.max[0] - piece.bounds.min[0], piece.bounds.max[1] - piece.bounds.min[1], piece.bounds.max[2] - piece.bounds.min[2]);
+    // (each level takes over where it covers about half as much of the screen as the one before)
+    levels.forEach((l, i) => lod.addLevel(l.mesh, i === 0 ? 0 : span * 6 * 2.2 ** (i - 1)));
+    lod.name = piece.name;
+    group.add(lod);
+    parts.push({ lod, levels, span });
+  }
+  const apply = () => {
+    for (const p of parts) {
+      p.lod.autoUpdate = chosen === 'auto';
+      if (chosen !== 'auto') p.levels.forEach((l, i) => { l.mesh.visible = i === Math.min(chosen as number, p.levels.length - 1); });
+    }
+  };
+  Object.defineProperty(group, 'levelCount', { value: Math.max(1, ...parts.map((p) => p.levels.length)) });
+  group.setLevel = (level) => { chosen = level; apply(); };
+  group.setShow = (show) => { for (const p of parts) for (const l of p.levels) { const w = (l.mesh.material as THREE.MeshStandardMaterial).wireframe; l.mesh.material = l.looks[show]; (l.mesh.material as THREE.MeshStandardMaterial).wireframe = w; } };
+  group.setWireframe = (on) => { for (const p of parts) for (const l of p.levels) for (const m of Object.values(l.looks)) (m as THREE.MeshStandardMaterial).wireframe = on; };
+  group.triangles = () => parts.reduce((sum, p) => sum + p.levels.reduce((s, l) => s + (l.mesh.visible ? (l.mesh.geometry.index?.count ?? 0) / 3 : 0), 0), 0);
+  group.dispose = () => {
+    for (const p of parts) for (const l of p.levels) { l.mesh.geometry.dispose(); for (const m of new Set(Object.values(l.looks))) { for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); m.dispose(); } }
+    disposeObject(group);
+  };
+  return group;
+}

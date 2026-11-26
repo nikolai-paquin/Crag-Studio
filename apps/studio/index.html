@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Crag Studio</title>
+    <meta name="description" content="Rock built from a small recipe: an open-source WebGL rock and cliff generator." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#stage">Skip to the rock</a>
+    <nav class="list" aria-label="Rocks" id="nav">
+      <p class="mark"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13l3.2-8 3 2.6L10 3l4 10ZM5.2 5l1.6 8M8.2 7.6L11 13"/></svg>Crag <span>Studio</span></p>
+      <input class="filter" id="filter" type="search" placeholder="Filter rocks" aria-label="Filter rocks" autocomplete="off" spellcheck="false" />
+      <div id="list"></div>
+      <p class="empty none-found" id="none-found" hidden>No rock matches</p>
+    </nav>
+    <p class="wordmark" aria-hidden="true">Crag</p>
+    <main>
+      <div class="stage" id="stage" role="img" aria-label="The chosen rock on a dark floor. Drag to turn it; scroll or pinch to come closer."></div>
+      <section class="label" id="label" aria-live="polite"></section>
+    </main>
+    <aside class="inspector" id="inspector" aria-label="Inspector">
+      <button class="handle" id="sheet" type="button" aria-expanded="false" aria-controls="panel"><span>Inspector</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></button>
+      <div class="panel" id="panel"></div>
+    </aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

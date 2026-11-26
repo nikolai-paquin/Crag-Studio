@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": { "@crag/core": ["../../packages/core/src/index.ts"], "@crag/three": ["../../packages/three/src/index.ts"], "@crag/export": ["../../packages/export/src/index.ts"] }
+  },
+  "include": ["src", "test"]
+}

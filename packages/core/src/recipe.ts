@@ -1,0 +1,137 @@
+// The recipe: a small JSON description of a rock (under 2 KB), versioned, with a seed and five layers.
+//   form     what piece is cut from the rock mass, and how large
+//   fabric   how this rock is built: its beds and its joints
+//   break    what has fallen away
+//   weather  rounding and cracks
+//   surface  its colours
+// Every field is described once, in the schema below. The defaults, the validator, normalise() and the studio's
+// sliders are all read from that schema, so a new field is added in one place (plus docs/RECIPE.md).
+// The schema machinery (FieldSpec, defaults, validate, normalise) follows Foliage's recipe.ts (same author, MIT).
+//
+// Fields are added as the milestone that makes them do something arrives; none is listed here that has no effect.
+
+export const RECIPE_VERSION = 1;
+export const KINDS = ['boulder'] as const;
+export type Kind = (typeof KINDS)[number];
+export const LAYERS = ['form', 'fabric', 'break', 'weather', 'surface'] as const;
+export type Layer = (typeof LAYERS)[number];
+
+/** One recipe field: what it is called, what it holds and its allowed range. Also drives a slider in the studio. */
+export interface FieldSpec {
+  key: string;
+  /** 'number' any decimal; 'int' a whole number; 'colour' a '#rrggbb' string; 'enum' one of `options`; 'bool' true or false. */
+  type: 'number' | 'int' | 'colour' | 'enum' | 'bool';
+  min?: number;
+  max?: number;
+  options?: readonly string[];
+  default: number | string | boolean;
+}
+
+/** The piece: its size in metres (the rock is built of whole blocks, so it comes out within about a block of this)
+ * and how far it reaches below the ground line. */
+export interface Form { width: number; height: number; depth: number; bury: number }
+/** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
+ * (their spacings, the angle between the sets, how irregular). Lengths in metres, angles in degrees. */
+export interface Fabric { beds: number; bedVary: number; dip: number; strike: number; jointA: number; jointB: number; jointAngle: number; jointVary: number }
+/** What has fallen away: the share of outer blocks lost, how many blocks deep the loss may reach, and how rough a
+ * broken face is. */
+export interface Break { loss: number; depth: number; rough: number }
+/** Rounding of edges and corners, and how far the joints have opened into cracks. */
+export interface Weather { round: number; open: number }
+/** The rock's two colours and how much beds and blocks differ in tint. */
+export interface Surface { colour: string; colourDark: string; tintVary: number }
+
+export interface Recipe {
+  version: number; id: string; name: string; kind: Kind; seed: number;
+  form: Form; fabric: Fabric; break: Break; weather: Weather; surface: Surface;
+}
+
+export const num = (key: string, min: number, max: number, def: number): FieldSpec => ({ key, type: 'number', min, max, default: def });
+export const int = (key: string, min: number, max: number, def: number): FieldSpec => ({ key, type: 'int', min, max, default: def });
+export const colour = (key: string, def: string): FieldSpec => ({ key, type: 'colour', default: def });
+
+const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
+  boulder: {
+    form: [num('width', 0.1, 12, 1.6), num('height', 0.1, 12, 1.1), num('depth', 0.1, 12, 1.3), num('bury', 0, 3, 0.15)],
+    fabric: [num('beds', 0.05, 4, 0.45), num('bedVary', 0, 1, 0.4), num('dip', 0, 60, 5), num('strike', 0, 180, 20),
+      num('jointA', 0.1, 6, 0.7), num('jointB', 0.1, 6, 0.9), num('jointAngle', 50, 90, 85), num('jointVary', 0, 1, 0.4)],
+    break: [num('loss', 0, 1, 0.35), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4)],
+    weather: [num('round', 0, 1, 0.25), num('open', 0, 1, 0.3)],
+    surface: [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35)],
+  },
+};
+
+/** Every field of a kind's recipe, layer by layer. */
+export const schema = (kind: Kind) => SCHEMA[kind];
+
+const isKind = (k: unknown): k is Kind => typeof k === 'string' && (KINDS as readonly string[]).includes(k);
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const COLOUR = /^#[0-9a-fA-F]{6}$/;
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const fits = (f: FieldSpec, v: unknown) => {
+  if (f.type === 'colour') return typeof v === 'string' && COLOUR.test(v);
+  if (f.type === 'bool') return typeof v === 'boolean';
+  if (f.type === 'enum') return typeof v === 'string' && (f.options ?? []).includes(v);
+  if (typeof v !== 'number' || !Number.isFinite(v)) return false;
+  if (f.type === 'int' && !Number.isInteger(v)) return false;
+  return v >= (f.min ?? -Infinity) && v <= (f.max ?? Infinity);
+};
+const expects = (f: FieldSpec) =>
+  f.type === 'colour' ? 'a colour like #9a6a4c' : f.type === 'bool' ? 'true or false' : f.type === 'enum' ? `one of ${(f.options ?? []).join(', ')}`
+    : `${f.type === 'int' ? 'a whole number' : 'a number'} from ${f.min} to ${f.max}`;
+
+/** A full recipe of a kind with every field at its default. */
+export function defaults(kind: Kind): Recipe {
+  const layer = (fields: readonly FieldSpec[]) => Object.fromEntries(fields.map((f) => [f.key, f.default]));
+  const s = schema(kind);
+  return { version: RECIPE_VERSION, id: kind, name: kind.charAt(0).toUpperCase() + kind.slice(1), kind, seed: 1,
+    ...Object.fromEntries(LAYERS.map((l) => [l, layer(s[l])])) } as unknown as Recipe;
+}
+
+/** What is wrong with a recipe, in plain English; an empty list when it is valid. Missing fields are not errors
+ * (normalise() fills them in); unknown or out-of-range ones are. */
+export function validate(input: unknown): string[] {
+  const out: string[] = [];
+  if (!isObject(input)) return ['The recipe must be a JSON object.'];
+  if (input.version !== RECIPE_VERSION) out.push(`"version" must be ${RECIPE_VERSION}.`);
+  if (typeof input.id !== 'string' || !ID.test(input.id)) out.push('"id" must be lower-case words joined by hyphens, like "red-boulder".');
+  if (typeof input.name !== 'string' || !input.name.trim()) out.push('"name" must be a non-empty string.');
+  if (!isKind(input.kind)) return [...out, `"kind" must be one of ${KINDS.join(', ')}.`];
+  if (!Number.isInteger(input.seed) || (input.seed as number) < 0 || (input.seed as number) > 4294967295) out.push('"seed" must be a whole number from 0 to 4294967295.');
+  const s = schema(input.kind);
+  const known = new Set<string>(['version', 'id', 'name', 'kind', 'seed', ...LAYERS]);
+  for (const k of Object.keys(input)) if (!known.has(k)) out.push(`Unknown field "${k}".`);
+  for (const l of LAYERS) {
+    const layer = input[l];
+    if (layer === undefined) continue;
+    if (!isObject(layer)) { out.push(`"${l}" must be an object.`); continue; }
+    for (const [k, v] of Object.entries(layer)) {
+      const f = s[l].find((x) => x.key === k);
+      if (!f) out.push(`Unknown field "${l}.${k}".`);
+      else if (!fits(f, v)) out.push(`"${l}.${k}" must be ${expects(f)}.`);
+    }
+  }
+  return out;
+}
+
+/** The recipe with every missing field filled in from the defaults. Throws (with validate()'s list) if it is not valid. */
+export function normalise(input: unknown): Recipe {
+  const problems = validate(input);
+  if (problems.length) throw new Error(`Not a valid recipe:\n- ${problems.join('\n- ')}`);
+  const r = input as Record<string, unknown> & { kind: Kind }, d = defaults(r.kind) as unknown as Record<string, unknown>;
+  const out: Record<string, unknown> = { version: RECIPE_VERSION, id: r.id, name: r.name, kind: r.kind, seed: r.seed };
+  for (const l of LAYERS) out[l] = { ...(d[l] as object), ...((r[l] as object) ?? {}) };
+  return out as unknown as Recipe;
+}
+
+/** The size class a piece is budgeted by, from its largest dimension in metres. */
+export type SizeClass = 'stone' | 'boulder' | 'block';
+export const sizeClass = (r: Recipe): SizeClass => { const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
+
+/** The owner's budgets (PLAN.md, section 5): triangles at each of the four levels, and the side of level 0's maps in
+ * pixels. Each lower level's maps are half the side of the one above. */
+export const BUDGET: Record<SizeClass, { triangles: readonly [number, number, number, number]; map: number }> = {
+  stone: { triangles: [1200, 400, 120, 40], map: 512 },
+  boulder: { triangles: [4000, 1200, 350, 80], map: 1024 },
+  block: { triangles: [8000, 2500, 700, 150], map: 2048 },
+};

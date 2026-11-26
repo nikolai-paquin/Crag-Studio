@@ -1,0 +1,122 @@
+// A rock as one glTF 2.0 binary file (Khronos Group, "glTF 2.0 Specification", 2017; ISO/IEC 12113:2022), written by
+// hand: no three.js, no DOM. The writer's shape follows Foliage's glb.ts (same author, MIT).
+//
+// Layout: a root node named after the rock, with the recipe in its extras. Under it one node per piece, holding the
+// piece's fullest level; its lower levels are further nodes listed by the MSFT_lod extension (Microsoft, 2017), with
+// the screen coverage at which each takes over. A level is one mesh with positions, normals, tangents and texture
+// coordinates, and one material with four pictures embedded as JPEG (or PNG on request):
+//   base colour (sRGB); normal (tangent space, +Y up); occlusion, roughness and metalness packed in red, green and
+//   blue as glTF expects; and, named in the material's extras, the height picture (red height about the level's
+//   surface, green the vein mask, blue the foot mask) with the height's range in metres.
+import type { Level, Maps, Recipe, Rock } from '@crag/core';
+import { encodeJPEG } from './jpeg';
+import { encodePNG, rgbaToRgb } from './png';
+
+export interface ExportOptions {
+  /** Which levels to write, by number (default all the rock has). */
+  levels?: number[];
+  /** 'jpeg' (default) or 'png' (lossless, several times the size). */
+  pictures?: 'jpeg' | 'png';
+  /** JPEG quality, 1..100 (default 84; the normal picture is written 6 higher). */
+  quality?: number;
+}
+export interface ExportResult { glb: Uint8Array; levels: { level: number; triangles: number; map: number }[]; pictures: number }
+
+const COVERAGE = [0.35, 0.14, 0.05, 0.012];
+
+/** The GLB file of a built rock (a full build, with maps). */
+export async function exportGLB(rock: Rock, recipe: Recipe | null, options: ExportOptions = {}): Promise<ExportResult> {
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  const views: Record<string, unknown>[] = [], accessors: Record<string, unknown>[] = [];
+  const view = (bytes: Uint8Array, target?: number) => {
+    const pad = (4 - (length % 4)) % 4;
+    if (pad) { chunks.push(new Uint8Array(pad)); length += pad; }
+    views.push({ buffer: 0, byteOffset: length, byteLength: bytes.byteLength, ...(target ? { target } : {}) });
+    chunks.push(bytes); length += bytes.byteLength;
+    return views.length - 1;
+  };
+  const bytesOf = (a: Float32Array | Uint16Array | Uint32Array) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  const accessor = (a: Float32Array, type: string, width: number, bounds = false) => {
+    const acc: Record<string, unknown> = { bufferView: view(bytesOf(a), 34962), componentType: 5126, count: a.length / width, type };
+    if (bounds) {
+      const min = new Array<number>(width).fill(Infinity), max = new Array<number>(width).fill(-Infinity);
+      for (let i = 0; i < a.length; i++) { min[i % width] = Math.min(min[i % width], a[i]); max[i % width] = Math.max(max[i % width], a[i]); }
+      acc.min = min; acc.max = max;
+    }
+    accessors.push(acc);
+    return accessors.length - 1;
+  };
+  const images: Record<string, unknown>[] = [], textures: Record<string, unknown>[] = [], materials: Record<string, unknown>[] = [];
+  const meshes: Record<string, unknown>[] = [], nodes: Record<string, unknown>[] = [];
+  const png = options.pictures === 'png', quality = options.quality ?? 84;
+  const picture = async (name: string, rgba: Uint8Array, size: number, q: number) => {
+    const bytes = png ? await encodePNG(rgbaToRgb(rgba), size, size, 3) : encodeJPEG(rgba, size, size, 4, q);
+    images.push({ name, bufferView: view(bytes), mimeType: png ? 'image/png' : 'image/jpeg' });
+    textures.push({ sampler: 0, source: images.length - 1 });
+    return textures.length - 1;
+  };
+  const material = async (name: string, m: Maps) => {
+    const colour = await picture(`${name}_colour`, m.colour, m.size, quality), normal = await picture(`${name}_normal`, m.normal, m.size, Math.min(100, quality + 6));
+    const orm = await picture(`${name}_orm`, m.orm, m.size, quality), height = await picture(`${name}_height`, m.height, m.size, quality);
+    materials.push({
+      name, pbrMetallicRoughness: { baseColorTexture: { index: colour }, metallicRoughnessTexture: { index: orm }, roughnessFactor: 1, metallicFactor: 1 },
+      normalTexture: { index: normal }, occlusionTexture: { index: orm },
+      extras: { crag: { height: { index: height, channels: 'R height, G vein mask, B foot mask' }, heightRange: m.heightRange } },
+    });
+    return materials.length - 1;
+  };
+  const mesh = async (name: string, l: Level) => {
+    if (!l.maps) throw new Error('Only a full build (with maps) can be exported.');
+    const count = l.positions.length / 3, index = count < 65536 ? Uint16Array.from(l.indices) : l.indices;
+    accessors.push({ bufferView: view(bytesOf(index), 34963), componentType: count < 65536 ? 5123 : 5125, count: index.length, type: 'SCALAR' });
+    const indices = accessors.length - 1;
+    meshes.push({ name, primitives: [{ attributes: { POSITION: accessor(l.positions, 'VEC3', 3, true), NORMAL: accessor(l.normals, 'VEC3', 3), TANGENT: accessor(l.tangents, 'VEC4', 4), TEXCOORD_0: accessor(l.uvs, 'VEC2', 2) }, indices, material: await material(name, l.maps) }] });
+    return meshes.length - 1;
+  };
+  const root: Record<string, unknown> = { name: rock.id, children: [] as number[], extras: { generator: 'crag', kind: rock.kind, ...(recipe ? { recipe } : {}) } };
+  nodes.push(root);
+  const written: ExportResult['levels'] = [];
+  for (const piece of rock.pieces) {
+    const want = (options.levels ?? piece.levels.map((_, i) => i)).filter((i) => i >= 0 && i < piece.levels.length);
+    if (!want.length) throw new Error('No such level.');
+    const ids: number[] = [];
+    for (const i of want) {
+      const name = `${piece.name}_LOD${i}`;
+      nodes.push({ name, mesh: await mesh(name, piece.levels[i]) });
+      ids.push(nodes.length - 1);
+      written.push({ level: i, triangles: piece.levels[i].triangles, map: piece.levels[i].maps!.size });
+    }
+    (root.children as number[]).push(ids[0]);
+    if (ids.length > 1) Object.assign(nodes[ids[0]], { extensions: { MSFT_lod: { ids: ids.slice(1) } }, extras: { MSFT_screencoverage: want.map((i) => COVERAGE[i]) } });
+  }
+  const json = {
+    asset: { version: '2.0', generator: 'crag' },
+    ...(written.length > rock.pieces.length ? { extensionsUsed: ['MSFT_lod'] } : {}),
+    scene: 0, scenes: [{ nodes: [0] }], nodes, meshes, materials, textures, images,
+    samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 }],
+    accessors, bufferViews: views, buffers: [{ byteLength: length + ((4 - (length % 4)) % 4) }],
+  };
+  let text = new TextEncoder().encode(JSON.stringify(json));
+  if (text.length % 4) { const padded = new Uint8Array(text.length + 4 - (text.length % 4)).fill(0x20); padded.set(text); text = padded; }
+  const binLength = length + ((4 - (length % 4)) % 4), total = 12 + 8 + text.length + 8 + binLength;
+  const glb = new Uint8Array(total), dv = new DataView(glb.buffer);
+  dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, text.length, true); dv.setUint32(16, 0x4e4f534a, true);
+  glb.set(text, 20);
+  let at = 20 + text.length;
+  dv.setUint32(at, binLength, true); dv.setUint32(at + 4, 0x004e4942, true);
+  at += 8;
+  for (const c of chunks) { glb.set(c, at); at += c.byteLength; }
+  return { glb, levels: written, pictures: images.length };
+}
+
+/** A GLB's JSON part and binary part, read back (for tests and the gate). */
+export function readGLB(glb: Uint8Array): { json: Record<string, any>; bin: Uint8Array } {
+  const dv = new DataView(glb.buffer, glb.byteOffset, glb.byteLength);
+  if (dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2 || dv.getUint32(8, true) !== glb.byteLength) throw new Error('Not a glTF 2.0 binary file.');
+  const jsonLength = dv.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + jsonLength)));
+  const binAt = 20 + jsonLength;
+  return { json, bin: glb.subarray(binAt + 8, binAt + 8 + dv.getUint32(binAt, true)) };
+}
