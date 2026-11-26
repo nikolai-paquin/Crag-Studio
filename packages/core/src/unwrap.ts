@@ -10,6 +10,7 @@
 // - Where two triangles of a chart meet at more than 40 degrees their corner is split, so a sharp edge is shaded
 //   sharp. Tangents follow the convention of M. Mikkelsen, "Simulation of wrinkled surfaces revisited" (2008), as
 //   glTF asks: the tangent runs with u across the picture, the bitangent is normal x tangent and runs up it.
+import { hyp, cos } from './kit';
 import type { Solid } from './contour';
 
 export interface Unwrapped {
@@ -24,7 +25,7 @@ export interface Unwrapped {
 // For a chart facing along +x, -x, +y, -y, +z, -z: the axes that run across (u) and down (v) its picture, chosen so
 // that normal x u points up the picture (v is measured down it, as glTF does).
 const U_AXIS = [2, 1, 0, 2, 1, 0], V_AXIS = [1, 2, 2, 0, 0, 1];
-const CREASE = Math.cos((40 * Math.PI) / 180);
+const CREASE = cos((40 * Math.PI) / 180);
 
 /** Lays `mesh` out on a square map of `size` pixels, with `gutter` pixels kept clear round every chart. */
 export function unwrap(mesh: Solid, size: number, gutter: number): Unwrapped {
@@ -33,7 +34,7 @@ export function unwrap(mesh: Solid, size: number, gutter: number): Unwrapped {
   for (let t = 0; t < nt; t++) {
     const a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3;
     const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
-    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z);
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hyp(x, y, z);
     area[t] = l / 2;
     N[t * 3] = l ? x / l : 0; N[t * 3 + 1] = l ? y / l : 1; N[t * 3 + 2] = l ? z / l : 0;
     const ax = Math.abs(N[t * 3]), ay = Math.abs(N[t * 3 + 1]), az = Math.abs(N[t * 3 + 2]);
@@ -44,16 +45,47 @@ export function unwrap(mesh: Solid, size: number, gutter: number): Unwrapped {
   for (let t = 0; t < nt; t++) for (let c = 0; c < 3; c++) half.set(T[t * 3 + c] * nv + T[t * 3 + (c + 1) % 3], t);
   for (let t = 0; t < nt; t++) for (let c = 0; c < 3; c++) across[t * 3 + c] = half.get(T[t * 3 + (c + 1) % 3] * nv + T[t * 3 + c]) ?? -1;
 
-  // Charts: neighbours facing the same axis.
+  // Charts: neighbours facing the same axis. A chart is laid out by looking straight along that axis, so it must
+  // not pass under or over itself (a ledge under an overhang, joined round the side): each chart keeps a coarse
+  // record of how deep it lies at each place, and a triangle that would lie at a place the chart already covers at
+  // another depth is left for a chart of its own.
+  let mean = 0;
+  for (let t = 0; t < nt; t++) mean += area[t];
+  const grid = 0.25 * Math.sqrt(mean / Math.max(1, nt)) || 1, apart = 2.5 * grid;
   const chart = new Int32Array(nt).fill(-1);
   let charts = 0;
   for (let s = 0; s < nt; s++) {
     if (chart[s] >= 0) continue;
+    const f = facing[s], ua = U_AXIS[f], va = V_AXIS[f], da = f >> 1, depth = new Map<number, number>();
+    const fits = (t: number, note: boolean) => {
+      // (every cell of the record the triangle's picture touches, with the triangle's depth there)
+      const p0 = T[t * 3] * 3, p1 = T[t * 3 + 1] * 3, p2 = T[t * 3 + 2] * 3;
+      const u0 = P[p0 + ua] / grid, v0 = P[p0 + va] / grid, u1 = P[p1 + ua] / grid, v1 = P[p1 + va] / grid, u2 = P[p2 + ua] / grid, v2 = P[p2 + va] / grid;
+      const det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+      const iu0 = Math.floor(Math.min(u0, u1, u2)), iu1 = Math.floor(Math.max(u0, u1, u2)), iv0 = Math.floor(Math.min(v0, v1, v2)), iv1 = Math.floor(Math.max(v0, v1, v2));
+      for (let iv = iv0; iv <= iv1; iv++) for (let iu = iu0; iu <= iu1; iu++) {
+        let w1 = 1 / 3, w2 = 1 / 3;
+        if (Math.abs(det) > 1e-12) {
+          w1 = ((iu + 0.5 - u0) * (v2 - v0) - (u2 - u0) * (iv + 0.5 - v0)) / det; w2 = ((u1 - u0) * (iv + 0.5 - v0) - (iu + 0.5 - u0) * (v1 - v0)) / det;
+          // (a cell whose middle lies well outside the triangle is not its own; one just outside is read at the edge)
+          if (w1 < -0.5 || w2 < -0.5 || w1 + w2 > 1.5) continue;
+          w1 = Math.min(1, Math.max(0, w1)); w2 = Math.min(1 - w1, Math.max(0, w2));
+        }
+        const d = P[p0 + da] * (1 - w1 - w2) + P[p1 + da] * w1 + P[p2 + da] * w2, key = iu * 73856093 + iv * 19349663, was = depth.get(key);
+        if (was !== undefined && Math.abs(was - d) > apart) return false;
+        if (note && was === undefined) depth.set(key, d);
+      }
+      return true;
+    };
     const stack = [s];
     chart[s] = charts;
+    fits(s, true);
     while (stack.length) {
       const t = stack.pop()!;
-      for (let c = 0; c < 3; c++) { const o = across[t * 3 + c]; if (o >= 0 && chart[o] < 0 && facing[o] === facing[s]) { chart[o] = charts; stack.push(o); } }
+      for (let c = 0; c < 3; c++) {
+        const o = across[t * 3 + c];
+        if (o >= 0 && chart[o] < 0 && facing[o] === f && fits(o, false)) { fits(o, true); chart[o] = charts; stack.push(o); }
+      }
     }
     charts++;
   }
@@ -83,7 +115,7 @@ export function unwrap(mesh: Solid, size: number, gutter: number): Unwrapped {
   const lo = new Float64Array(charts * 2).fill(Infinity), hi = new Float64Array(charts * 2).fill(-Infinity), flat = new Float64Array(count * 2);
   for (let v = 0; v < count; v++) {
     const w = weld[v] * 3, c = vchart[v], f = face[c];
-    let l = Math.hypot(sum[v * 3], sum[v * 3 + 1], sum[v * 3 + 2]);
+    let l = hyp(sum[v * 3], sum[v * 3 + 1], sum[v * 3 + 2]);
     if (!l) { sum[v * 3 + (f >> 1)] = f & 1 ? -1 : 1; l = 1; }
     const nx = sum[v * 3] / l, ny = sum[v * 3 + 1] / l, nz = sum[v * 3 + 2] / l;
     positions[v * 3] = P[w]; positions[v * 3 + 1] = P[w + 1]; positions[v * 3 + 2] = P[w + 2];
@@ -93,7 +125,7 @@ export function unwrap(mesh: Solid, size: number, gutter: number): Unwrapped {
     t[U_AXIS[f]] = 1;
     const d = t[0] * nx + t[1] * ny + t[2] * nz;
     let tx = t[0] - nx * d, ty = t[1] - ny * d, tz = t[2] - nz * d;
-    const tl = Math.hypot(tx, ty, tz) || 1;
+    const tl = hyp(tx, ty, tz) || 1;
     tx /= tl; ty /= tl; tz /= tl;
     tangents[v * 4] = tx; tangents[v * 4 + 1] = ty; tangents[v * 4 + 2] = tz; tangents[v * 4 + 3] = 1;
     const u = P[w + U_AXIS[f]], vv = P[w + V_AXIS[f]];

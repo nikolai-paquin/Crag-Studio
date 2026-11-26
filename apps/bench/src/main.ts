@@ -1,0 +1,110 @@
+// The canyon bench: Terrain's first canyon, built and drawn by Terrain's own code (read from its folder, never
+// written to), with Crag's pieces stood on it by stand(), seen from walking height (Terrain's walk view: the eye
+// 1.7 m up, a 60-degree field of view). It exists so the owner can judge rock where it will be used.
+//
+// Address: ?x=&z= where to stand (metres east and south of the land's middle; default, in front of a cliff piece
+// near the middle), &turn= which way to face (degrees round from north, clockwise), &tilt= degrees up, &light=
+// noon|golden|overcast|dusk, &pieces=none to leave Crag's rock out (the land as Terrain alone draws it), &stones to
+// keep Terrain's own loose stones, &radius= how far round the place pieces are stood (default 180 m), &shot to hold
+// still and set window.__ready when drawn. Scripts drive it through window.cragBench.
+import { build as buildLand, cliffShare, colourMap, normalMap, normalise as normaliseLand, packsWorn, rocksIn } from '@terrain/core';
+import { createStage, createTerrain, loadGroundPacks } from '@terrain/three';
+import firstCanyon from '@terrain/first-canyon';
+import { normalise, stand, validate, type Land, type Recipe, type Rock, type Standing, type StandPiece } from '@crag/core';
+import { standRock } from '@crag/three';
+
+const params = new URLSearchParams(location.search), shot = params.has('shot');
+const note = document.getElementById('note')!;
+const say = (html: string) => { note.innerHTML = html; };
+
+// Crag's two pieces for M1: one boulder, one cliff piece.
+const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const recipes = Object.values(files).filter((r) => !validate(r).length).map((r) => normalise(r));
+const chosen = [params.get('boulder') ?? 'sandstone-boulder', params.get('cliff') ?? 'canyon-wall'].map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
+
+const buildRock = (recipe: Recipe) => new Promise<Rock>((resolve, reject) => {
+  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  worker.onmessage = (e: MessageEvent<{ rock?: Rock; error?: string }>) => { worker.terminate(); if (e.data.rock) resolve(e.data.rock); else reject(new Error(e.data.error)); };
+  worker.postMessage(recipe);
+});
+
+async function main() {
+  const stage = createStage(document.getElementById('stage')!, { lighting: params.get('light') ?? 'noon', view: 'walk', still: shot });
+  if (!stage) { say('This browser cannot draw WebGL.'); return; }
+  const rocksBuilding = params.get('pieces') === 'none' ? Promise.resolve([] as Rock[]) : Promise.all(chosen.map(buildRock));
+  await new Promise((r) => setTimeout(r, 30));
+  const recipe = normaliseLand(firstCanyon), data = buildLand(recipe, { size: 1025 });
+  const terrain = createTerrain(data, recipe, { colour: colourMap(data, recipe), normal: normalMap(data) }, { triangles: 500000, anisotropy: Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()) });
+  stage.setSubject({ object: terrain, extent: terrain.extent, low: terrain.low, high: terrain.high, groundAt: (x: number, z: number) => terrain.floorAt(x, z), stand: (x: number, z: number) => terrain.standAt(x, z), prepare: (camera: unknown) => terrain.prepare(camera as never), advance: (dt: number) => terrain.advance(dt), sun: (a: number, e: number, s: number) => terrain.setSun(a, e, s) });
+  if (params.get('ground') !== 'none') loadGroundPacks(`${import.meta.env.BASE_URL}ground`, packsWorn(data), { size: 512, anisotropy: Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()) }).then((p) => { if (p) { terrain.setGround(p); stage.render(); } }, () => {});
+
+  // Where rock is, as Terrain's pack would say it: the height grid, the cliff share, the loose rocks round the place.
+  const cliff = cliffShare(data), cell = data.extent / (data.size - 1), half = data.extent / 2, radius = Number(params.get('radius')) || 180;
+  let focus = { x: Number(params.get('fx')), z: Number(params.get('fz')) };
+  if (!params.has('fx')) {
+    // (the all-cliff sample nearest the land's middle)
+    let best = Infinity;
+    for (let j = 4; j < data.size - 4; j++) for (let i = 4; i < data.size - 4; i++) if (cliff[j * data.size + i] === 255) { const x = i * cell - half, z = j * cell - half, d = x * x + z * z; if (d < best) { best = d; focus = { x, z }; } }
+  }
+  // The ground the pieces are stood on is the one Terrain draws: on steep rock its surface is pushed out from the
+  // height grid by its broken-rock relief (by metres), and a piece stood by the grid alone would be buried in it.
+  const drawn = Float32Array.from(data.height);
+  let lifted = 0;
+  for (let j = 0; j < data.size; j++) for (let i = 0; i < data.size; i++) {
+    const x = i * cell - half, z = j * cell - half;
+    if (Math.abs(x - focus.x) > radius + 30 || Math.abs(z - focus.z) > radius + 30) continue;
+    const h = terrain.heightAt(x, z);
+    lifted = Math.max(lifted, Math.abs(h - data.height[j * data.size + i]));
+    drawn[j * data.size + i] = h;
+  }
+  const land: Land = { size: data.size, extent: data.extent, height: drawn, cliff, rocks: rocksIn(data, recipe, focus.x - radius, focus.z - radius, focus.x + radius, focus.z + radius) };
+  say('Building the rock…');
+  const rocks = await rocksBuilding;
+  const pieces: StandPiece[] = rocks.map((r) => { const b = r.pieces[0].bounds; return { id: r.id, kind: r.kind as 'boulder' | 'cliff', width: b.max[0] - b.min[0], height: b.max[1], depth: r.kind === 'cliff' ? -b.min[2] : b.max[2] - b.min[2] }; });
+  const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius } });
+  // (the ground the bench stands them on is the one Terrain draws, which is finer than the grid between samples)
+  for (const r of rocks) terrain.add(standRock(r, stood.filter((s) => s.piece === r.id).map((s) => (s.kind === 'boulder' ? { ...s, y: terrain.heightAt(s.x, s.z) } : s))));
+  if (rocks.length && !params.has('stones')) {
+    // Terrain's own loose stones are left out where Crag stands boulders, so the two are not drawn one in the other.
+    // (Its stones are an object of its own inside the land; hiding it here changes nothing in Terrain.)
+    const own = (terrain as unknown as { rocks?: { mesh?: { visible: boolean }; near?: { visible: boolean }[] } }).rocks;
+    stage.onFrame(() => { if (own?.mesh) own.mesh.visible = false; for (const n of own?.near ?? []) n.visible = false; });
+  }
+
+  // Places worth standing: in front of some cliff pieces, and beside the largest boulders.
+  const walls = stood.filter((s) => s.kind === 'cliff'), boulders = stood.filter((s) => s.kind === 'boulder').sort((a, b) => b.scale[0] - a.scale[0]);
+  const facing = (fromX: number, fromZ: number, toX: number, toZ: number) => (Math.atan2(toX - fromX, -(toZ - fromZ)) * 180) / Math.PI;
+  const spots: { name: string; x: number; z: number; turn: number; tilt: number }[] = [];
+  walls.slice().sort((a, b) => Math.hypot(a.x - focus.x, a.z - focus.z) - Math.hypot(b.x - focus.x, b.z - focus.z)).filter((_, i) => i % 5 === 0).slice(0, 3).forEach((w, i) => {
+    const dx = Math.sin(w.turn), dz = Math.cos(w.turn);
+    for (const [name, back, side] of [['face', 22, 0], ['along', 12, 14], ['near', 7, 3]] as const) {
+      const x = w.x + dx * back - dz * side, z = w.z + dz * back + dx * side;
+      spots.push({ name: `cliff-${i + 1}-${name}`, x, z, turn: facing(x, z, w.x, w.z), tilt: name === 'near' ? 18 : 12 });
+    }
+  });
+  boulders.slice(0, 2).forEach((b, i) => { const x = b.x + 4 * b.scale[0], z = b.z + 3 * b.scale[0]; spots.push({ name: `boulder-${i + 1}`, x, z, turn: facing(x, z, b.x, b.z), tilt: -4 }); });
+
+  const look = (v: { x?: number; z?: number; turn?: number; tilt?: number }) => new Promise<void>((resolve) => {
+    stage.setIdleTurn(false);
+    stage.look({ x: v.x, z: v.z, turn: v.turn === undefined ? undefined : (v.turn * Math.PI) / 180, tilt: v.tilt === undefined ? undefined : (v.tilt * Math.PI) / 180 });
+    requestAnimationFrame(() => { stage.render(); requestAnimationFrame(() => { stage.render(); resolve(); }); });
+  });
+  const first = spots[0] ?? { x: focus.x + 20, z: focus.z + 20, turn: 0, tilt: 0 };
+  await look({ x: params.has('x') ? Number(params.get('x')) : first.x, z: params.has('z') ? Number(params.get('z')) : first.z, turn: params.has('turn') ? Number(params.get('turn')) : first.turn, tilt: params.has('tilt') ? Number(params.get('tilt')) : first.tilt });
+  say(rocks.length ? `<b>${walls.length}</b> cliff pieces and <b>${boulders.length}</b> boulders stood within ${radius} m · drag to look, WASD to walk` : 'The land as Terrain alone draws it');
+
+  (window as unknown as { cragBench: unknown }).cragBench = {
+    /** Places worth standing, each with where to stand and which way to face (degrees). */
+    spots: () => spots,
+    /** What was stood: each piece's id, place, turn and scale. */
+    stood: () => stood,
+    /** Stands the eye at a place facing a way (degrees round from north, and up); resolves when drawn. */
+    look,
+    eye: () => stage.eye(),
+    setLight: (l: string) => { stage.setLighting(l); stage.render(); },
+    stats: () => ({ cliffs: walls.length, boulders: boulders.length, lifted, lights: stage.scene.children.filter((o) => (o as { isLight?: boolean }).isLight).map((o) => `${o.type} ${(o as unknown as { intensity: number }).intensity.toFixed(2)}`), environment: !!stage.scene.environment, drawn: stage.stats() }),
+    screenshot: () => { stage.render(); return stage.renderer.domElement.toDataURL('image/png'); },
+  };
+  (window as unknown as { __ready: boolean }).__ready = true;
+}
+main().catch((e) => { say(`The bench failed: ${String(e)}`); (window as unknown as { __failed: string }).__failed = String(e); });

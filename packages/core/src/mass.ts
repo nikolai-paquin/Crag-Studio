@@ -28,7 +28,7 @@
 // - Corners are broken off by flat cuts, as a fallen block's are (Terrain's small stones are cut from a ball by planes
 //   in the same way), joined to the rest by a small fillet (A. Ricci, "A constructive geometry for computer
 //   graphics", The Computer Journal, 1973, blends solids' defining functions like this).
-import { type V, RAD, inverseRows, norm, rotate } from './kit';
+import { type V, RAD, inverseRows, norm, rotate, hyp, cos, sin } from './kit';
 import { unit1, unit3, vnoise } from './noise';
 import type { Recipe } from './recipe';
 
@@ -73,7 +73,7 @@ const indexOf = (f: Family, t: number) => {
 /** Builds the mass for a recipe: its three plane families and which blocks are rock. */
 export function createMass(r: Recipe, seed: number): Mass {
   const { form, fabric } = r;
-  const strike: V = [Math.cos(fabric.strike * RAD), 0, Math.sin(fabric.strike * RAD)];
+  const strike: V = [cos(fabric.strike * RAD), 0, sin(fabric.strike * RAD)];
   const bedN = norm(rotate([0, 1, 0], strike, fabric.dip * RAD));
   const jointB = norm(rotate(strike, [0, 1, 0], fabric.jointAngle * RAD));
   const fam: [Family, Family, Family] = [
@@ -117,7 +117,7 @@ export function createMass(r: Recipe, seed: number): Mass {
   const floor = y0 - 0.85 * fam[0].s;
   let best = -1, bestD = Infinity;
   // (a cliff's face is not a plane: it leans back by its batter and stands forward and back in broad swells)
-  const batter = cliff ? Math.tan((form.batter ?? 0) * RAD) : 0, swell = cliff ? (form.relief ?? 0) * 0.8 * Math.max(fabric.jointA, fabric.jointB) : 0, swellSeed = (seed ^ 0x4cf5ad43) | 0;
+  const batter = cliff ? (sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD)) : 0, swell = cliff ? (form.relief ?? 0) * 0.8 * Math.max(fabric.jointA, fabric.jointB) : 0, swellSeed = (seed ^ 0x4cf5ad43) | 0;
   for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
     const p = at(mid(0, i), mid(1, j), mid(2, k));
     let d: number;
@@ -125,7 +125,7 @@ export function createMass(r: Recipe, seed: number): Mass {
       const front = -batter * Math.max(0, p[1]) + swell * vnoise(p[0] / 3.1, p[1] / 4.3, 0.5, swellSeed);
       const inside = Math.abs(p[0]) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= front;
       // (the middle block is the one nearest the foot of the face's middle)
-      d = inside ? 0.2 + 0.01 * Math.hypot(p[0], p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
+      d = inside ? 0.2 + 0.01 * hyp(p[0], p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
     } else {
       const x = p[0] / hx, z = p[2] / hz;
       // (a rounded box: the fourth-power "superquadric" of A. H. Barr, "Superquadrics and angle-preserving
@@ -207,17 +207,18 @@ export function createMass(r: Recipe, seed: number): Mass {
   const half: V = [(max[0] - min[0]) / 2, (max[1] - Math.max(0, min[1])) / 2, (max[2] - min[2]) / 2];
   for (let i = 0; i < n; i++) {
     const s2 = (seed ^ Math.imul(i + 1, 0x632be5ab)) | 0, u = unit1(1, s2) * 2 - 1, a = unit1(2, s2) * 2 * Math.PI, q = Math.sqrt(1 - u * u);
-    let dir: V = [q * Math.cos(a), Math.abs(u) * 0.8 + 0.1 * u, q * Math.sin(a)];
+    let dir: V = [q * cos(a), Math.abs(u) * 0.8 + 0.1 * u, q * sin(a)];
     if (cliff) dir = [dir[0] * 0.6, dir[1], Math.abs(dir[2]) + 0.4];
     dir = norm(dir);
     // (how far the piece reaches that way, and the cut a share of that in from its skin)
-    const reach = Math.sqrt((dir[0] * half[0]) ** 2 + (dir[1] * half[1]) ** 2 + (dir[2] * half[2]) ** 2);
+    const rx = dir[0] * half[0], ry = dir[1] * half[1], rz = dir[2] * half[2], reach = Math.sqrt(rx * rx + ry * ry + rz * rz);
     chips.push({ n: dir, d: dir[0] * c[0] + dir[1] * c[1] + dir[2] * c[2] + reach * (1 - (r.break.chipDepth ?? 0.3) * (0.25 + 0.75 * unit1(3, s2))) });
   }
   const w = fabric.wander ?? 0, wander: [number, number, number] = [0.22 * w * fam[0].s, 0.13 * w * fam[1].s, 0.13 * w * fam[2].s];
   // (most beds are hard and a few soft, so the soft ones show as separate recesses, not as steps at every bed)
   const hard = new Float64Array(planes[0].length);
-  for (let i = 0; i < hard.length; i++) hard[i] = 1 - unit1(lo[0] - EDGE + i, (seed ^ 0x2545f491) | 0) ** 3;
+  // (multiplied out, not raised to a power: a power's last bit can differ from one JavaScript engine to the next)
+  for (let i = 0; i < hard.length; i++) { const u = unit1(lo[0] - EDGE + i, (seed ^ 0x2545f491) | 0); hard[i] = 1 - u * u * u; }
   for (let a = 0; a < 3; a++) { const grow = wander[0] + wander[1] + wander[2]; min[a] -= grow; max[a] += grow; }
   const base = -(form.bury + Math.max(0.02, 0.03 * form.height));
   min[1] = Math.max(min[1], base);

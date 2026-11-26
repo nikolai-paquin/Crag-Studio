@@ -1,5 +1,13 @@
 # Changelog
 
+## M1, a boulder and a cliff piece in the first canyon (2026-11-25)
+
+- Weathering on the outer shape: rounded outer edges, joints as cracks, soft beds standing back, corners broken by flat cuts, beds and joints that wander.
+- The `cliff` kind. Pieces cut flat below their bury depth.
+- Sandstone bands and stains.
+- `stand()` and `standRock()`; the canyon bench (`npm run bench`); review sheets (`npm run review`).
+- Core's own sine, cosine and length, so Node and every browser build the same bytes.
+
 ## M0, foundation (2026-11-25)
 
 - Project setup copied from Foliage: workspaces, TypeScript, Vite, Vitest, the studio's shell, the loop's files, the guard, the gate.

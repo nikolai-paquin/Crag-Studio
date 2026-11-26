@@ -34,7 +34,7 @@ export interface Rock {
   kind: string;
   size: SizeClass;
   pieces: Piece[];
-  /** What was built: blocks of rock in the mass, the unit directions of its three plane families, and milliseconds spent. */
+  /** What was built: blocks of rock in the mass, the unit directions of its flat faces (its three plane families, then the cuts that broke its corners), and milliseconds spent. */
   facts: { blocks: number; planes: number[][]; dense: number; ms: number; steps: Record<string, number> };
 }
 
@@ -99,7 +99,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   return {
     id: r.id, kind: r.kind, size,
     pieces: [{ name: r.id, levels, bounds: bounds(whole) }],
-    facts: { blocks: mass.kept, planes: mass.fam.map((f) => [...f.n]), dense: whole.indices.length / 3, ms: now() - started, steps },
+    facts: { blocks: mass.kept, planes: [...mass.fam.map((f) => [...f.n]), ...mass.chips.map((c) => [...c.n])], dense: whole.indices.length / 3, ms: now() - started, steps },
   };
 }
 

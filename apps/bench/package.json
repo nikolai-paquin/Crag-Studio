@@ -1,0 +1,9 @@
+{
+  "name": "@crag/bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The canyon bench: Terrain's first canyon, drawn by Terrain's own renderer read from its folder, with Crag's pieces stood on it. For judging only; nothing depends on it and it is never built or published.",
+  "scripts": { "dev": "vite" },
+  "dependencies": { "@crag/core": "*", "@crag/three": "*", "three": "^0.187.0" }
+}

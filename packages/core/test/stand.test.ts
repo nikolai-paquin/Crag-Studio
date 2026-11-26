@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { heightAt, stand, type Land, type StandPiece } from '@crag/core';
+
+// A made-up land 400 m a side: flat at 100 m in the west, a 50-degree slope 30 m wide running north to south down
+// to the east, then flat again. The slope is marked as cliff. Three loose rocks and one outcrop.
+const size = 201, extent = 400, cell = extent / (size - 1), rise = Math.tan((50 * Math.PI) / 180);
+const land: Land = { size, extent, height: new Float32Array(size * size), cliff: new Uint8Array(size * size), rocks: new Float32Array([-150, 20, 100, 2.4, 1.2, 0.7, 4, -140, -60, 100, 0.3, 0.4, 0.6, 0, 120, 0, 0, 1.2, 5.5, 0.5, 0, 10, 10, 0, 6, 0, 0.8, 5]) };
+for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+  const x = i * cell - extent / 2;
+  land.height[j * size + i] = x < -15 ? 100 : x > 15 ? 100 - 30 * rise : 100 - (x + 15) * rise;
+  if (x > -13 && x < 13) land.cliff[j * size + i] = 255;
+}
+const pieces: StandPiece[] = [{ id: 'b', kind: 'boulder', width: 2, height: 1.2, depth: 1.8 }, { id: 'w', kind: 'cliff', width: 9, height: 7, depth: 3.5 }];
+
+describe('stand', () => {
+  const all = stand(land, pieces);
+  it('reads the ground between samples', () => {
+    expect(heightAt(land, -100, 0)).toBeCloseTo(100, 5);
+    expect(heightAt(land, 0, 33.3)).toBeCloseTo(100 - 15 * rise, 3);
+  });
+  it('makes a boulder of each loose rock that is large enough, and leaves outcrops and small stones', () => {
+    const boulders = all.filter((s) => s.kind === 'boulder');
+    expect(boulders.length).toBe(2);
+    expect(boulders[0]).toMatchObject({ piece: 'b', x: -150, z: 20, y: 100, turn: expect.closeTo(1.2, 5) });
+    expect(boulders[0].scale[0]).toBeCloseTo(1.2, 5);
+    // (its height over its width is 0.7 where the piece's is 0.6: stretched, but by no more than 15%)
+    expect(boulders[0].scale[1] / boulders[0].scale[0]).toBeCloseTo(1.15, 5);
+    expect(boulders[1].y).toBeCloseTo(100 - 30 * rise, 3);
+  });
+  it('stands cliff pieces along the slope, facing down it, apart from each other, sunk into the ground behind', () => {
+    const walls = all.filter((s) => s.kind === 'cliff');
+    expect(walls.length).toBeGreaterThan(30);
+    for (const w of walls) {
+      expect(Math.abs(w.x)).toBeLessThan(13);
+      // (down the slope is east: the piece's own +z turned to +x)
+      expect(w.turn).toBeCloseTo(Math.PI / 2, 2);
+      expect(w.y + 0.67 * 7).toBeLessThanOrEqual(heightAt(land, w.x - 3.5 * 0.8, w.z) + 1e-3);
+      expect(w.y).toBeLessThanOrEqual(heightAt(land, w.x, w.z) + 1e-6);
+    }
+    for (let a = 0; a < walls.length; a++) for (let b = a + 1; b < walls.length; b++) expect(Math.abs(walls[a].z - walls[b].z) >= 0.8 * 9 - 1e-6 || Math.abs(walls[a].x - walls[b].x) >= 3.5 - 1e-6).toBe(true);
+  });
+  it('keeps to a circle when asked, stops at a count, and gives the same list every time', () => {
+    const near = stand(land, pieces, { around: { x: 0, z: 0, radius: 40 } });
+    expect(near.length).toBeGreaterThan(0);
+    for (const s of near) expect(Math.hypot(s.x, s.z)).toBeLessThanOrEqual(40);
+    expect(stand(land, pieces, { most: 5 }).filter((s) => s.kind === 'cliff').length).toBe(5);
+    expect(stand(land, pieces)).toEqual(all);
+    expect(stand(land, [pieces[0]]).every((s) => s.kind === 'boulder')).toBe(true);
+  });
+});

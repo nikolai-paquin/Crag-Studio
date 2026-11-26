@@ -9,6 +9,7 @@
 // A collapse is refused if it would stop the mesh being a closed surface (the two ends must share exactly the two
 // vertices opposite the edge: the "link condition" of T. K. Dey, H. Edelsbrunner, S. Guha and D. V. Nekhayev,
 // "Topology preserving edge contraction", 1999) or would turn a triangle over.
+import { hyp } from './kit';
 import type { Solid } from './contour';
 
 /** The mesh with about `target` triangles (never more than it has, never fewer than 4). Closed in, closed out. */
@@ -23,7 +24,7 @@ export function simplify(mesh: Solid, target: number): Solid {
     tris[a].push(t); tris[b].push(t); tris[c].push(t);
     const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
-    const l = Math.hypot(x, y, z);
+    const l = hyp(x, y, z);
     if (l < 1e-300) continue;
     x /= l; y /= l; z /= l;
     const d = -(x * P[a * 3] + y * P[a * 3 + 1] + z * P[a * 3 + 2]), k = [x * x, x * y, x * z, x * d, y * y, y * z, y * d, z * z, z * d, d * d];
@@ -89,7 +90,7 @@ export function simplify(mesh: Solid, target: number): Solid {
       const ux = p[3] - p[0], uy = p[4] - p[1], uz = p[5] - p[2], vx = p[6] - p[0], vy = p[7] - p[1], vz = p[8] - p[2];
       n[pass * 3] = uy * vz - uz * vy; n[pass * 3 + 1] = uz * vx - ux * vz; n[pass * 3 + 2] = ux * vy - uy * vx;
     }
-    const l0 = Math.hypot(n[0], n[1], n[2]), l1 = Math.hypot(n[3], n[4], n[5]);
+    const l0 = hyp(n[0], n[1], n[2]), l1 = hyp(n[3], n[4], n[5]);
     return l1 < 1e-12 * (1 + l0) || n[0] * n[3] + n[1] * n[4] + n[2] * n[5] < 0.2 * l0 * l1;
   };
   while (left > Math.max(4, target) && hc.length) {

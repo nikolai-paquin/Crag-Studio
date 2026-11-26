@@ -4,13 +4,52 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## Decisions waiting on the owner
 
-- **The M0 review** (below). The gate is open; nothing more is built until you write under "From the owner".
-- **Reference photographs for M1.** None are listed or fetched. M1 needs a few CC0 photographs of bedded sandstone (a boulder and a cliff face) to put beside the review sheets. Say when to list candidates (name, source, size, licence) for your go-ahead.
-- **Running Terrain's pack command at M1** (`npm run terrain -- pack first-canyon --out <this folder>/loop/pack/first-canyon`). It runs Terrain's code and writes only here. The plan names it; say if you would rather run it yourself.
-- **`loop/limits.json`** holds Foliage's numbers (2 runs a day, 1.5M tokens a week, stop at 60% usage). No scheduled task exists. Give other numbers if you want them.
-- **The accent**, iron-stain red `#cf7a5c`. One token in `apps/studio/src/style.css`.
+- **The M1 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
+- **What Terrain should do about its own rock relief where pieces stand** (`docs/TERRAIN-ASKS.md`, item 0). This is the main thing M1 found, and it decides how M2 goes.
+- **Reference photographs.** Still none listed or fetched; the sheets show a grey tile. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
+- **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-25 · **M1: one sandstone boulder and one cliff piece, stood in Terrain's first canyon. The gate passes (295 checks). It does not look like rock from walking height yet; this entry says where it stands and why.**
+
+  **Open:** `loop/shots/review-m1.png` (the review sheet: each row a place in the canyon, the land as Terrain alone draws it beside the same view with Crag's pieces; the last row the two pieces by themselves). Live: `npm run bench`, then http://localhost:5214 (Terrain's first canyon by Terrain's own renderer, 400 cliff pieces and 27 boulders stood round a steep place near the middle; drag to look, WASD to walk; `?pieces=none` shows the land alone). The pieces in the studio: `npm run dev`, Sandstone boulder and Canyon wall.
+
+  **What the pictures show.**
+  - *The boulder, by itself:* one rounded block with a bedding crack round it and soft colour bands; its broken corners barely show. It reads as a worn loaf or a bar of soap more than a fallen block.
+  - *The cliff piece, by itself:* a wall of stacked beds, each standing a little forward or back of its neighbours, cut by upright joints, with blocks missing and overhangs. Flat faces, sharp edges and real shadowed breaks are there. It reads as thin-bedded flagstone or a dry-stone stack: too regular, every bed a clean slab.
+  - *In the canyon:* the pieces show as dark stacked blocks stepping up the steep slopes, clearly darker than the land round them. Many are half buried. From across the valley they read as scattered debris or steps, not as a cliff. Two of the sheet's viewpoints ended up inside the ground or under the land, and neither boulder view shows a boulder.
+
+  **Why, as far as I can tell.**
+  1. **Terrain's steep ground is not where its height grid says.** Its broken-rock relief pushes the drawn surface out by up to 14.4 m here. Pieces stood by the grid are buried in it; the bench now stands them on the drawn surface sampled every 5.9 m, which is still coarser than that relief's own blocks. Until Terrain leaves the relief off where pieces stand, or hands over that surface, pieces and land fight each other. This is a Terrain change, so it is yours to decide.
+  2. **A 7 m piece on a 100 m canyon wall.** The slopes marked cliff are 35 to 50 degrees and very long. `stand()` covers them with one piece repeated, sunk so a third of it stands above the ground behind. That gives terraces, not a face. A wall needs pieces that join along it and stack up it (M2), and probably taller pieces.
+  3. **The pieces are lit only by the sun and a reflection map** in Terrain's scene, while the land has its own sky light and shadow. So their shaded sides go near black, and they do not sit in the land's shadow. They need the land's lighting (a material in `@crag/three` made for Terrain's scene) before colour can be judged at all.
+  4. **The rock itself is still too regular.** Beds and joints now wander and soft beds stand back, but every joint runs straight through every bed and every block is whole.
+
+  **What was built.**
+  - Weathering now works on the outer shape: outer edges rounded, joints as cracks baked into the maps, soft beds standing back, corners broken by flat cuts, beds and joints wandering from flat planes. New recipe fields: `wander`, `chips`, `chipDepth`, `recess`, `bands`, `stain`, and for cliffs `batter` and `relief` (`docs/RECIPE.md` is not yet brought up to date with these; the studio's help line describes each).
+  - The `cliff` kind, with its budgets. Pieces are cut flat just below their bury depth, so nothing is spent underground; the studio hides what is below the ground line unless asked.
+  - Sandstone surface: fine and broad bands along the beds, tilted bed by bed, and dark streaks down steep faces.
+  - `stand()` in `@crag/core`, with tests on a made-up land; `standRock()` in `@crag/three`.
+  - `apps/bench`, the canyon bench. It is the one place that reads Terrain's folder (its packages, the first canyon's recipe, its ground packs), read only, for judging only; nothing depends on it and `npm run build` does not build it.
+  - `scripts/review-sheets.mjs` (`npm run review`).
+
+  **Measured** (the gate): Sandstone boulder 3,800 / 1,140 / 332 / 76 triangles, 1.3 s of 6, 636 KB of 1,229. Canyon wall 11,400 / 3,800 / 1,140 / 236 triangles, 6.9 s of 25, 3,362 KB of 3,584, lowest level alone 45.9 KB of 60. Every level closed; Node and the browser build the same bytes.
+
+  **Found and fixed on the way.**
+  - One rock built different bytes in the browser than in Node. JavaScript's own sine, cosine, tangent, power and `hypot` may differ in their last bit between engines; core now has its own, made from exact operations. (Two uses remain, `atan2` for ordering and for a piece's turn, and the sRGB curve's power; neither changed a byte in the gate, but they are not proven safe.)
+  - Charts could pass over themselves (a face 20 cm in front of another in one chart). A chart now keeps a record of its depth and refuses a triangle that would overlap it.
+  - The bake was 10 microseconds a texel; table-driven noise and holding slow terms per texel made full builds two to three times quicker.
+
+  **Where this differs from the plan.**
+  - Terrain's pack command was not run. The bench asks Terrain's own code for the same numbers (heights, cliff share, loose rocks) and hands them to `stand()` in the pack's shapes. Reading the pack's files is left for M6.
+  - `stand()` scales the one boulder to any size, and stands the one cliff piece unsnapped; size classes, variants, bed line-up, corners and caps are M2.
+  - Terrain's own loose stones are hidden in the bench (by reaching into its land object at run time) so they are not drawn inside Crag's boulders.
+  - No Natural Textures comparison, no foot blend, no tiling grain yet.
+
+  **Not checked:** frame rate (the bench draws about 5 million triangles a frame as it stands: 400 pieces with no instancing); the GLB in an engine; other browsers; the review sheets were drawn with this machine's graphics card, not the software renderer.
+
+  **My suggestion for what comes next,** for you to accept or change: before more work on looks, (a) settle item 0 with Terrain, (b) give the pieces the land's lighting in the bench, (c) approve reference photographs. Then M2's joining and stacking has something true to be judged against.
 
 - 2026-11-25 · **M0, the foundation. The gate passes (183 checks). This entry makes no claim about looks.**
 

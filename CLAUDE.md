@@ -8,6 +8,7 @@ An open-source WebGL generator for rock (boulders, cliff faces, outcrops, cave w
 - `packages/three` — the three.js adapter (`@crag/three`): a built rock as meshes with its maps, and the stage. three.js is a peer dependency, never bundled.
 - `packages/export` — GLB writer with levels of detail (`@crag/export`), its own PNG and JPEG encoders, and the `crag` command.
 - `apps/studio` — the editor and test bench. Reads the packages from source. Scripts drive it through `window.cragStudio`.
+- `apps/bench` — the canyon bench (`npm run bench`, port 5214): Terrain's first canyon drawn by Terrain's own renderer, read from its folder, with pieces stood on it by `stand()`. The only place that reads a neighbour; for judging only, never built or depended on.
 - `rocks/<kind>/<id>/recipe.json` — one folder per rock. Format: `docs/RECIPE.md`.
 - `scripts/gate.mjs` — the gate. `loop/` — the agent loop's files.
 - Read-only neighbours, never written to: Foliage (`~/Foliage Generator`), Terrain (`~/World Builder | Terrian builder`), Natural Textures (`~/Web Texture Studio Texture.io`).
@@ -22,7 +23,7 @@ An open-source WebGL generator for rock (boulders, cliff faces, outcrops, cave w
 ## Rules
 
 - **Generated, not scanned.** Every mesh and texture is made in code. No photogrammetry, no downloaded meshes or textures.
-- **Deterministic.** The same recipe and seed must give byte-identical meshes and maps. All randomness comes from the seeded generator and the whole-number hashes in `core`; never `Math.random()` or the clock in `core`.
+- **Deterministic.** The same recipe and seed must give byte-identical meshes and maps, in Node and in every browser: in `core` use `sin`, `cos` and `hyp` from `kit.ts`, never `Math.sin`, `Math.cos`, `Math.tan`, `Math.hypot` or `**`, whose last bit differs between engines. All randomness comes from the seeded generator and the whole-number hashes in `core`; never `Math.random()` or the clock in `core`.
 - **No copied code.** Never paste from Shadertoy or any source without a licence that allows MIT reuse. Implement from papers and cite them (author, title, year) in a comment above the code.
 - **Nothing is downloaded without the owner's go-ahead**: list each file with its name, source, size and licence first. Reference photographs are CC0 only, live in `reference/` (git-ignored), and need the owner's say to list or fetch.
 - **Every piece is a closed solid.** Every level of every piece: each edge shared by exactly two triangles, faces outward, reaching below its ground line. Detail is baked into maps, never worked out per pixel at run time.

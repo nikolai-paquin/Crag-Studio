@@ -15,6 +15,7 @@
 //   exactly two triangles (A. Guéziec, G. Taubin, F. Lazarus and B. Horn, "Cutting and stitching: converting sets of
 //   polygons to manifold surfaces", IEEE TVCG, 2001).
 // - The eigenvectors by Jacobi's rotations (C. G. J. Jacobi, 1846), the standard method for small symmetric matrices.
+import { hyp } from './kit';
 import type { Field } from './mass';
 
 export interface Solid { positions: Float64Array; indices: Uint32Array }
@@ -87,7 +88,7 @@ export function contour(field: Field, min: readonly number[], max: readonly numb
     }
     p[a] += ((lo + hi) / 2) * h;
     let gx = field(p[0] + eps, p[1], p[2]) - field(p[0] - eps, p[1], p[2]), gy = field(p[0], p[1] + eps, p[2]) - field(p[0], p[1] - eps, p[2]), gz = field(p[0], p[1], p[2] + eps) - field(p[0], p[1], p[2] - eps);
-    const l = Math.hypot(gx, gy, gz);
+    const l = hyp(gx, gy, gz);
     if (l > 1e-12) { gx /= l; gy /= l; gz /= l; } else { gx = gy = gz = 0; (a === 0 ? (gx = inside ? 1 : -1) : a === 1 ? (gy = inside ? 1 : -1) : (gz = inside ? 1 : -1)); }
     hp.push(p[0], p[1], p[2]); hn.push(gx, gy, gz); ev.push(-1, -1, -1, -1);
     return s;
@@ -167,7 +168,7 @@ export function contour(field: Field, min: readonly number[], max: readonly numb
     // (how nearly triangles abc and acd face the same way)
     const n = (p: number, q: number, r: number) => {
       const ux = P(q, 0) - P(p, 0), uy = P(q, 1) - P(p, 1), uz = P(q, 2) - P(p, 2), vx = P(r, 0) - P(p, 0), vy = P(r, 1) - P(p, 1), vz = P(r, 2) - P(p, 2);
-      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1;
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hyp(x, y, z) || 1;
       return [x / l, y / l, z / l];
     };
     const m = n(a, b, c), k = n(a, c, d);
@@ -223,11 +224,11 @@ export function part(m: Solid): Solid {
     if (list.length <= 2) continue;
     const a = Math.floor(key / nv), b = key % nv;
     let ex = P[b * 3] - P[a * 3], ey = P[b * 3 + 1] - P[a * 3 + 1], ez = P[b * 3 + 2] - P[a * 3 + 2];
-    const el = Math.hypot(ex, ey, ez) || 1;
+    const el = hyp(ex, ey, ez) || 1;
     ex /= el; ey /= el; ez /= el;
     // (two directions square to the edge, to measure each triangle's angle round it)
     let ux = Math.abs(ex) < 0.9 ? 0 : ey, uy = Math.abs(ex) < 0.9 ? -ez : -ex, uz = Math.abs(ex) < 0.9 ? ey : 0;
-    const ul = Math.hypot(ux, uy, uz) || 1;
+    const ul = hyp(ux, uy, uz) || 1;
     ux /= ul; uy /= ul; uz /= ul;
     const wx = ey * uz - ez * uy, wy = ez * ux - ex * uz, wz = ex * uy - ey * ux;
     busy.push([key, list.map((corner) => {

@@ -95,3 +95,25 @@ export function createRock(rock: Rock): RockObject {
   };
   return group;
 }
+
+/**
+ * Many copies of one built rock, stood about a land: each its own object with its levels of detail, all sharing the
+ * rock's geometry, materials and maps. `places` gives each copy's position, turn about the upright and scale.
+ */
+export function standRock(rock: Rock, places: readonly { x: number; y: number; z: number; turn: number; scale: readonly [number, number, number] }[]): THREE.Group & { dispose(): void } {
+  const group = new THREE.Group() as THREE.Group & { dispose(): void };
+  group.name = `${rock.id} stood`;
+  const piece = rock.pieces[0], levels = piece.levels.map(meshOf);
+  const span = Math.hypot(piece.bounds.max[0] - piece.bounds.min[0], piece.bounds.max[1] - piece.bounds.min[1], piece.bounds.max[2] - piece.bounds.min[2]);
+  for (const p of places) {
+    const lod = new THREE.LOD(), size = span * Math.max(p.scale[0], p.scale[1], p.scale[2]);
+    levels.forEach((l, i) => { const m = new THREE.Mesh(l.mesh.geometry, l.looks.lit); m.castShadow = m.receiveShadow = true; lod.addLevel(m, i === 0 ? 0 : size * 6 * 2.2 ** (i - 1)); });
+    lod.position.set(p.x, p.y, p.z);
+    lod.rotation.y = p.turn;
+    lod.scale.set(p.scale[0], p.scale[1], p.scale[2]);
+    lod.updateMatrix();
+    group.add(lod);
+  }
+  group.dispose = () => { for (const l of levels) { l.mesh.geometry.dispose(); for (const m of new Set(Object.values(l.looks))) { for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); m.dispose(); } } };
+  return group;
+}

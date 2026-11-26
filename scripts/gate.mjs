@@ -80,8 +80,9 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
   const source = [...walk(join(root, 'packages')), ...walk(join(root, 'apps'))].filter((f) => /\.(ts|mjs|css|html)$/.test(f) && !f.includes(`${join('test', '')}`));
   const refs = source.filter((f) => /['"`/]reference\//.test(readFileSync(f, 'utf8')));
   check(!refs.length, 'nothing in packages/ or apps/ reads the reference photographs', refs.map((f) => relative(root, f)).join(', '));
-  const neighbours = source.filter((f) => /Foliage Generator|Terrian builder|Texture Studio/.test(readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
-  check(!neighbours.length, 'no package or app reads a neighbouring repo', neighbours.map((f) => relative(root, f)).join(', '));
+  // (the canyon bench is the one place that reads Terrain, for judging only: it is never built or depended on)
+  const neighbours = source.filter((f) => !f.includes(`${join('apps', 'bench')}`)).filter((f) => /Foliage Generator|Terrian builder|Texture Studio/.test(readFileSync(f, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
+  check(!neighbours.length, 'no package or app but the canyon bench reads a neighbouring repo', neighbours.map((f) => relative(root, f)).join(', '));
 }
 
 // 4. Every recipe: where it is, what it holds, and the rock it builds.

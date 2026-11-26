@@ -13,6 +13,7 @@
 //   illumination model", Eurographics Workshop on Rendering, 1998, measured on a distance field as in A. Evans, "Fast
 //   approximations for global illumination on dynamic scenes", SIGGRAPH 2006 course).
 // - Texels beside a chart are filled from it, so a blurred or minified map never shows the background at a seam.
+import { hyp } from './kit';
 import type { Field, HeldField } from './mass';
 import { type Shade, toSrgb8 } from './surface';
 import type { Unwrapped } from './unwrap';
@@ -54,7 +55,7 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
   const texel = (i: number, w0: number, w1: number, w2: number, a: number, b: number, c: number) => {
     const at = (arr: Float32Array, k: number, step: number) => arr[a * step + k] * w0 + arr[b * step + k] * w1 + arr[c * step + k] * w2;
     let nx = at(N, 0, 3), ny = at(N, 1, 3), nz = at(N, 2, 3);
-    const nl = Math.hypot(nx, ny, nz) || 1;
+    const nl = hyp(nx, ny, nz) || 1;
     nx /= nl; ny /= nl; nz /= nl;
     const px = at(P, 0, 3), py = at(P, 1, 3), pz = at(P, 2, 3);
     // Along the normal to the fine surface. (The march and the slope are read close round one point: the field's slow
@@ -74,22 +75,22 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     // readings as there are unknowns and one to spare, where the six of central differences cost half as much again).
     const a0 = f(qx + eps, qy - eps, qz - eps), a1 = f(qx - eps, qy - eps, qz + eps), a2 = f(qx - eps, qy + eps, qz - eps), a3 = f(qx + eps, qy + eps, qz + eps);
     let gx = a0 - a1 - a2 + a3, gy = -a0 - a1 + a2 + a3, gz = -a0 + a1 - a2 + a3;
-    const gl = Math.hypot(gx, gy, gz);
+    const gl = hyp(gx, gy, gz);
     // (the grain's slope is added for the normal picture only)
     const b0 = fg(qx + eps, qy - eps, qz - eps), b1 = fg(qx - eps, qy - eps, qz + eps), b2 = fg(qx - eps, qy + eps, qz - eps), b3 = fg(qx + eps, qy + eps, qz + eps);
     let hx = gx + b0 - b1 - b2 + b3, hy = gy - b0 - b1 + b2 + b3, hz = gz - b0 + b1 - b2 + b3;
-    const hl = Math.hypot(hx, hy, hz);
+    const hl = hyp(hx, hy, hz);
     if (gl > 1e-12) { gx /= gl; gy /= gl; gz /= gl; } else { gx = nx; gy = ny; gz = nz; }
     if (hl > 1e-12) { hx /= hl; hy /= hl; hz /= hl; } else { hx = gx; hy = gy; hz = gz; }
     // The level's frame at this texel: tangent made square to the normal, bitangent = normal x tangent.
     let tx = at(T, 0, 4), ty = at(T, 1, 4), tz = at(T, 2, 4);
     const td = tx * nx + ty * ny + tz * nz;
     tx -= nx * td; ty -= ny * td; tz -= nz * td;
-    const tl = Math.hypot(tx, ty, tz) || 1;
+    const tl = hyp(tx, ty, tz) || 1;
     tx /= tl; ty /= tl; tz /= tl;
     const bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
     let lx = hx * tx + hy * ty + hz * tz, ly = hx * bx + hy * by + hz * bz, lz = hx * nx + hy * ny + hz * nz;
-    if (lz < 0.08) { lz = 0.08; const l = Math.hypot(lx, ly, lz); lx /= l; ly /= l; lz /= l; }
+    if (lz < 0.08) { lz = 0.08; const l = hyp(lx, ly, lz); lx /= l; ly /= l; lz /= l; }
     normal[i * 4] = Math.round(127.5 + 127.5 * lx); normal[i * 4 + 1] = Math.round(127.5 + 127.5 * ly); normal[i * 4 + 2] = Math.round(127.5 + 127.5 * lz); normal[i * 4 + 3] = 255;
     f.release();
     let shut = 0;
@@ -124,7 +125,7 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
       } else {
         if (owner[i] >= 0) continue;
         // (how far outside, in texels: the least weight times the triangle's height on that side is under a texel)
-        const far = Math.min(w0 * Math.abs(det) / Math.hypot(x2 - x1, y2 - y1), w1 * Math.abs(det) / Math.hypot(x0 - x2, y0 - y2), w2 * Math.abs(det) / Math.hypot(x1 - x0, y1 - y0));
+        const far = Math.min(w0 * Math.abs(det) / hyp(x2 - x1, y2 - y1), w1 * Math.abs(det) / hyp(x0 - x2, y0 - y2), w2 * Math.abs(det) / hyp(x1 - x0, y1 - y0));
         if (far < -0.75) continue;
         w0 = Math.max(0, w0); w1 = Math.max(0, w1); w2 = Math.max(0, w2);
         const s = w0 + w1 + w2; w0 /= s; w1 /= s; w2 /= s;
@@ -190,7 +191,7 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
   }
   // (a filled texel's direction is an average of its neighbours': brought back to unit length)
   for (let i = 0; i < n; i++) if (owner[i] < 0) {
-    const x = normal[i * 4] - 127.5, y = normal[i * 4 + 1] - 127.5, z = normal[i * 4 + 2] - 127.5, l = Math.hypot(x, y, z) || 1;
+    const x = normal[i * 4] - 127.5, y = normal[i * 4 + 1] - 127.5, z = normal[i * 4 + 2] - 127.5, l = hyp(x, y, z) || 1;
     normal[i * 4] = Math.round(127.5 + (127.5 * x) / l); normal[i * 4 + 1] = Math.round(127.5 + (127.5 * y) / l); normal[i * 4 + 2] = Math.round(127.5 + (127.5 * z) / l);
   }
   return { size: S, colour, normal, orm, height, heightRange: range, cover: covered / n, overlap: covered ? overlaps / covered : 0 };

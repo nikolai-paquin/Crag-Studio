@@ -8,6 +8,7 @@
 // Substreams: fork(label) gives a stream that depends only on the seed and the chain of labels, never on how many
 // numbers were drawn before. So adding a new feature (with its own fork) does not reshuffle the rest of the rock.
 
+import { cos } from './kit';
 /** MurmurHash3's 32-bit finaliser: spreads every input bit over every output bit. */
 const mix = (h: number) => {
   h ^= h >>> 16;
@@ -88,7 +89,7 @@ export function createRandom(seed: number, path = ''): Random {
     gaussian: (mean = 0, sd = 1) => {
       const u = 1 - float(); // (0, 1]: never log(0)
       const v = float();
-      return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      return mean + sd * Math.sqrt(-2 * Math.log(u)) * cos(2 * Math.PI * v);
     },
     fork: (label) => createRandom(s, `${path}/${label}`),
   };

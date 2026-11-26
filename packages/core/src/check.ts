@@ -1,5 +1,6 @@
 // The checks a rock must pass: closed, facing out, its lower levels keeping its outline. Pure functions over the
 // typed arrays, used by the tests and by the gate.
+import { hyp, cos } from './kit';
 import type { Level } from './build';
 
 export interface Closed { ok: boolean; openEdges: number; sharedEdges: number; zeroTriangles: number; pinched: number; volume: number }
@@ -22,7 +23,7 @@ export function closed(level: { positions: ArrayLike<number>; indices: ArrayLike
     const p = I[t] * 3, q = I[t + 1] * 3, r = I[t + 2] * 3;
     const ux = P[q] - P[p], uy = P[q + 1] - P[p + 1], uz = P[q + 2] - P[p + 2], vx = P[r] - P[p], vy = P[r + 1] - P[p + 1], vz = P[r + 2] - P[p + 2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    if (Math.hypot(nx, ny, nz) < 1e-12) zero++;
+    if (hyp(nx, ny, nz) < 1e-12) zero++;
     volume += (P[p] * nx + P[p + 1] * ny + P[p + 2] * nz) / 6;
     for (const [m, n] of [[a, b], [b, c], [c, a]]) uses.set(m * top + n, (uses.get(m * top + n) ?? 0) + 1);
     fan[a]++; fan[b]++; fan[c]++;
@@ -60,7 +61,7 @@ function outline(level: Pick<Level, 'positions' | 'indices'>, d: number[], centr
   const out = new Uint8Array(n * n), { positions: P, indices: I } = level;
   const up = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   let rx = up[1] * d[2] - up[2] * d[1], ry = up[2] * d[0] - up[0] * d[2], rz = up[0] * d[1] - up[1] * d[0];
-  const rl = Math.hypot(rx, ry, rz);
+  const rl = hyp(rx, ry, rz);
   rx /= rl; ry /= rl; rz /= rl;
   const ux = d[1] * rz - d[2] * ry, uy = d[2] * rx - d[0] * rz, uz = d[0] * ry - d[1] * rx, k = n / (2 * radius);
   const sx = (v: number) => ((P[v * 3] - centre[0]) * rx + (P[v * 3 + 1] - centre[1]) * ry + (P[v * 3 + 2] - centre[2]) * rz + radius) * k;
@@ -86,7 +87,7 @@ function outline(level: Pick<Level, 'positions' | 'indices'>, d: number[], centr
 export function silhouette(full: Pick<Level, 'positions' | 'indices'>, lower: Pick<Level, 'positions' | 'indices'>, n = 128): number {
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < full.positions.length; i++) { min[i % 3] = Math.min(min[i % 3], full.positions[i]); max[i % 3] = Math.max(max[i % 3], full.positions[i]); }
-  const centre = [0, 1, 2].map((a) => (min[a] + max[a]) / 2), radius = 0.55 * Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+  const centre = [0, 1, 2].map((a) => (min[a] + max[a]) / 2), radius = 0.55 * hyp(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   let worst = 1;
   for (const d of DIRECTIONS) {
     const a = outline(full, d, centre, radius, n), b = outline(lower, d, centre, radius, n);
@@ -99,12 +100,12 @@ export function silhouette(full: Pick<Level, 'positions' | 'indices'>, lower: Pi
 
 /** The share of a level's surface lying within `degrees` of one of the given plane directions (either way). */
 export function flatShare(level: Pick<Level, 'positions' | 'indices'>, planes: readonly (readonly number[])[], degrees = 10): number {
-  const { positions: P, indices: I } = level, limit = Math.cos((degrees * Math.PI) / 180);
+  const { positions: P, indices: I } = level, limit = cos((degrees * Math.PI) / 180);
   let flat = 0, all = 0;
   for (let t = 0; t < I.length; t += 3) {
     const p = I[t] * 3, q = I[t + 1] * 3, r = I[t + 2] * 3;
     const ux = P[q] - P[p], uy = P[q + 1] - P[p + 1], uz = P[q + 2] - P[p + 2], vx = P[r] - P[p], vy = P[r + 1] - P[p + 1], vz = P[r + 2] - P[p + 2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = hyp(nx, ny, nz);
     if (!l) continue;
     all += l;
     if (planes.some((n) => Math.abs(nx * n[0] + ny * n[1] + nz * n[2]) / l >= limit)) flat += l;
