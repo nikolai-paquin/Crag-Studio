@@ -96,6 +96,21 @@ export function createRock(rock: Rock): RockObject {
   return group;
 }
 
+/** Several built pieces of one kit as one object, each moved along x to `xs[i]`: a row of walls, for looking at
+ * how they join. It answers as one rock does (levels, maps laid bare, wireframe). */
+export function createKit(rocks: readonly Rock[], xs: readonly number[]): RockObject {
+  const group = new THREE.Group() as RockObject, parts = rocks.map(createRock);
+  group.name = `${rocks[0]?.id ?? 'kit'} kit`;
+  parts.forEach((p, i) => { p.position.x = xs[i] ?? 0; group.add(p); });
+  Object.defineProperty(group, 'levelCount', { value: Math.max(1, ...parts.map((p) => p.levelCount)) });
+  group.setLevel = (level) => { for (const p of parts) p.setLevel(level); };
+  group.setShow = (show) => { for (const p of parts) p.setShow(show); };
+  group.setWireframe = (on) => { for (const p of parts) p.setWireframe(on); };
+  group.triangles = () => parts.reduce((sum, p) => sum + p.triangles(), 0);
+  group.dispose = () => { for (const p of parts) p.dispose(); disposeObject(group); };
+  return group;
+}
+
 /**
  * Many copies of one built rock, stood about a land: each its own object with its levels of detail, all sharing the
  * rock's geometry, materials and maps. `places` gives each copy's position, turn about the upright and scale.

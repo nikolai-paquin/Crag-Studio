@@ -10,7 +10,7 @@
 import { build as buildLand, cliffShare, colourMap, normalMap, normalise as normaliseLand, packsWorn, rocksIn } from '@terrain/core';
 import { createStage, createTerrain, loadGroundPacks } from '@terrain/three';
 import firstCanyon from '@terrain/first-canyon';
-import { normalise, stand, validate, type Land, type Recipe, type Rock, type Standing, type StandPiece } from '@crag/core';
+import { kitOf, normalise, stand, validate, type Land, type Recipe, type Rock, type Standing, type StandPiece } from '@crag/core';
 import * as THREE from 'three';
 import { standRock } from '@crag/three';
 
@@ -18,21 +18,22 @@ const params = new URLSearchParams(location.search), shot = params.has('shot');
 const note = document.getElementById('note')!;
 const say = (html: string) => { note.innerHTML = html; };
 
-// Crag's two pieces for M1: one boulder, one cliff piece.
+// Crag's rock: one boulder, and a cliff recipe (every piece of its kit, if it gives one).
 const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const recipes = Object.values(files).filter((r) => !validate(r).length).map((r) => normalise(r));
-const chosen = [params.get('boulder') ?? 'sandstone-boulder', params.get('cliff') ?? 'canyon-wall'].map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
+const chosen = [params.get('boulder') ?? 'sandstone-boulder', params.get('cliff') ?? 'canyon-kit'].map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
 
-const buildRock = (recipe: Recipe) => new Promise<Rock>((resolve, reject) => {
+const parts = chosen.flatMap((source) => kitOf(source).map((part) => ({ source, part })));
+const buildRock = ({ source, part }: (typeof parts)[number]) => new Promise<Rock>((resolve, reject) => {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = (e: MessageEvent<{ rock?: Rock; error?: string }>) => { worker.terminate(); if (e.data.rock) resolve(e.data.rock); else reject(new Error(e.data.error)); };
-  worker.postMessage(recipe);
+  worker.postMessage({ recipe: source, piece: part.name });
 });
 
 async function main() {
   const stage = createStage(document.getElementById('stage')!, { lighting: params.get('light') ?? 'noon', view: 'walk', still: shot });
   if (!stage) { say('This browser cannot draw WebGL.'); return; }
-  const rocksBuilding = params.get('pieces') === 'none' ? Promise.resolve([] as Rock[]) : Promise.all(chosen.map(buildRock));
+  const rocksBuilding = params.get('pieces') === 'none' ? Promise.resolve([] as Rock[]) : Promise.all(parts.map(buildRock));
   await new Promise((r) => setTimeout(r, 30));
   const recipe = normaliseLand(firstCanyon), data = buildLand(recipe, { size: 1025 });
   const terrain = createTerrain(data, recipe, { colour: colourMap(data, recipe), normal: normalMap(data) }, { triangles: 500000, anisotropy: Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()) });
@@ -61,7 +62,13 @@ async function main() {
   const land: Land = { size: data.size, extent: data.extent, height: drawn, cliff, rocks: rocksIn(data, recipe, focus.x - radius, focus.z - radius, focus.x + radius, focus.z + radius) };
   say('Building the rock…');
   const rocks = await rocksBuilding;
-  const pieces: StandPiece[] = rocks.map((r) => { const b = r.pieces[0].bounds; return { id: r.id, kind: r.kind as 'boulder' | 'cliff', width: b.max[0] - b.min[0], height: b.max[1], depth: r.kind === 'cliff' ? -b.min[2] : b.max[2] - b.min[2] }; });
+  // (a piece is known to stand() by its own name; a cliff piece by the size its recipe asks for, since the pieces
+  // of a row are spaced by that and overlap by whatever they are built beyond it)
+  const pieces: StandPiece[] = rocks.map((r, i) => {
+    const b = r.pieces[0].bounds, { source, part } = parts[i];
+    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, role: part.turned && kitOf(source).length > 1 ? 'nose' : 'wall' }
+      : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
+  });
   const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius } });
   // (the ground the bench stands them on is the one Terrain draws, which is finer than the grid between samples)
   // The pieces are lit as the land is. Terrain's sun and its sky (the scene's one directional light and its
@@ -85,7 +92,7 @@ async function main() {
     material.customProgramCacheKey = () => 'crag-on-land-1';
     landShade.install(material, 'sunShade(vCragAt)');
   };
-  for (const r of rocks) terrain.add(standRock(r, stood.filter((s) => s.piece === r.id).map((s) => (s.kind === 'boulder' ? { ...s, y: terrain.heightAt(s.x, s.z) } : s)), dress));
+  for (const r of rocks) terrain.add(standRock(r, stood.filter((s) => s.piece === r.pieces[0].name).map((s) => (s.kind === 'boulder' ? { ...s, y: terrain.heightAt(s.x, s.z) } : s)), dress));
   stage.onFrame(() => { terrain.updateWorldMatrix(true, false); toLand.value.copy(terrain.matrixWorld).invert(); });
   if (rocks.length && !params.has('stones')) {
     // Terrain's own loose stones are left out where Crag stands boulders, so the two are not drawn one in the other.

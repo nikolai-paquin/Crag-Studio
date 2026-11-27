@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUDGET, build, closed, defaults, fingerprint, flatShare, mapSize, silhouette, validate, type Recipe } from '@crag/core';
+import { BUDGET, build, closed, defaults, fingerprint, flatShare, kitOf, mapSize, normalise, silhouette, validate, type Recipe } from '@crag/core';
 
 // Every recipe in rocks/, as the gate reads them.
 const recipes: Recipe[] = [];
@@ -90,5 +90,33 @@ describe('build at the ends of the sliders', () => {
       const rock = build({ ...block, seed, weather, break: { loss: 0.9, depth: 2, rough: 0.6, chips: 8, chipDepth: 0.6 } } as Recipe);
       for (const l of rock.pieces[0].levels) expect(closed(l).ok, `${JSON.stringify(weather)} seed ${seed}`).toBe(true);
     }
+  });
+
+  describe('a kit', () => {
+    const one = defaults('cliff'), kit = { ...one, id: 'kit', form: { ...one.form, variants: 3 } } as Recipe;
+    it('is one piece for a boulder or a cliff of one variant, and walls and a nose for more', () => {
+      expect(kitOf(normalise(defaults('boulder'))).map((k) => k.name)).toEqual(['piece']);
+      expect(kitOf(one).map((k) => k.name)).toEqual(['piece']);
+      expect(kitOf(kit).map((k) => `${k.name} ${k.at} ${k.turned}`)).toEqual(['wall-a 0 false', 'wall-b 10 false', 'wall-c 20 false', 'nose 40 true']);
+      expect(() => build(kit, { quality: 'preview', piece: 'cap' })).toThrow(/no piece called "cap"/);
+    });
+    it('builds every piece closed, named after the recipe, and a piece the same bytes twice', () => {
+      for (const k of kitOf(kit)) {
+        const rock = build(kit, { quality: 'preview', piece: k.name });
+        expect(rock.pieces[0].name).toBe(`kit-${k.name}`);
+        expect(closed(rock.pieces[0].levels[0]).ok, k.name).toBe(true);
+      }
+      expect(fingerprint(build(kit, { quality: 'preview', piece: 'wall-b' }))).toBe(fingerprint(build(kit, { quality: 'preview', piece: 'wall-b' })));
+      expect(fingerprint(build(kit, { quality: 'preview', piece: 'wall-b' }))).not.toBe(fingerprint(build(kit, { quality: 'preview', piece: 'wall-a' })));
+    });
+    it('cuts its walls side by side from one rock: where one ends the next begins, and none turns back at its ends', () => {
+      const [a, b] = ['wall-a', 'wall-b'].map((piece) => build(kit, { quality: 'preview', piece }).pieces[0].bounds);
+      // (a's right end in the row is b's left end, to within the mesh's own step and a block's lean)
+      expect(Math.abs(a.max[0] - (10 + b.min[0]))).toBeLessThan(1.2);
+      // (a wall keeps its full depth to its very ends: a nose, whose ends turn back, is no deeper at its middle)
+      const nose = build(kit, { quality: 'preview', piece: 'nose' }).pieces[0].levels[0].positions, wall = build(kit, { quality: 'preview', piece: 'wall-a' }).pieces[0].levels[0].positions;
+      const frontNear = (p: Float32Array, x0: number, x1: number) => { let z = -Infinity; for (let i = 0; i < p.length; i += 3) if (p[i] >= x0 && p[i] <= x1 && p[i + 1] > 1 && p[i + 1] < 5) z = Math.max(z, p[i + 2]); return z; };
+      expect(frontNear(wall, 3.5, 4.5)).toBeGreaterThan(frontNear(nose, 3.5, 4.5) + 0.5);
+    });
   });
 });

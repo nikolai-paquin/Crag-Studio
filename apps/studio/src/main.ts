@@ -7,8 +7,8 @@
 // everything still for a screenshot and sets window.__ready when the full build is drawn; #r=<payload> carries an
 // edited recipe. Scripts drive it through window.cragStudio (see api below).
 // The page's shape follows Foliage's studio, and the script API Terrain's (same author, MIT).
-import { defaults, KINDS, normalise, schema, validate, type Kind, type Recipe, type Rock } from '@crag/core';
-import { createRock, createStage, LIGHTINGS, SHOWS, type Lighting, type RockObject, type Show } from '@crag/three';
+import { defaults, kitOf, KINDS, normalise, schema, validate, type Kind, type Recipe, type Rock } from '@crag/core';
+import { createKit, createRock, createStage, LIGHTINGS, SHOWS, type Lighting, type RockObject, type Show } from '@crag/three';
 import { createInspector, type Where } from './inspector';
 import { createPalette, type Command } from './palette';
 import { codeSnippet, minimalJson, minimalRecipe, recipeFromHash, shareUrl } from './share';
@@ -45,6 +45,9 @@ const view = {
   wire: params.has('wire'),
   // (what is under the ground line is hidden unless asked for: it is buried when the piece is stood on land)
   whole: params.has('whole'),
+  // (a cliff recipe that gives a kit: every piece in a row, or one piece by name; the first piece if neither)
+  kit: params.has('kit'),
+  piece: params.get('piece') ?? '',
 };
 const shared = recipeFromHash(location.hash);
 let work: Recipe = shared ?? structuredClone(fileOf(params.get('rock') ?? '') ?? entries[0] ?? defaults('boulder'));
@@ -70,9 +73,12 @@ errorBox.setAttribute('role', 'alert');
 $('stage').append(errorBox);
 const fail = (message: string) => { failure = message; errorBox.textContent = message; errorBox.hidden = !message; };
 
-function show(rock: Rock) {
+/** What stands for the recipe and how it is being looked at: a build is good only for the view it was made for. */
+const keyNow = () => minimalJson(work) + (view.kit ? '|kit' : view.piece ? `|${view.piece}` : '');
+const pieceAsked = () => (view.kit ? '*' : view.piece || undefined);
+function show(rock: Rock, reply?: BuildReply) {
   if (!stage) return;
-  const next = createRock(rock);
+  const next = reply?.others?.length ? createKit([rock, ...reply.others], reply.places ?? []) : createRock(rock);
   next.setLevel(rock.pieces[0].levels.length > 1 && view.level !== 'auto' ? Number(view.level) : 'auto');
   if (rock.pieces[0].levels[0].maps) next.setShow(view.show);
   next.setWireframe(view.wire);
@@ -84,19 +90,19 @@ function show(rock: Rock) {
 }
 previewer.onmessage = (e: MessageEvent<BuildReply>) => {
   previewBusy = false;
-  const key = minimalJson(work);
+  const key = keyNow();
   if (e.data.error) fail(e.data.error);
   // (a preview is shown only while no full build of this very recipe is)
-  else if (e.data.rock && e.data.id === ticket && full?.recipe !== key) { fail(''); show(e.data.rock); }
+  else if (e.data.rock && e.data.id === ticket && full?.recipe !== key) { fail(''); show(e.data.rock, e.data); }
   if (previewNext) { const r = previewNext; previewNext = null; preview(r); }
 };
 function preview(r: Recipe) {
   if (previewBusy) { previewNext = r; return; }
   previewBusy = true;
-  previewer.postMessage({ id: ticket, recipe: r, quality: 'preview' } satisfies BuildRequest);
+  previewer.postMessage({ id: ticket, recipe: r, quality: 'preview', piece: pieceAsked() } satisfies BuildRequest);
 }
 function startFull() {
-  const key = minimalJson(work), id = ticket;
+  const key = keyNow(), id = ticket;
   if (fullFor) { fuller.terminate(); fuller = spawn(); }
   fullFor = key;
   document.body.classList.add('building');
@@ -107,24 +113,24 @@ function startFull() {
     if (e.data.error || !e.data.rock) { fail(e.data.error ?? 'The build failed.'); for (const f of failing.splice(0)) f(new Error(failure)); waiting = []; return; }
     fail('');
     full = { recipe: key, rock: e.data.rock, reply: e.data };
-    show(e.data.rock);
+    show(e.data.rock, e.data);
     // (two frames on, so the picture a script takes next holds this build)
     const done = full;
     requestAnimationFrame(() => requestAnimationFrame(() => { for (const w of waiting.splice(0)) w(done); failing = []; }));
   };
-  fuller.postMessage({ id, recipe: work, quality: 'full' } satisfies BuildRequest);
+  fuller.postMessage({ id, recipe: work, quality: 'full', piece: pieceAsked() } satisfies BuildRequest);
 }
 /** Shows the recipe as it now stands: a preview at once (unless `quiet`), the full build when the edits rest. */
 function rebuild(immediate = false) {
   ticket++;
-  full = full?.recipe === minimalJson(work) ? full : null;
+  full = full?.recipe === keyNow() ? full : null;
   clearTimeout(fullTimer);
   if (!shot && !immediate) preview(work);
   fullTimer = window.setTimeout(startFull, shot || immediate ? 0 : 350);
   label();
 }
 const whenBuilt = () => new Promise<Built>((resolve, reject) => {
-  if (full && full.recipe === minimalJson(work) && !fullFor) resolve(full); else { waiting.push(resolve); failing.push(reject); }
+  if (full && full.recipe === keyNow() && !fullFor) resolve(full); else { waiting.push(resolve); failing.push(reject); }
 });
 
 // The label under the stage: the rock's name and its figures.
@@ -142,7 +148,7 @@ function label() {
   const put = (k: string, v: string) => { const c = cells.get(k)!; if (c.textContent !== v) c.textContent = v; };
   title.textContent = work.name;
   sub.textContent = work.kind;
-  const f = full?.recipe === minimalJson(work) ? full : null, levels = f?.rock.pieces[0].levels;
+  const f = full?.recipe === keyNow() ? full : null, levels = f?.rock.pieces[0].levels;
   put('Triangles', object ? fmt.format(object.triangles()) : '–');
   put('Levels', levels ? levels.map((l) => fmt.format(l.triangles)).join(' · ') : '–');
   put('Maps', levels?.[0].maps ? `${levels[0].maps.size} px` : '–');
@@ -160,8 +166,8 @@ const inspector = createInspector($('panel'), {
   reset: () => { const f = fileOf(work.id); if (f) change((r) => Object.assign(r, structuredClone(f)), ''); },
   setSeed: (n) => change((r) => { r.seed = n; }, 'seed'),
   view: {
-    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get whole() { return view.whole; },
-    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v),
+    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get kit() { return view.kit; }, get whole() { return view.whole; },
+    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setKit: (v) => setKit(v),
   },
 });
 function change(edit: (r: Recipe) => void, key: string) {
@@ -179,6 +185,8 @@ function setLight(l: Lighting) { view.light = l; stage?.setLighting(l); inspecto
 function setLevel(l: string) { view.level = l; object?.setLevel(l === 'auto' ? 'auto' : Number(l)); inspector.sync(work); address(); stage?.render(); label(); }
 function setShow(s: Show) { view.show = s; if (object && full) object.setShow(s); inspector.sync(work); address(); stage?.render(); }
 function setWhole(on: boolean) { view.whole = on; stage?.setGroundCut(!on); inspector.sync(work); address(); }
+/** Shows every piece of the recipe's kit in a row, or one piece (the first, or the one named). */
+function setKit(on: boolean, piece = '') { view.kit = on; view.piece = on ? '' : piece; fresh = true; inspector.sync(work); address(); rebuild(true); }
 function setWire(on: boolean) { view.wire = on; object?.setWireframe(on); inspector.sync(work); address(); stage?.render(); }
 function address() {
   if (shot) return;
@@ -187,6 +195,7 @@ function address() {
   if (view.level !== 'auto') q.set('level', view.level);
   if (view.show !== 'lit') q.set('show', view.show);
   if (view.whole) q.set('whole', '');
+  if (view.kit) q.set('kit', ''); else if (view.piece) q.set('piece', view.piece);
   const file = fileOf(work.id), edited = !file || minimalJson(file) !== minimalJson(work);
   history.replaceState(null, '', `?${q}${edited ? shareUrl(work, '') : ''}`);
 }
@@ -307,7 +316,10 @@ const api = {
     await whenBuilt();
   },
   /** Which view the stage shows. Only 'piece' exists yet; 'kit' and 'canyon' come with their milestones. */
-  setView: (name: string) => { if (name !== 'piece') throw new Error(`The "${name}" view is not built yet (M1 and M2).`); },
+  setView: (name: string) => { if (name !== 'piece' && name !== 'kit') throw new Error(`The "${name}" view is not built yet.`); setKit(name === 'kit'); },
+  /** The names of the pieces the recipe gives, and showing one of them by name; resolves when its full build is drawn. */
+  pieces: () => kitOf(normalise(work)).map((k) => k.name),
+  setPiece: async (name: string) => { if (!kitOf(normalise(work)).some((k) => k.name === name)) throw new Error(`No piece called "${name}".`); setKit(false, name); await whenBuilt(); },
   /** Turns the rock and moves the camera: turn and tilt in degrees, zoom in times the fitted view. Resolves after a frame is drawn. */
   look: (v: { turn?: number; tilt?: number; zoom?: number }) => new Promise<void>((resolve) => {
     stage?.setView({ turn: v.turn === undefined ? undefined : (v.turn * Math.PI) / 180, tilt: v.tilt === undefined ? undefined : (v.tilt * Math.PI) / 180, zoom: v.zoom });
@@ -322,7 +334,7 @@ const api = {
   whenBuilt: async () => { await whenBuilt(); },
   /** The full build's figures, or null while there is none for the recipe as it stands. */
   stats: () => {
-    const f = full?.recipe === minimalJson(work) ? full : null;
+    const f = full?.recipe === keyNow() ? full : null;
     if (!f) return null;
     const levels = f.rock.pieces[0].levels;
     return {

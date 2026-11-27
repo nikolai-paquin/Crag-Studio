@@ -114,55 +114,60 @@ for (const { kind, id, file } of chosen) {
   check(input.id === id && input.kind === kind, `${id}: sits at rocks/<kind>/<id>/recipe.json`, `rocks/${kind}/${id}`);
   check(bytes <= BUDGET.recipeBytes, `${id}: recipe size`, `${bytes} of ${BUDGET.recipeBytes} B`);
 
+  // A recipe that gives a kit is checked piece by piece: each piece is held to every budget by itself.
+  const names = core.kitOf(core.normalise(input)).map((k) => k.name);
+  for (const piece of names) {
+  const label = names.length > 1 ? `${id}/${piece}` : id;
   // Built twice: the same bytes, and (the least of the two) within the time.
   const times = [], rocks = [];
-  for (let i = 0; i < 2; i++) { const t = performance.now(); rocks.push(core.build(input)); times.push(performance.now() - t); }
+  for (let i = 0; i < 2; i++) { const t = performance.now(); rocks.push(core.build(input, { piece })); times.push(performance.now() - t); }
   const rock = rocks[0], print = core.fingerprint(rock), budget = BUDGET.size[rock.size], levels = rock.pieces[0].levels;
-  nodePrints[id] = print;
-  check(print === core.fingerprint(rocks[1]), `${id}: builds the same bytes twice`, print);
-  if (update) fingerprints[id] = print;
-  check(fingerprints[id] === print, `${id}: fingerprint as recorded`, fingerprints[id] === print ? print : `now ${print}, recorded ${fingerprints[id] ?? 'none'}: run with --update if the output was meant to change`);
-  check(Math.min(...times) <= budget.buildMs, `${id}: full build time`, `${Math.round(Math.min(...times))} of ${budget.buildMs} ms (${rock.size})`);
+  if (piece === names[0]) nodePrints[id] = print;
+  check(print === core.fingerprint(rocks[1]), `${label}: builds the same bytes twice`, print);
+  if (update) fingerprints[label] = print;
+  check(fingerprints[label] === print, `${label}: fingerprint as recorded`, fingerprints[label] === print ? print : `now ${print}, recorded ${fingerprints[label] ?? 'none'}: run with --update if the output was meant to change`);
+  check(Math.min(...times) <= budget.buildMs, `${label}: full build time`, `${Math.round(Math.min(...times))} of ${budget.buildMs} ms (${rock.size})`);
   const previews = [];
   let preview;
-  for (let i = 0; i < 4; i++) { const t = performance.now(); preview = core.build(input, { quality: 'preview' }); previews.push(performance.now() - t); }
-  check(Math.min(...previews) <= BUDGET.previewMs, `${id}: preview build time`, `${Math.round(Math.min(...previews))} of ${BUDGET.previewMs} ms`);
-  check(core.closed(preview.pieces[0].levels[0]).ok, `${id}: preview is closed`);
+  for (let i = 0; i < 4; i++) { const t = performance.now(); preview = core.build(input, { quality: 'preview', piece }); previews.push(performance.now() - t); }
+  check(Math.min(...previews) <= BUDGET.previewMs, `${label}: preview build time`, `${Math.round(Math.min(...previews))} of ${BUDGET.previewMs} ms`);
+  check(core.closed(preview.pieces[0].levels[0]).ok, `${label}: preview is closed`);
 
-  check(levels.length === 4, `${id}: four levels of detail`, levels.map((l) => l.triangles).join(' / '));
+  check(levels.length === 4, `${label}: four levels of detail`, levels.map((l) => l.triangles).join(' / '));
   const span = (l) => { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < l.positions.length; i++) { lo[i % 3] = Math.min(lo[i % 3], l.positions[i]); hi[i % 3] = Math.max(hi[i % 3], l.positions[i]); } return { lo, hi }; };
   const box0 = span(levels[0]), diagonal = Math.hypot(...box0.hi.map((v, a) => v - box0.lo[a]));
   levels.forEach((l, i) => {
     const c = core.closed(l);
-    check(c.openEdges === 0 && c.sharedEdges === 0 && c.zeroTriangles === 0 && c.pinched === 0, `${id} level ${i}: watertight`, `${c.openEdges} open edges, ${c.sharedEdges} edges with more than two triangles, ${c.zeroTriangles} triangles without area, ${c.pinched} pinched vertices`);
-    check(c.volume > 0, `${id} level ${i}: faces look outward`, `volume ${c.volume.toFixed(3)} m3`);
-    check(l.triangles <= budget.triangles[i], `${id} level ${i}: triangles`, `${l.triangles} of ${budget.triangles[i]}`);
+    check(c.openEdges === 0 && c.sharedEdges === 0 && c.zeroTriangles === 0 && c.pinched === 0, `${label} level ${i}: watertight`, `${c.openEdges} open edges, ${c.sharedEdges} edges with more than two triangles, ${c.zeroTriangles} triangles without area, ${c.pinched} pinched vertices`);
+    check(c.volume > 0, `${label} level ${i}: faces look outward`, `volume ${c.volume.toFixed(3)} m3`);
+    check(l.triangles <= budget.triangles[i], `${label} level ${i}: triangles`, `${l.triangles} of ${budget.triangles[i]}`);
     const outline = core.silhouette(levels[0], l), b = span(l), moved = Math.max(...b.lo.map((v, a) => Math.abs(v - box0.lo[a])), ...b.hi.map((v, a) => Math.abs(v - box0.hi[a]))) / diagonal;
-    check(outline >= BUDGET.outline[i], `${id} level ${i}: keeps the outline`, `${outline.toFixed(3)}, at least ${BUDGET.outline[i]}`);
-    check(moved <= BUDGET.boundsShare, `${id} level ${i}: keeps its bounding box`, `moved ${(moved * 100).toFixed(2)}% of its diagonal, at most ${BUDGET.boundsShare * 100}%`);
+    check(outline >= BUDGET.outline[i], `${label} level ${i}: keeps the outline`, `${outline.toFixed(3)}, at least ${BUDGET.outline[i]}`);
+    check(moved <= BUDGET.boundsShare, `${label} level ${i}: keeps its bounding box`, `moved ${(moved * 100).toFixed(2)}% of its diagonal, at most ${BUDGET.boundsShare * 100}%`);
     const m = l.maps;
-    check(!!m && m.size === core.mapSize(rock.size, i) && core.mapSize(rock.size, 0) === budget.map, `${id} level ${i}: map size`, m ? `${m.size} px` : 'no maps');
+    check(!!m && m.size === core.mapSize(rock.size, i) && core.mapSize(rock.size, 0) === budget.map, `${label} level ${i}: map size`, m ? `${m.size} px` : 'no maps');
     if (!m) return;
-    check(m.overlap < 0.005, `${id} level ${i}: charts do not overlap`, `${(m.overlap * 100).toFixed(2)}% of covered texels claimed twice; ${l.charts} charts cover ${(m.cover * 100).toFixed(0)}% at ${l.density.toFixed(0)} px a metre`);
+    check(m.overlap < 0.005, `${label} level ${i}: charts do not overlap`, `${(m.overlap * 100).toFixed(2)}% of covered texels claimed twice; ${l.charts} charts cover ${(m.cover * 100).toFixed(0)}% at ${l.density.toFixed(0)} px a metre`);
     let worst = 0, opaque = true;
     for (let t = 0; t < m.normal.length; t += 4) { const x = m.normal[t] / 127.5 - 1, y = m.normal[t + 1] / 127.5 - 1, z = m.normal[t + 2] / 127.5 - 1; worst = Math.max(worst, Math.abs(Math.hypot(x, y, z) - 1)); if (m.colour[t + 3] !== 255) opaque = false; }
-    check(worst < 0.03 && opaque, `${id} level ${i}: maps are whole (unit normals, no empty texel)`, `normal length off by at most ${worst.toFixed(3)}`);
-    for (let v = 0; v < l.uvs.length; v++) if (!(l.uvs[v] >= 0 && l.uvs[v] <= 1)) { fail(`${id} level ${i}: texture coordinates inside the map`); break; }
+    check(worst < 0.03 && opaque, `${label} level ${i}: maps are whole (unit normals, no empty texel)`, `normal length off by at most ${worst.toFixed(3)}`);
+    for (let v = 0; v < l.uvs.length; v++) if (!(l.uvs[v] >= 0 && l.uvs[v] <= 1)) { fail(`${label} level ${i}: texture coordinates inside the map`); break; }
   });
   const bury = core.normalise(input).form.bury;
-  check(rock.pieces[0].bounds.min[1] <= -bury + 1e-6, `${id}: reaches below its ground line`, `${(-rock.pieces[0].bounds.min[1]).toFixed(2)} m, at least ${bury} m`);
+  check(rock.pieces[0].bounds.min[1] <= -bury + 1e-6, `${label}: reaches below its ground line`, `${(-rock.pieces[0].bounds.min[1]).toFixed(2)} m, at least ${bury} m`);
   const flat = core.flatShare(levels[0], rock.facts.planes);
-  check(flat >= BUDGET.flatShare, `${id}: flat faces along its beds and joints`, `${(flat * 100).toFixed(0)}% of level 0's surface, at least ${BUDGET.flatShare * 100}%`);
+  check(flat >= BUDGET.flatShare, `${label}: flat faces along its beds and joints`, `${(flat * 100).toFixed(0)}% of level 0's surface, at least ${BUDGET.flatShare * 100}%`);
 
   // The GLB: within its size, readable, the same bytes twice.
   const out = await exporter.exportGLB(rock, input), again = await exporter.exportGLB(rock, input), low = await exporter.exportGLB(rock, input, { levels: [3] });
-  check(out.glb.length <= budget.glb, `${id}: GLB size`, `${kb(out.glb.length)} of ${kb(budget.glb)}`);
-  check(low.glb.length <= BUDGET.lowestBytes, `${id}: lowest level alone`, `${kb(low.glb.length)} of ${kb(BUDGET.lowestBytes)}`);
-  check(Buffer.from(out.glb).equals(Buffer.from(again.glb)), `${id}: GLB is the same bytes twice`);
+  check(out.glb.length <= budget.glb, `${label}: GLB size`, `${kb(out.glb.length)} of ${kb(budget.glb)}`);
+  check(low.glb.length <= BUDGET.lowestBytes, `${label}: lowest level alone`, `${kb(low.glb.length)} of ${kb(BUDGET.lowestBytes)}`);
+  check(Buffer.from(out.glb).equals(Buffer.from(again.glb)), `${label}: GLB is the same bytes twice`);
   try {
     const { json } = exporter.readGLB(out.glb);
-    check(json.meshes.length === 4 && json.images.length === 16 && json.nodes[1].extensions.MSFT_lod.ids.length === 3, `${id}: GLB holds four levels, each with four pictures`);
-  } catch (e) { fail(`${id}: GLB reads back`, String(e)); }
+    check(json.meshes.length === 4 && json.images.length === 16 && json.nodes[1].extensions.MSFT_lod.ids.length === 3, `${label}: GLB holds four levels, each with four pictures`);
+  } catch (e) { fail(`${label}: GLB reads back`, String(e)); }
+  }
 }
 if (update) { mkdirSync(dirname(fingerprintFile), { recursive: true }); writeFileSync(fingerprintFile, `${JSON.stringify(fingerprints, null, 2)}\n`); }
 

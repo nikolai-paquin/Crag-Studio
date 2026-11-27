@@ -47,4 +47,18 @@ describe('stand', () => {
     expect(stand(land, pieces)).toEqual(all);
     expect(stand(land, [pieces[0]]).every((s) => s.kind === 'boulder')).toBe(true);
   });
+  it('stands a kit in rows: walls taking turns, a nose at each end, neighbours at one height', () => {
+    const kit: StandPiece[] = [{ id: 'a', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'b', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'n', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'nose' }];
+    const walls = stand(land, kit), rows = new Map<number, typeof walls>();
+    for (const w of walls) rows.set(w.row!, [...(rows.get(w.row!) ?? []), w]);
+    expect(rows.size).toBeGreaterThan(3);
+    for (const row of rows.values()) {
+      expect(row[0].piece).toBe('n');
+      expect(row[row.length - 1].piece).toBe('n');
+      const inner = row.slice(1, -1).map((w) => w.piece);
+      expect(inner.every((p, i) => p !== 'n' && (i === 0 || p !== inner[i - 1]))).toBe(true);
+      // (this slope is the same all along, so a whole row stands at one height, and a little under a width apart)
+      for (let i = 1; i < row.length; i++) { expect(row[i].y).toBeCloseTo(row[0].y, 6); expect(Math.hypot(row[i].x - row[i - 1].x, row[i].z - row[i - 1].z)).toBeCloseTo(0.94 * 9, 1); }
+    }
+  });
 });

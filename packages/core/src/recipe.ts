@@ -31,7 +31,10 @@ export interface FieldSpec {
  * and how far it reaches below the ground line. */
 export interface Form { width: number; height: number; depth: number; bury: number;
   /** A cliff piece only: how far its face leans back, degrees, and how much it stands forward and back in broad swells. */
-  batter?: number; relief?: number }
+  batter?: number; relief?: number;
+  /** A cliff only: how many different wall pieces the recipe gives. With more than one it is a kit: the walls, whose
+   * ends are joints made to stand against a neighbour, and a nose, whose ends turn back into the hill. */
+  variants?: number }
 /** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
  * (their spacings, the angle between the sets, how irregular). Lengths in metres, angles in degrees. */
 export interface Fabric { beds: number; bedVary: number; dip: number; strike: number; jointA: number; jointB: number; jointAngle: number; jointVary: number;
@@ -73,7 +76,7 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   },
   // A cliff piece: a length of wall with its face at z = 0 looking along +z, its back and foot in the ground.
   cliff: {
-    form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 5), num('relief', 0, 1, 0.7)],
+    form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 5), num('relief', 0, 1, 0.7), int('variants', 1, 4, 1)],
     fabric: [num('beds', 0.05, 4, 1.5), num('bedVary', 0, 1, 0.9), num('dip', 0, 60, 2), num('strike', 0, 180, 4),
       num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55), num('lean', 0, 25, 4)],
     break: [num('loss', 0, 1, 0.25), int('depth', 1, 3, 2), num('rough', 0, 1, 0.6), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
@@ -161,3 +164,17 @@ export const BUDGET: Record<SizeClass, { triangles: readonly [number, number, nu
 /** The side of a level's maps, pixels: half the level above's, and never over 128 at the lowest level (which is
  * drawn a few dozen pixels tall, and must fit the budget for the lowest level alone). */
 export const mapSize = (size: SizeClass, level: number) => (level >= 3 ? Math.min(128, BUDGET[size].map >> 3) : BUDGET[size].map >> level);
+
+/** One piece of a recipe's kit: its name, where its middle lies along the formation (metres), and whether its ends
+ * turn back into the hill (a piece to stand by itself or end a row) or are joints (a piece to stand in a row). */
+export interface KitPiece { name: string; at: number; turned: boolean }
+
+/** The pieces a recipe gives. A boulder, or a cliff of one variant, is one piece called "piece". A cliff of several
+ * is its walls ("wall-a", "wall-b", ...), cut side by side from the formation so each joins the next exactly, and
+ * a "nose" cut from further along. */
+export function kitOf(r: Recipe): KitPiece[] {
+  const n = r.kind === 'cliff' ? Math.round(r.form.variants ?? 1) : 1;
+  if (n <= 1) return [{ name: 'piece', at: 0, turned: true }];
+  const walls = Array.from({ length: n }, (_, i) => ({ name: `wall-${'abcd'[i]}`, at: i * r.form.width, turned: false }));
+  return [...walls, { name: 'nose', at: (n + 1) * r.form.width, turned: true }];
+}

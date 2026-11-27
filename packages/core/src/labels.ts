@@ -9,6 +9,7 @@ const UI: Record<string, Ui> = {
   depth: { label: 'Depth', step: 0.05, unit: 'm', help: 'How far the piece runs front to back.' },
   bury: { label: 'Bury', step: 0.01, unit: 'm', help: 'How far the piece reaches below the ground line, so no edge shows when it is stood on land.' },
   batter: { label: 'Batter', step: 1, unit: '°', help: 'How far the cliff\'s face leans back from upright.' },
+  variants: { label: 'Variants', step: 1, help: 'How many different wall pieces the recipe gives. With more than one it is a kit: walls that stand in a row, and a nose to end a row.' },
   relief: { label: 'Relief', step: 0.01, help: 'How much the face stands forward and back in broad swells: buttresses and bays a few metres across.' },
   chips: { label: 'Broken faces', step: 1, help: 'How many faces the piece is broken to, all the way round a boulder: with a dozen or more nothing of the block it was cut from is left.' },
   chipDepth: { label: 'Break depth', step: 0.01, help: 'How deep the cuts that break the corners go.' },

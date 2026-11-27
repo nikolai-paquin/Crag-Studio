@@ -71,13 +71,15 @@ export interface Mass {
     step: number; bulge: number; ledge: number;
     /** The height of the tallest pillar's top, and how far below it the others may end, metres. */
     top: number; drop: number;
-    /** Half the piece's width, the length of each end over which the face turns back into the hill, and how far
-     * back it has gone by the very end, metres. */
-    half: number; turn: number; fall: number } | null;
+    /** Where the piece's middle lies along the formation, half the piece's width, the length of each end over which the face turns back into the hill, and how far
+     * back it has gone by the very end (0 for a piece whose ends are joints, made to stand against a neighbour), metres. */
+    mid: number; half: number; turn: number; fall: number } | null;
   /** The piece's flat underside: no rock below this height (a little under its bury depth). */
   base: number;
   /** How far each family's planes wander from flat, metres. */
   wander: [number, number, number];
+  /** Where the piece's middle lies along its formation, metres: the piece's own x is the formation's less this. */
+  shift: number;
   /** Each bed's hardness, 0 (softest) to 1, from index lo[0] - EDGE. */
   hard: Float64Array;
   seed: number;
@@ -98,7 +100,10 @@ export function frontAt(face: NonNullable<Mass['face']>, x: number, y: number): 
 }
 
 /** Builds the mass for a recipe: its three plane families and which blocks are rock. */
-export function createMass(r: Recipe, seed: number): Mass {
+export function createMass(r: Recipe, seed: number, window: { at: number; turned: boolean } = { at: 0, turned: true }): Mass {
+  // (a cliff piece is a window on a formation that runs on along x: `at` is where the window's middle lies along
+  // it. Two pieces of one recipe at different places are cut from the same rock, so its beds run through both.)
+  const X0 = r.kind === 'cliff' ? window.at : 0;
   const { form, fabric } = r;
   const strike: V = [cos(fabric.strike * RAD), 0, sin(fabric.strike * RAD)];
   const bedN = norm(rotate([0, 1, 0], strike, fabric.dip * RAD));
@@ -129,7 +134,7 @@ export function createMass(r: Recipe, seed: number): Mass {
   const relief = form.relief ?? 0;
   const face = cliff ? { batter: sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD), swell: relief * 0.55 * Math.max(fabric.jointA, fabric.jointB), seed: (seed ^ 0x4cf5ad43) | 0,
     step: relief * 0.3 * fabric.jointA, bulge: relief * 0.07, ledge: r.weather.recess * Math.min(0.9, 0.5 * fabric.beds), top: form.height, drop: relief * 0.25 * form.height,
-    half: hx, turn: Math.min(0.22 * form.width, form.depth), fall: 0.8 * form.depth } : null;
+    mid: X0, half: hx, turn: Math.min(0.22 * form.width, form.depth), fall: window.turned ? 0.8 * form.depth : 0 } : null;
   // (the blocks kept reach forward of everything the face can do)
   const z0 = cliff ? -form.depth : -form.depth / 2, z1 = face ? 1.7 * face.swell + 1.4 * face.step + 1.6 * face.bulge * fabric.jointA + 0.3 : form.depth / 2, hz = form.depth / 2;
   const lo: [number, number, number] = [0, 0, 0], dim: [number, number, number] = [0, 0, 0];
@@ -138,7 +143,7 @@ export function createMass(r: Recipe, seed: number): Mass {
   for (let f = 0; f < 3; f++) {
     let tMin = Infinity, tMax = -Infinity;
     for (let c = 0; c < 8; c++) {
-      const t = fam[f].n[0] * (c & 1 ? hx : -hx) + fam[f].n[1] * (c & 2 ? y1 : y0 - 2 * fabric.beds) + fam[f].n[2] * (c & 4 ? z1 : z0)
+      const t = fam[f].n[0] * (X0 + (c & 1 ? hx : -hx)) + fam[f].n[1] * (c & 2 ? y1 : y0 - 2 * fabric.beds) + fam[f].n[2] * (c & 4 ? z1 : z0)
       
       tMin = Math.min(tMin, t); tMax = Math.max(tMax, t);
     }
@@ -161,9 +166,9 @@ export function createMass(r: Recipe, seed: number): Mass {
     const p = at(mid(0, i), mid(1, j), mid(2, k));
     let d: number;
     if (cliff) {
-      const inside = Math.abs(p[0]) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= z1;
+      const inside = Math.abs(p[0] - X0) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= z1;
       // (the middle block is the one nearest the foot of the face's middle)
-      d = inside ? 0.2 + 0.01 * hyp(p[0], p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
+      d = inside ? 0.2 + 0.01 * hyp(p[0] - X0, p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
     } else {
       const x = p[0] / hx, z = p[2] / hz;
       // (a rounded box: the fourth-power "superquadric" of A. H. Barr, "Superquadrics and angle-preserving
@@ -322,7 +327,7 @@ export function createMass(r: Recipe, seed: number): Mass {
   const base = -(form.bury + Math.max(0.02, 0.03 * form.height));
   min[1] = Math.max(min[1], base);
   if (face) max[1] = Math.min(max[1], face.top + 0.05);
-  return { fam, lo, dim, planes, keep, kept, thin, bounds: { min, max }, chips, heal, face, base, wander, hard, seed };
+  return { fam, lo, dim, planes, keep, kept, thin, bounds: { min, max }, chips, heal, face, base, wander, shift: X0, hard, seed };
 }
 
 const LIST = 9; // a point's own block and up to four each side, in each family
@@ -509,8 +514,8 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
       if (nearBed < lip) back += (soft(b0 < a0 ? bed - 1 : bed + 1, x) - back) * 0.5 * (1 - smooth(nearBed / lip));
       // (toward each end the face turns back into the hill, one end further than the other: a piece seen by itself,
       // or the last of a row, ends in a rounded nose, not a sawn end)
-      const past = (x < 0 ? -x : x) - (face.half - face.turn), e = past > 0 ? past / face.turn : 0;
-      const front = frontAt(face, x, y) + stand + face.bulge * wide * (q - 0.5) - face.ledge * back - face.fall * e * e * (x < 0 ? endA : endB);
+      const fromMid = x - face.mid, past = (fromMid < 0 ? -fromMid : fromMid) - (face.half - face.turn), e = past > 0 ? past / face.turn : 0;
+      const front = frontAt(face, x, y) + stand + face.bulge * wide * (q - 0.5) - face.ledge * back - face.fall * e * e * (fromMid < 0 ? endA : endB);
       // (the pillar's top, lower toward its joints, meets its front in a rounded brow)
       const ahead = z - front, over1 = y - (face.top - drop - 0.6 * face.bulge * wide * (1 - q) - face.drop * 0.5 * (1 + vnoise(x / 2.3, z / 1.9, 3.3, seedT))), apart = ahead > over1 ? ahead - over1 : over1 - ahead;
       const cut = (ahead > over1 ? ahead : over1) + (apart < brow ? ((brow - apart) * (brow - apart)) / (4 * brow) : 0), gapTo = cut > v ? cut - v : v - cut;

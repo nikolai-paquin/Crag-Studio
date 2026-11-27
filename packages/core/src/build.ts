@@ -9,9 +9,9 @@
 import { bake, type Maps } from './bake';
 import { contour, type Solid } from './contour';
 import { closed } from './check';
-import { createField, createGrain, createMass, maxRecess, maxRound, reachOf, roughReach } from './mass';
+import { createField, createGrain, createMass, maxRecess, maxRound, reachOf, roughReach, type Field, type HeldField } from './mass';
 import { createRandom } from './random';
-import { BUDGET, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
+import { BUDGET, kitOf, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
 import { simplify } from './simplify';
 import { createShade, toSrgb8 } from './surface';
 import { unwrap, type Unwrapped } from './unwrap';
@@ -41,6 +41,8 @@ export interface Rock {
 export interface BuildOptions {
   /** 'preview': one mesh with vertex colours. 'full' (the default): four levels with maps. */
   quality?: 'preview' | 'full';
+  /** Which piece of the recipe's kit to build, by name (see kitOf()); the first if not given. */
+  piece?: string;
 }
 
 const GRID: Record<SizeClass, number> = { stone: 72, boulder: 96, block: 120, cliff: 150 };
@@ -54,21 +56,26 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const mark = (name: string) => { const t = now(); steps[name] = (steps[name] ?? 0) + t - lap; lap = t; };
   const r = normalise(input), full = (options.quality ?? 'full') === 'full';
   const rng = createRandom(r.seed).fork(r.kind);
-  const mass = createMass(r, rng.fork('fabric').next());
-  const size = sizeClass(r), { min, max } = mass.bounds;
+  const kit = kitOf(r), which = options.piece === undefined ? kit[0] : kit.find((k) => k.name === options.piece);
+  if (!which) throw new Error(`This recipe has no piece called "${options.piece}": it has ${kit.map((k) => k.name).join(', ')}.`);
+  const mass = createMass(r, rng.fork('fabric').next(), which);
+  // (everything below works in the piece's own space, its middle at x = 0: the rock is read at its place along the formation)
+  const at = mass.shift, size = sizeClass(r), min = [mass.bounds.min[0] - at, mass.bounds.min[1], mass.bounds.min[2]], max = [mass.bounds.max[0] - at, mass.bounds.max[1], mass.bounds.max[2]];
+  const moved = (f: HeldField): HeldField => { if (!at) return f; const g = ((x: number, y: number, z: number) => f(x + at, y, z)) as HeldField; g.hold = (x, y, z) => f.hold(x + at, y, z); g.release = () => f.release(); return g; };
   const span = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   const h = span / (full ? GRID[size] : size === 'cliff' ? 48 : 40);
   const round = r.weather.round * maxRound(mass), gap = r.weather.open * Math.min(0.03, 0.012 * Math.min(mass.fam[1].s, mass.fam[2].s)), rough = r.break.rough, recess = r.weather.recess * maxRecess(mass);
   // The mesh is cut from a field that keeps only what the grid can hold: rounding finer than a cube, and the cracks
   // along the joints, are left to the maps.
   const reach = Math.min(reachOf(mass), 0.3);
-  const coarse = createField(mass, { round: round >= 0.75 * h ? round : 0, gap: gap >= 2.5 * h ? gap : 0, recess, rough });
-  const fine = createField(mass, { round, gap, recess, rough, reach }), grain = createGrain(mass, r.break.rough * 0.0012, r.surface.bands * 0.003);
+  const coarse = moved(createField(mass, { round: round >= 0.75 * h ? round : 0, gap: gap >= 2.5 * h ? gap : 0, recess, rough }));
+  const grainThere = createGrain(mass, r.break.rough * 0.0012, r.surface.bands * 0.003), grain: Field = at ? (x, y, z) => grainThere(x + at, y, z) : grainThere;
+  const fine = moved(createField(mass, { round, gap, recess, rough, reach }));
   const pad = 2 * h + roughReach(mass, rough);
   const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
   if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
   mark('contour');
-  const shade = createShade(r, mass);
+  const shadeThere = createShade(r, mass), shade: typeof shadeThere = at ? (x, y, z, nx, ny, nz, out) => shadeThere(x + at, y, z, nx, ny, nz, out) : shadeThere;
   const levels: Level[] = [];
   const whole = dense, bounds = (s: Solid): Piece['bounds'] => {
     const lo: [number, number, number] = [Infinity, Infinity, Infinity], hi: [number, number, number] = [-Infinity, -Infinity, -Infinity];
@@ -98,7 +105,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   }
   return {
     id: r.id, kind: r.kind, size,
-    pieces: [{ name: r.id, levels, bounds: bounds(whole) }],
+    pieces: [{ name: kit.length > 1 ? `${r.id}-${which.name}` : r.id, levels, bounds: bounds(whole) }],
     facts: { blocks: mass.kept, planes: [...mass.fam.map((f) => [...f.n]), ...mass.chips.map((c) => [...c.n])], dense: whole.indices.length / 3, ms: now() - started, steps },
   };
 }
