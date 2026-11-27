@@ -4,12 +4,36 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## Decisions waiting on the owner
 
-- **The M1 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **The ask for Terrain** is drafted (`docs/TERRAIN-ASK-RELIEF.md`); it is yours to read, change and run in the Terrain repo. M2's judging waits on it.
-- **Reference photographs.** Still none listed or fetched; the sheets show a grey tile. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
+- **The M2 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
+- **What M2 left out**, each wanting your yes or no before it is built: corner and cap pieces of their own; the foot blend (the land's ground faded onto the rock at the ground line); whether a steep slope should be covered wholly by rock or, as now, banded with it.
+- **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo. Until it is, pieces in Terrain's canyon are mostly hidden under its own relief and cannot be judged there.
+- **Reference photographs.** Still none listed or fetched. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-26 · **M2, the cliff kit: a first pass, at its review gate. The gate passes (439 checks). Branch `loop/m2`.**
+
+  **Look at:** `loop/shots/review-m2.png`. Live: the studio (`npm run dev`), Canyon kit, View, "Whole kit"; and the test slope at http://localhost:5211/slope.html (about a minute to build).
+  **What was built:**
+  - *A kit from one recipe.* `form.variants` gives walls cut side by side from one formation, and a nose whose ends turn back. They share beds, hardness and colour. `rocks/cliff/canyon-kit` has two walls and a nose. Each piece is built, checked against every budget and exported by itself (`crag export` writes a GLB a piece and `kit.json`).
+  - *Rows along a face.* `stand()` lays pieces in level rows from the top of a face down, a little under a width apart, walls taking turns, a nose at each end, neighbours at one height so the beds run through, each foot brought down to the ground in front of it.
+  - *Talus:* fallen stones below each piece, small ones far outnumbering large.
+  - *A test slope* of Crag's own, because Terrain's canyon cannot show the pieces yet.
+  **What the pictures show:**
+  - In a row in the studio the three pieces are one continuous 30 m wall; I cannot pick out the two joins, and the ledge lines carry across them.
+  - On the test slope: the top row runs unbroken along the whole face, round both bends. Below it are two more bands of rock, broken into lengths of two to seven pieces, with bare slope between and stones scattered below. It shows as a ledged, banded slope, not as one cliff wall. Row ends (the noses) hang down as tongues of rock. The far left, where three rows sit close, is the fullest.
+  **Not done, and said plainly:**
+  - *Corner and cap pieces.* A bend is two pieces crossing, and the top of a face is whatever the top row's tops are. No piece of its own for either.
+  - *The foot blend* in the adapter. The foot mask is baked; nothing uses it yet.
+  - *Lower rows are patchy.* A row may not start within a piece's depth of another, and on a bending face that leaves gaps.
+  - *Terrain's canyon.* The bench stands the kit there (`npm run bench`), but most pieces are under Terrain's drawn relief. Its review-sheet views are not on the M2 sheet for that reason.
+  - *The studio has no control for choosing one piece* of a kit (only the first, or all in a row); a script can (`cragStudio.setPiece('nose')`, or `?piece=nose`).
+  **Numbers:**
+  - `canyon-kit/wall-a` is 3,563.5 KB of 3,584: twenty kilobytes under the cliff budget. Its 2 m foot costs texels. If a kit piece goes over I will stop and ask, not trim quality quietly.
+  - Kit pieces build in 12 to 15 s of 25 each. The whole gate now takes about twelve minutes.
+  - The older rocks build the same bytes as before M2.
+  **Question for you:** on a slope like the test one (58 degrees), do you want rock covering it top to bottom, or bands of rock with ground between as now?
 
 - 2026-11-26 · **After "Closer, keep going" (T-109). The gate passes (295 checks). The M1 gate stays open.**
 
@@ -135,6 +159,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-26 · After T-109, on whether the stone is right enough to move on from M1's look: "Good, move on". M1's gate closed; M2 begun on `loop/m2`.
 - 2026-11-26 · Of the wall and the boulder after T-107: "No they are too rectangular, still looks like weathered brick". Worked on as T-108: see the entry of the same date under "For the owner".
 - 2026-11-25 · "Give the pieces the land's lighting in the bench." Done: see the entry of the same date under "For the owner".
 - 2026-11-25 · "The canyon wall looks way too blocky and man made. It looks like a stack of bricks, no natural stone." And, of the boulder, with a picture: "what is this grid pattern that does not look like rock at all". Both worked on: same entry.

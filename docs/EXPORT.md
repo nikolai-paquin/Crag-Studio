@@ -25,3 +25,15 @@ Geometry is plain 32-bit floats, with no compression extension, so every loader 
 ## Not checked yet
 
 The file has been read back by the project's own tests and its pictures opened in Chromium. It has not been opened in Blender, Godot, Unity or Unreal; that is M6.
+
+## A kit
+
+A cliff recipe that gives a kit (`form.variants` above 1) is written as one GLB per piece, named `<id>-<piece>.glb`, and `kit.json`:
+
+```json
+{ "generator": "crag", "id": "canyon-kit", "width": 10, "height": 7, "depth": 3, "bury": 2,
+  "joins": "...how the pieces stand together, in words...",
+  "pieces": [ { "name": "wall-a", "file": "canyon-kit-wall-a.glb", "role": "wall", "at": 0, "min": [..], "max": [..] }, ... ] }
+```
+
+`width`, `height`, `depth` and `bury` are the recipe's (pieces are built a little beyond them, and `min` and `max` are each piece's real box). Walls stand in a row along x, a width apart, faces along +z; stand every piece of a row at one height and the beds run through. `stand()` in `@crag/core` does this on a land (rows along a face, a nose at each end, fallen stones below).

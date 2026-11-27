@@ -12,9 +12,12 @@
 // ground allows, so the kit's beds run through. Rows stand a piece's depth apart up the slope, so a tall face is
 // covered by rows stepping up it.
 //
-// What this does not yet do: dedicated corner and cap pieces (a bend is two pieces crossing), talus at the foot.
+// Talus, when asked for, is boulders scattered below each piece.
+//
+// What this does not yet do: dedicated corner and cap pieces (a bend is two pieces crossing).
 
 import { hyp } from './kit';
+import { unit3 } from './noise';
 /** Land as Terrain's pack gives it. Sample (i, j) is at index j * size + i; i runs east, j south; the middle of the
  * land is the origin; heights in metres. */
 export interface Land {
@@ -32,7 +35,9 @@ export interface Land {
 /** A piece that can be stood: its id and its size as built, metres. */
 export interface StandPiece { id: string; kind: 'boulder' | 'cliff'; width: number; height: number; depth: number;
   /** A cliff piece of a kit: a wall, to stand in a row, or a nose, to end one (a wall if not given). */
-  role?: 'wall' | 'nose' }
+  role?: 'wall' | 'nose';
+  /** A cliff piece only: how far it reaches below its ground line, metres (0.5 if not given). */
+  bury?: number }
 
 /** One piece stood: where its origin goes (x east, y up, z south), its turn about the upright (radians, by which
  * its own +z comes to face `turn` round from south toward east), and its scale along its own three axes. */
@@ -47,6 +52,9 @@ export interface StandOptions {
   smallest?: number;
   /** The most cliff pieces to stand (default 400). */
   most?: number;
+  /** How much fallen rock lies below each cliff piece, 0 (none, the default) to 1: boulders of the boulder piece,
+   * small ones mostly, on the ground a few metres down the slope from the piece's foot. */
+  talus?: number;
 }
 
 /** The ground's height at a place, between samples. */
@@ -72,38 +80,46 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
     }
   }
   if (walls.length) {
-    // Cliff pieces stand in rows along the face. A row starts at the most cliff-like sample not yet covered and is
-    // walked both ways along the contour (square to the way the ground falls), a little under a piece's width at a
-    // step; at each step the place is slid up or down the slope to where the cliff is strongest, so the row keeps
-    // to the face as it bends. It ends where the cliff does, where the face turns sharply, or at another row.
-    const W = walls[0].width, D = walls[0].depth, H = walls[0].height, step = 0.94 * W, s = land.size;
+    // Cliff pieces stand in rows along the face. A row starts at the most cliff-like sample not yet covered (the
+    // highest of them first, so rows are laid from the top of a face down) and is walked both ways square to the way
+    // the ground falls, a little under a piece's width at a step; at each step the place is slid up or down the
+    // slope to the height the row began at, so a row keeps level as the face bends and rows never cross. It ends
+    // where the cliff does at that height, where the face turns sharply, or at another row.
+    const W = walls[0].width, D = walls[0].depth, H = walls[0].height, bury = walls[0].bury ?? 0.5, step = 0.94 * W, s = land.size;
     const shareAt = (x: number, z: number) => { const i = Math.round((x + half) / cell), j = Math.round((z + half) / cell); return i < 2 || j < 2 || i >= s - 2 || j >= s - 2 ? 0 : land.cliff[j * s + i]; };
     // (the way the ground falls, from the heights two samples either side)
     const fallAt = (x: number, z: number): [number, number] | null => {
       const dx = heightAt(land, x - 2 * cell, z) - heightAt(land, x + 2 * cell, z), dz = heightAt(land, x, z - 2 * cell) - heightAt(land, x, z + 2 * cell), l = hyp(dx, dz);
       return l < 1e-6 ? null : [dx / l, dz / l];
     };
-    const reach = Math.ceil((1.5 * D) / (cell / 2));
+    const reach = Math.ceil(Math.max(1.5 * D, 0.7 * W) / (cell / 2));
     interface Station { x: number; z: number; dx: number; dz: number }
     const placed: Station[] = [], most = options.most ?? 400, rows: Station[][] = [];
-    const taken = (x: number, z: number) => placed.some((p) => { const ox = x - p.x, oz = z - p.z; return Math.abs(-ox * p.dz + oz * p.dx) < 0.8 * W && Math.abs(ox * p.dx + oz * p.dz) < D; });
+    // (a row is begun only a full depth clear of the others; once begun it may come a little nearer them, so that a
+    // bend in the face does not end it)
+    const taken = (x: number, z: number, near = 1) => placed.some((p) => { const ox = x - p.x, oz = z - p.z; return Math.abs(-ox * p.dz + oz * p.dx) < 0.8 * near * W && Math.abs(ox * p.dx + oz * p.dz) < near * D; });
     const cells: number[] = [];
     for (let j = 2; j < s - 2; j++) for (let i = 2; i < s - 2; i++) if (land.cliff[j * s + i] >= 128 && inReach(i * cell - half, j * cell - half)) cells.push(j * s + i);
-    cells.sort((a, b) => land.cliff[b] - land.cliff[a] || a - b);
+    cells.sort((a, b) => land.cliff[b] - land.cliff[a] || land.height[b] - land.height[a] || a - b);
     for (const c of cells) {
       if (placed.length >= most) break;
       const x = (c % s) * cell - half, z = Math.floor(c / s) * cell - half, fall = fallAt(x, z);
       if (!fall || taken(x, z)) continue;
-      const first: Station = { x, z, dx: fall[0], dz: fall[1] }, row = [first];
+      const first: Station = { x, z, dx: fall[0], dz: fall[1] }, row = [first], level = heightAt(land, x, z);
       placed.push(first);
       for (const way of [1, -1]) {
         for (let at = first; placed.length < most;) {
           // (a piece's own +x, turned as it stands, runs along (dz, -dx))
           const px = at.x + way * at.dz * step, pz = at.z - way * at.dx * step;
-          let best = 0, bestO = 0;
-          for (let k = -reach; k <= reach; k++) { const o = (k * cell) / 2, v = shareAt(px + at.dx * o, pz + at.dz * o); if (v > best || (v === best && Math.abs(o) < Math.abs(bestO))) { best = v; bestO = o; } }
-          const nx = px + at.dx * bestO, nz = pz + at.dz * bestO, f = best >= 128 && inReach(nx, nz) ? fallAt(nx, nz) : null;
-          if (!f || f[0] * at.dx + f[1] * at.dz < 0.5 || taken(nx, nz)) break;
+          let best = Infinity, bestO = 0;
+          for (let k = -reach; k <= reach; k++) {
+            const o = (k * cell) / 2;
+            if (shareAt(px + at.dx * o, pz + at.dz * o) < 128) continue;
+            const off = Math.abs(heightAt(land, px + at.dx * o, pz + at.dz * o) - level);
+            if (off < best) { best = off; bestO = o; }
+          }
+          const nx = px + at.dx * bestO, nz = pz + at.dz * bestO, f = best <= 0.45 * H && inReach(nx, nz) ? fallAt(nx, nz) : null;
+          if (!f || f[0] * at.dx + f[1] * at.dz < 0.3 || taken(nx, nz, 0.7)) break;
           at = { x: nx, z: nz, dx: f[0], dz: f[1] };
           placed.push(at);
           if (way > 0) row.push(at); else row.unshift(at);
@@ -115,7 +131,9 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       // A slope is not a wall, so each piece is sunk until a third of its height stands above the ground at its
       // back. Neighbours whose heights would differ by little are stood at one height (the lowest), so the beds
       // run through from piece to piece; where the ground steps by more, so does the row.
-      const need = row.map((p) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - 0.67 * H));
+      // (and no higher than its own buried part can reach the ground half a depth in front of it, where its face
+      // comes down: a piece's foot is never left hanging over a steep slope. A kit for steep ground wants a deep foot.)
+      const need = row.map((p) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * D * 0.5, p.z + p.dz * D * 0.5) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - 0.67 * H));
       const y = need.slice();
       for (let i = 0, from = 0; i <= row.length; i++) {
         const low = Math.min(...need.slice(from, i + 1));
@@ -125,6 +143,18 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       row.forEach((p, i) => {
         const end = nose && (i === 0 || i === row.length - 1), piece = end ? nose : walls[(i + r) % walls.length];
         out.push({ piece: piece.id, kind: 'cliff', x: p.x, y: y[i], z: p.z, turn: Math.atan2(p.dx, p.dz), scale: [1, 1, 1], row: r });
+        // Talus: what has fallen from the piece lies below it, more of it near the foot, small stones far outnumbering
+        // large (their sizes by a power law, as broken rock's are: D. L. Turcotte, "Fractals and fragmentation",
+        // Journal of Geophysical Research, 1986). Every choice is from the piece's place in its row, so it never changes.
+        if (!boulder || !(options.talus! > 0)) return;
+        const count = Math.floor(options.talus! * 5 * unit3(r, i, 1, 0x7a1c5) + options.talus!);
+        for (let k = 0; k < count; k++) {
+          const u = unit3(r, i, 10 + k, 0x7a1c5), v = unit3(r, i, 40 + k, 0x7a1c5), t = unit3(r, i, 70 + k, 0x7a1c5), a = unit3(r, i, 100 + k, 0x7a1c5);
+          const down = 1.2 + 6 * u * u, along = (v - 0.5) * W, x = p.x + p.dx * down + p.dz * along, z = p.z + p.dz * down - p.dx * along;
+          // (across from 0.4 m to about 2.4 m, the larger ever rarer)
+          const across = 0.4 / Math.sqrt(1 - 0.972 * t), size = across / boulder.width;
+          if (inReach(x, z)) out.push({ piece: boulder.id, kind: 'boulder', x, y: heightAt(land, x, z), z, turn: a * 2 * Math.PI, scale: [size, size * (0.85 + 0.3 * u), size] });
+        }
       });
     });
   }

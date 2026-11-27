@@ -61,7 +61,8 @@ for (const spot of spots) {
 
 // The sheet: laid out as a page and photographed, so it can carry captions.
 const data = (file) => `data:image/${file.endsWith('.jpg') ? 'jpeg' : 'png'};base64,${readFileSync(file).toString('base64')}`;
-const pieces = ['sandstone-boulder', 'canyon-wall'].map((id) => join(root, 'tests/baseline', `${id}.png`)).filter(existsSync);
+// (the kit's row is drawn beforehand by: node scripts/look.mjs loop/shots/kit canyon-kit 15,-40 kit)
+const pieces = [...['sandstone-boulder', 'canyon-kit'].map((id) => join(root, 'tests/baseline', `${id}.png`)), join(root, 'loop/shots/kit/canyon-kit_kit_15.png')].filter(existsSync);
 let commit = 'no commit';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim() + (execSync('git status --porcelain', { cwd: root }).toString().trim() ? ' DIRTY' : ''); } catch { /* not a repo */ }
 const tile = (src, caption) => `<figure>${src ? `<img src="${src}">` : '<div class="none">no reference<br><small>none listed or fetched: waiting on the owner</small></div>'}<figcaption>${caption}</figcaption></figure>`;
@@ -76,7 +77,7 @@ const html = `<!doctype html><meta charset="utf-8"><style>
 <h1>Crag review sheet, M${milestone}: Terrain's first canyon from walking height or a little above it (${light} light)</h1>
 <p>${stats.cliffs} cliff pieces and ${stats.boulders} boulders stood within reach. Terrain's drawn surface stands up to ${stats.lifted.toFixed(1)} m off its height grid on steep rock. Commit ${commit}.</p>
 ${rows.map((r) => `<div class="row">${tile(r.reference ? data(r.reference) : null, `<b>${r.name}</b> · reference`)}${tile(data(r.land), 'the land as Terrain alone draws it')}${tile(data(r.rock), `with Crag's pieces · x ${r.spot.x.toFixed(0)}, z ${r.spot.z.toFixed(0)}, facing ${r.spot.turn.toFixed(0)}°${r.spot.lift ? `, eye ${r.spot.lift} m above walking height` : ''}`)}</div>`).join('\n')}
-${pieces.length ? `<div class="row">${pieces.map((p) => tile(data(p), `the piece by itself, in the studio: ${p.split('/').pop().replace('.png', '')}`)).join('')}</div>` : ''}`;
+${pieces.length ? `<div class="row">${pieces.map((p) => tile(data(p), p.includes('_kit_') ? 'the kit in a row in the studio: wall-a, wall-b, nose' : `the piece by itself, in the studio: ${p.split('/').pop().replace('.png', '')}`)).join('')}</div>` : ''}`;
 const sheetPage = await (await browser.newContext({ viewport: { width: 1512, height: 900 }, deviceScaleFactor: 1 })).newPage();
 await sheetPage.setContent(html);
 const sheet = join(out, `review-m${milestone}.png`);

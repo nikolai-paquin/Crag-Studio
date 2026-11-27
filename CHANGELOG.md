@@ -1,5 +1,11 @@
 # Changelog
 
+## M2, the cliff kit (2026-11-26, in review)
+
+- Cliff kits: `form.variants` gives walls cut side by side from one formation, and a nose. Each piece is built, checked and exported by itself; `crag export` writes one GLB a piece and `kit.json`.
+- `stand()` lays cliff pieces in level rows along a face, from the top down, walls taking turns and a nose at each end, neighbours at one height; fallen stones below (`talus`).
+- The studio's "Whole kit" view (the pieces in a row), and a test slope (`slope.html`). `scripts/look.mjs` and `scripts/slope.mjs` take pictures of both.
+
 ## M1, a boulder and a cliff piece in the first canyon (2026-11-25)
 
 - Weathering on the outer shape: rounded outer edges, joints as cracks, soft beds standing back, corners broken by flat cuts, beds and joints that wander.

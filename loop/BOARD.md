@@ -1,16 +1,22 @@
 # Board
 
-**Gate:** open: M1 review (2026-11-25). The loop stops here until the owner writes under "From the owner" in `REVIEW.md`.
-**Milestone:** M1, one sandstone boulder and one cliff piece stood in Terrain's first canyon, on branch `loop/m1`.
+**Gate:** open: M2 review (2026-11-26). The loop stops here until the owner writes under "From the owner" in `REVIEW.md`.
+**Milestone:** M2, the cliff kit, on branch `loop/m2`. (M1's look was accepted by the owner on 2026-11-26: "Good, move on".)
 
 Task line: `T-id · type/difficulty · what · files · acceptance`. Status is the section it sits in.
 
 ## Queue
 
-Nothing is queued until the M1 review.
+Nothing is queued until the M2 review. Left out of M2 and waiting on the owner's say (see REVIEW.md): corner and cap pieces of their own, the foot blend in the adapter, judging in Terrain's canyon.
 
 ## Done
 
+- T-201 · fabric/hard · Cliff kits: walls cut side by side from one formation, and a nose; built and checked piece by piece · `packages/core`, `scripts/gate.mjs`, `packages/export/bin/crag.mjs` · every piece of `canyon-kit` passes the gate
+- T-202 · feature/normal · The studio's "Whole kit" view and `createKit()` · `apps/studio`, `packages/three` · the kit's pieces draw in a row
+- T-203 · stand/hard · Rows along a face: level, from the top down, walls taking turns, noses at the ends, neighbours at one height, feet on the ground · `packages/core/src/stand.ts` · unit tests on a made-up land
+- T-204 · stand/normal · Talus: fallen stones below each piece, sizes by a power law · `packages/core/src/stand.ts` · unit test
+- T-205 · feature/normal · The test slope and the picture scripts · `apps/studio/slope.html`, `scripts/look.mjs`, `scripts/slope.mjs` · pictures in `loop/shots/slope/`
+- T-107 to T-109 · fabric/hard · After the owner's notes on M1: the land's shadow on pieces, broken faces, a many-sided boulder, pillars, leaning joints, turned ends · `packages/core/src/mass.ts` · the owner: "Good, move on"
 - T-101 · fabric/hard · Weathering works on the outer shape, not on every block: rounded outer edges, joints as cracks, soft beds weathered back, broken corners · `packages/core/src/mass.ts` · every level closed; the block no longer builds as separate rounded bricks
 - T-102 · fabric/hard · The `cliff` kind: a wall piece with a free front face, and its budgets · `packages/core`, `scripts/gate.mjs` · a cliff recipe passes the gate
 - T-103 · surface/hard · Sandstone surface: laminae and cross-bedding along the beds, stains running down · `packages/core/src/surface.ts` · maps whole, GLB within budget

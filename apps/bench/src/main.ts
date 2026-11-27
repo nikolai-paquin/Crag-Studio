@@ -5,7 +5,7 @@
 // Address: ?x=&z= where to stand (metres east and south of the land's middle; default, in front of a cliff piece
 // near the middle), &turn= which way to face (degrees round from north, clockwise), &tilt= degrees up, &light=
 // noon|golden|overcast|dusk, &pieces=none to leave Crag's rock out (the land as Terrain alone draws it), &stones to
-// keep Terrain's own loose stones, &shade=none to leave the land's shadow off the pieces, &radius= how far round the place pieces are stood (default 180 m), &shot to hold
+// keep Terrain's own loose stones, &shade=none to leave the land's shadow off the pieces, &radius= how far round the place pieces are stood (default 180 m), &talus= how much fallen rock lies below the cliff pieces (0 to 1, default 0.6), &cliff= and &boulder= which recipes, &shot to hold
 // still and set window.__ready when drawn. Scripts drive it through window.cragBench.
 import { build as buildLand, cliffShare, colourMap, normalMap, normalise as normaliseLand, packsWorn, rocksIn } from '@terrain/core';
 import { createStage, createTerrain, loadGroundPacks } from '@terrain/three';
@@ -66,10 +66,10 @@ async function main() {
   // of a row are spaced by that and overlap by whatever they are built beyond it)
   const pieces: StandPiece[] = rocks.map((r, i) => {
     const b = r.pieces[0].bounds, { source, part } = parts[i];
-    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, role: part.turned && kitOf(source).length > 1 ? 'nose' : 'wall' }
+    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, role: part.turned && kitOf(source).length > 1 ? 'nose' : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
-  const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius } });
+  const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius }, talus: params.has('talus') ? Number(params.get('talus')) : 0.6 });
   // (the ground the bench stands them on is the one Terrain draws, which is finer than the grid between samples)
   // The pieces are lit as the land is. Terrain's sun and its sky (the scene's one directional light and its
   // environment) already reach any standard material; what a piece lacks is the land's own shadow, which Terrain

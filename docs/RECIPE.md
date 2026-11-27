@@ -30,6 +30,7 @@ Fields are added when the milestone that makes them do something arrives. The fu
 | `depth` | 0.1 to 12 m (1.3); cliff 1 to 6 m (3) | How far it runs front to back. A cliff's face is at z = 0 looking along +z; its depth runs back into the hill. |
 | `bury` | 0 to 3 m (0.15, 0.6) | How far it reaches below the ground line, at least. |
 | `batter` | cliff only, 0 to 30° (5) | How far the face leans back from upright. |
+| `variants` | cliff only, 1 to 4 (1) | How many different wall pieces the recipe gives. With more than one it is a kit: see "A kit" below. |
 | `relief` | cliff only, 0 to 1 (0.7) | How much the face stands forward and back: broad swells, pillars between joints that stand forward or back of their neighbours, and tops at different heights. |
 
 A boulder's largest dimension sets its size class, which sets the budgets: under 1 m a **stone**, under 4 m a **boulder**, otherwise a **block**. A cliff piece is always budgeted as a **cliff**.
@@ -75,3 +76,12 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 | `tintVary` | 0 to 1 (0.35) | How much one bed or block differs in colour from the next. |
 | `bands` | 0 to 1 (0.5) | How strong the fine colour bands along the beds are. |
 | `stain` | 0 to 1 (0.5) | How much dark staining runs down the steep faces. |
+
+## A kit
+
+A cliff recipe with `variants` above 1 gives several pieces, all cut from one rock (the same beds, at the same heights, in the same colours):
+
+- **Walls** (`wall-a`, `wall-b`, ...), cut side by side along the formation. In that order each joins the next exactly; in any other order two walls meet at a joint. A wall's ends are joint faces, made to stand against a neighbour.
+- **A nose**, cut from further along, whose two ends turn back into the hill. It ends a row or stands by itself.
+
+Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. For steep ground give a kit a deep `bury` (2 m, say), so that no foot is left hanging where the slope falls away in front of it.

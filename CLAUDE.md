@@ -9,8 +9,8 @@ An open-source WebGL generator for rock (boulders, cliff faces, outcrops, cave w
 - `packages/export` — GLB writer with levels of detail (`@crag/export`), its own PNG and JPEG encoders, and the `crag` command.
 - `apps/studio` — the editor and test bench. Reads the packages from source. Scripts drive it through `window.cragStudio`.
 - `apps/bench` — the canyon bench (`npm run bench`, port 5214): Terrain's first canyon drawn by Terrain's own renderer, read from its folder, with pieces stood on it by `stand()`. The only place that reads a neighbour; for judging only, never built or depended on.
-- `rocks/<kind>/<id>/recipe.json` — one folder per rock. Format: `docs/RECIPE.md`.
-- `scripts/gate.mjs` — the gate. `scripts/look.mjs <folder> <id,id>` — pictures of rocks by themselves, for looking at a change. `loop/` — the agent loop's files.
+- `rocks/<kind>/<id>/recipe.json` — one folder per rock. Format: `docs/RECIPE.md`. A cliff recipe with `variants` above 1 is a kit (walls and a nose); every piece is held to the budgets by itself.
+- `scripts/gate.mjs` — the gate. `scripts/look.mjs <folder> <id,id> [turns] [kit]` — pictures of rocks by themselves (or a kit in a row); `scripts/slope.mjs <folder>` — a kit stood on the studio's test slope (`apps/studio/slope.html`, a made-up bending face with plain ground). Both are for looking at a change, not checks. `loop/` — the agent loop's files.
 - Read-only neighbours, never written to: Foliage (`~/Foliage Generator`), Terrain (`~/World Builder | Terrian builder`), Natural Textures (`~/Web Texture Studio Texture.io`).
 
 ## Commands

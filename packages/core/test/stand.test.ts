@@ -61,4 +61,15 @@ describe('stand', () => {
       for (let i = 1; i < row.length; i++) { expect(row[i].y).toBeCloseTo(row[0].y, 6); expect(Math.hypot(row[i].x - row[i - 1].x, row[i].z - row[i - 1].z)).toBeCloseTo(0.94 * 9, 1); }
     }
   });
+  it('scatters fallen rock below the pieces when asked, the same every time, mostly small', () => {
+    const none = stand(land, pieces).filter((s) => s.kind === 'boulder').length, some = stand(land, pieces, { talus: 0.6 }).filter((s) => s.kind === 'boulder');
+    expect(none).toBe(2);
+    expect(some.length).toBeGreaterThan(40);
+    expect(stand(land, pieces, { talus: 0.6 })).toEqual(stand(land, pieces, { talus: 0.6 }));
+    const widths = some.slice(2).map((s) => s.scale[0] * 2).sort((a, b) => a - b);
+    expect(widths[0]).toBeGreaterThanOrEqual(0.4 - 1e-9);
+    expect(widths[Math.floor(widths.length / 2)]).toBeLessThan(0.8);
+    expect(widths[widths.length - 1]).toBeLessThan(2.5);
+    for (const b of some.slice(2)) expect(b.y).toBeCloseTo(heightAt(land, b.x, b.z), 6);
+  });
 });
