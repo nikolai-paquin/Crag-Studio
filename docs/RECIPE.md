@@ -25,9 +25,9 @@ Fields are added when the milestone that makes them do something arrives. The fu
 
 | Field | Range (default: boulder, cliff) | Meaning |
 |---|---|---|
-| `width` | 0.1 to 12 m (1.6); cliff 4 to 16 m (10) | How wide the piece is. It is framed by whole blocks, so it comes out within about a block of this. |
-| `height` | 0.1 to 12 m (1.1); cliff 2 to 12 m (7) | How far it stands above the ground line (y = 0). |
-| `depth` | 0.1 to 12 m (1.3); cliff 1 to 6 m (3) | How far it runs front to back. A cliff's face is at z = 0 looking along +z; its depth runs back into the hill. |
+| `width` | 0.05 to 12 m (1.6); cliff 4 to 16 m (10) | How wide the piece is. It is framed by whole blocks, so it comes out within about a block of this. |
+| `height` | 0.05 to 12 m (1.1); cliff 2 to 12 m (7) | How far it stands above the ground line (y = 0). |
+| `depth` | 0.05 to 12 m (1.3); cliff 1 to 6 m (3) | How far it runs front to back. A cliff's face is at z = 0 looking along +z; its depth runs back into the hill. |
 | `bury` | 0 to 3 m (0.15, 0.6) | How far it reaches below the ground line, at least. |
 | `batter` | cliff only, 0 to 30° (5) | How far the face leans back from upright. |
 | `variants` | cliff only, 1 to 4 (1) | How many different wall pieces the recipe gives. With more than one it is a kit (the walls, a cap, a nose and a corner): see "A kit" below. |
@@ -41,13 +41,15 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 |---|---|---|
 | `beds` | 0.05 to 4 m (0.5, 1.5) | The thickness of the rock's layers. |
 | `bedVary` | 0 to 1 (0.5, 0.9) | How unequal the beds are. |
-| `dip` | 0 to 60° (8, 2) | How far the beds are tilted from level. |
+| `dip` | 0 to 85° (8, 2) | How far the beds are tilted from level. Steep, with thin beds, it is slate's cleavage. |
 | `strike` | 0 to 180° (20, 4) | The compass line the beds tilt about; the joints turn with it. |
 | `jointA`, `jointB` | 0.1 to 6 m (1.3 and 1.6; 2.2 and 1.3) | The spacing of the two sets of steep joints. On a cliff the first set splits the face into pillars. |
 | `jointAngle` | 50 to 90° (80, 82) | The angle between the two sets. |
 | `jointVary` | 0 to 1 (0.5, 0.9) | How irregular the joint spacing is. |
 | `lean` | 0 to 25° (6, 4) | How far the steep joints lean from upright, each set its own way. 0 gives upright, square-cut blocks. |
 | `wander` | 0 to 1 (0.6, 0.8) | How far the beds and joints wander from flat planes; the joints also swing slowly over several blocks. |
+| `columns` | 0 to 2 m (0) | Columnar rock (basalt): the width of its columns. 0 is rock without columns. With columns the rock is built another way (see "Kinds of rock"): `beds` is how far apart the columns break across, `dip` and `strike` tilt them, `wander` makes them sway, and the joint sets, `persist`, `lean`, `loss`, `chips`, `round` and `recess` are not used. |
+| `columnVary` | 0 to 1 (0.5) | How far from a perfect honeycomb the columns are. |
 | `persist` | 0 to 1 (0.3, 0.55) | How often a joint is really there between two blocks. Lower, and blocks join into larger pieces (at most four blocks) with no crack between. |
 
 ## break: what has fallen away
@@ -67,6 +69,7 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 | `round` | 0 to 1 (0.3, 0.7) | How far edges and corners have weathered round. Corners go first. Rounding finer than the mesh can hold is baked into the maps. |
 | `open` | 0 to 1 (0.3, 0.8) | How far the joints have opened into cracks. A crack opens and pinches shut along its length. Mostly baked into the maps. |
 | `recess` | 0 to 1 (0.2, 0.3) | How far the few soft beds stand back, leaving the harder ones as ledges. |
+| `solution` | 0 to 1 (0) | How far water has dissolved the rock, as it does limestone: joints widened into clefts (up to a tenth of the joint spacing), and on a cliff's face runnels cut down it. The runnels are finer than the mesh and are in the maps only. |
 
 ## surface
 
@@ -76,6 +79,9 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 | `tintVary` | 0 to 1 (0.35) | How much one bed or block differs in colour from the next. |
 | `bands` | 0 to 1 (0.5) | How strong the fine colour bands along the beds are. |
 | `stain` | 0 to 1 (0.5) | How much dark staining runs down the steep faces. |
+| `speckle` | 0 to 1 (0) | How speckled with crystals the rock is, as granite is: dark and pale grains. They are drawn no smaller than about two and a half texels of the piece's maps, so on a large piece they are larger than life. |
+| `sheen` | 0 to 1 (0) | How much smoother than plain stone the surface is, as slate's cleaved faces are. |
+| `pits` | 0 to 1 (0) | How pitted the surface is with small hollows, in patches, as limestone and bubbly basalt are. |
 
 ## A kit
 
@@ -87,3 +93,17 @@ A cliff recipe with `variants` above 1 gives several pieces, all cut from one ro
 - **A corner**, a half-round buttress: its face goes round a half-ellipse in plan and its body is deeper than a wall's. It stands where a face bends outward, whichever way the bend goes.
 
 Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. For steep ground give a kit a deeper `bury` (the canyon kit has 1.5 m), so that no foot is left hanging where the slope falls away in front of it. A deeper foot costs bytes: at 2 m two of that kit's pieces went over the GLB budget.
+
+## Kinds of rock
+
+There is no "kind of rock" field: a kind is a set of values, and the recipes in `rocks/` are the examples to start from.
+
+| Kind | What makes it | Examples |
+|---|---|---|
+| Sandstone | The defaults: level beds, two joint sets, bands and stains, warm colours. | `sandstone-boulder`, `canyon-wall`, `canyon-kit`, `house-block` |
+| Granite | Thick beds standing in for sheeting, wide joints near square, `round` 1, no `recess`, no `bands`, `speckle`. | `granite-boulder`, `granite-wall` |
+| Basalt | `columns`: the rock is a honeycomb of columns, each ending at its own height, stepping up in benches behind a cliff's front; dark, a little pitted. | `basalt-knob` (an outcrop 4.6 m across: with fewer columns its lowest level of detail could not keep its shape), `basalt-wall` |
+| Slate | Thin beds (0.28 m, standing for packets of cleavage) at a `dip` of 72 degrees, `recess` high so the plates stand unevenly, little rounding, `sheen`, blue-grey. | `slate-wall` |
+| Limestone | Thick beds, `solution` (clefts and runnels), `pits`, `recess`, pale grey. | `limestone-block`, `limestone-wall` |
+
+Boulders run from `pebble` (8 cm) through `cobble`, `sandstone-boulder`, `great-block` to `house-block` (11 m); the size class, and so the budgets, follows the largest dimension.

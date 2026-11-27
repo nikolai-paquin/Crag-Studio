@@ -132,4 +132,46 @@ describe('build at the ends of the sliders', () => {
       expect(back).toBeLessThan(-4.5);
     });
   });
+
+describe('kinds of rock', () => {
+  const boulder = defaults('boulder'), cliff = defaults('cliff');
+  it('builds columnar rock closed, the same bytes twice, as columns of unequal height', () => {
+    for (const base of [boulder, cliff]) {
+      const r = { ...base, id: 'columns', fabric: { ...base.fabric, columns: base.kind === 'cliff' ? 0.8 : 0.35, beds: 0.6 } } as Recipe;
+      const a = build(r, { quality: 'preview' }), level = a.pieces[0].levels[0];
+      expect(closed(level).ok, base.kind).toBe(true);
+      expect(fingerprint(build(r, { quality: 'preview' }))).toBe(fingerprint(a));
+      expect(a.facts.blocks).toBeGreaterThan(8);
+      // (its faces: the columns' tops, square to their axis, and their sides, near the six ways a honeycomb's face)
+      expect(a.facts.planes.length).toBe(4);
+      expect(flatShare(level, a.facts.planes, 20)).toBeGreaterThan(0.6);
+      // (tops at many heights: the upward-facing surface is spread over at least a third of the piece's height)
+      const P = level.positions, N = level.normals, heights: number[] = [];
+      for (let i = 0; i < P.length; i += 3) if (N[i + 1] > 0.9 && P[i + 1] > 0.1) heights.push(P[i + 1]);
+      heights.sort((x, y) => x - y);
+      expect(heights[Math.floor(heights.length * 0.95)] - heights[Math.floor(heights.length * 0.05)]).toBeGreaterThan(0.33 * base.form.height);
+    }
+  });
+  it('changes with column width and variation, and is unlike the same recipe without columns', () => {
+    const r = (columns: number, columnVary = 0.5) => ({ ...boulder, fabric: { ...boulder.fabric, columns, columnVary } }) as Recipe;
+    const prints = [r(0), r(0.3), r(0.5), r(0.5, 0.9)].map((x) => fingerprint(build(x, { quality: 'preview' })));
+    expect(new Set(prints).size).toBe(4);
+  });
+  it('takes the new fields of the surface and the weather, each changing what is built, and refuses them out of range', () => {
+    const plain = fingerprint(build(cliff));
+    for (const extra of [{ surface: { ...cliff.surface, speckle: 0.8 } }, { surface: { ...cliff.surface, sheen: 0.8 } }, { surface: { ...cliff.surface, pits: 0.8 } }, { weather: { ...cliff.weather, solution: 0.8 } }]) {
+      const r = { ...cliff, ...extra } as Recipe;
+      expect(validate(r)).toEqual([]);
+      expect(fingerprint(build(r)), JSON.stringify(extra)).not.toBe(plain);
+    }
+    expect(validate({ ...cliff, weather: { ...cliff.weather, solution: 2 } })[0]).toMatch(/weather.solution/);
+    expect(validate({ ...cliff, fabric: { ...cliff.fabric, dip: 80 } })).toEqual([]);
+    expect(validate({ ...boulder, form: { ...boulder.form, width: 0.05, height: 0.05, depth: 0.05 } })).toEqual([]);
+  }, 240000);
+  it('cuts runnels and widened joints into dissolved rock only in the maps, never the mesh of a preview', () => {
+    const wet = { ...cliff, weather: { ...cliff.weather, solution: 1 } } as Recipe;
+    // (a preview has no maps: the runnels are finer than its mesh, so only the widened joints may move it)
+    expect(closed(build(wet, { quality: 'preview' }).pieces[0].levels[0]).ok).toBe(true);
+  });
+});
 });

@@ -1,18 +1,23 @@
 # Board
 
-**Gate:** closed. M2 was accepted by the owner on 2026-11-27 ("Close M2"). Nothing is being built: M3 waits on the owner's word to start.
-**Milestone:** next is M3, kinds of rock (granite, basalt, slate, limestone; boulders from pebble to house-sized block), on a new branch `loop/m3` from `loop/m2`.
+**Gate:** open: M3 review (2026-11-27). The loop stops here until the owner writes under "From the owner" in `REVIEW.md`.
+**Milestone:** M3, kinds of rock, on branch `loop/m3`.
 
 Task line: `T-id · type/difficulty · what · files · acceptance`. Status is the section it sits in.
 
 ## Queue
 
-Nothing is queued until the owner says to start M3. Carried over from M2, none of it blocking M3:
+Nothing is queued until the M3 review. Carried over, none of it blocking:
 - Judging in Terrain's canyon, and the foot blend drawn there: waits on `docs/TERRAIN-ASK-RELIEF.md` being run in the Terrain repo.
-- `stand()`'s limit of 400 cliff pieces covers less of a canyon at M2's closer spacing; the bench draws every piece as its own object and was not measured with more.
+- `stand()`'s limit of 400 cliff pieces; the bench was not measured with more.
+- Left out of M3 (see REVIEW.md): granite's sheeting and spalling; kits for the new kinds of wall; a slate or granite pebble.
 
 ## Done
 
+- T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
+- T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
+- T-303 · fabric/hard · Columnar rock: a body of its own · `packages/core/src/columns.ts`, `build.ts` · unit tests; closed at every level
+- T-304 · chore · Recipes: granite, basalt, slate and limestone walls and boulders, a pebble, a house block · `rocks/` · each passes the gate
 - T-201 · fabric/hard · Cliff kits: walls cut side by side from one formation, and a nose; built and checked piece by piece · `packages/core`, `scripts/gate.mjs`, `packages/export/bin/crag.mjs` · every piece of `canyon-kit` passes the gate
 - T-202 · feature/normal · The studio's "Whole kit" view and `createKit()` · `apps/studio`, `packages/three` · the kit's pieces draw in a row
 - T-203 · stand/hard · Rows along a face: level, from the top down, walls taking turns, noses at the ends, neighbours at one height, feet on the ground · `packages/core/src/stand.ts` · unit tests on a made-up land

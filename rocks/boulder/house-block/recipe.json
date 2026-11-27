@@ -1,0 +1,5 @@
+{ "version": 1, "id": "house-block", "name": "House block", "kind": "boulder", "seed": 56,
+  "form": { "width": 11, "height": 8, "depth": 9, "bury": 1.2 },
+  "fabric": { "beds": 1.6, "jointA": 4, "jointB": 3.5 },
+  "break": { "loss": 0.3, "chips": 14, "chipDepth": 0.4 },
+  "weather": { "round": 0.5 } }

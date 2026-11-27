@@ -1,5 +1,11 @@
 # Changelog
 
+## M3, kinds of rock (2026-11-27, in review)
+
+- Columnar rock (`fabric.columns`, `columnVary`): a body of its own, columns as the cells of a jittered honeycomb, each ending at its own height.
+- `weather.solution` (widened joints; runnels down a cliff's face, in the maps), `surface.speckle`, `sheen` and `pits`. Dip up to 85 degrees. Boulders down to 5 cm.
+- Recipes: granite, basalt, slate and limestone walls; granite, basalt and limestone boulders; a pebble and a house-sized block.
+
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)
 
 - Cliff kits: `form.variants` gives walls cut side by side from one formation, a cap for the rim of a face, a nose, and a corner for outward bends. Each piece is built, checked and exported by itself; `crag export` writes one GLB a piece and `kit.json`.

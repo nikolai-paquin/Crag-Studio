@@ -1,0 +1,6 @@
+{ "version": 1, "id": "basalt-knob", "name": "Basalt knob", "kind": "boulder", "seed": 27,
+  "form": { "width": 4.6, "height": 3.4, "depth": 4, "bury": 0.4 },
+  "fabric": { "beds": 0.9, "dip": 6, "strike": 40, "wander": 0.4, "columns": 0.75, "columnVary": 0.5 },
+  "break": { "rough": 0.1 },
+  "weather": { "open": 0.5 },
+  "surface": { "colour": "#4a4744", "colourDark": "#2b2927", "tintVary": 0.1, "bands": 0, "stain": 0.3, "pits": 0.2 } }

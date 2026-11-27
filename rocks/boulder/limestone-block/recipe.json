@@ -1,0 +1,6 @@
+{ "version": 1, "id": "limestone-block", "name": "Limestone block", "kind": "boulder", "seed": 9,
+  "form": { "width": 3, "height": 1.6, "depth": 2.4, "bury": 0.3 },
+  "fabric": { "beds": 0.8, "dip": 3, "jointA": 3.4, "jointB": 2.9 },
+  "break": { "rough": 0.3, "chips": 10, "chipDepth": 0.35 },
+  "weather": { "round": 0.9, "recess": 0.5, "solution": 0.6 },
+  "surface": { "colour": "#b9b4a8", "colourDark": "#7d7a70", "tintVary": 0.2, "bands": 0.15, "stain": 0.5, "pits": 0.8 } }

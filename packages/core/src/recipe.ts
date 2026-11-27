@@ -45,15 +45,29 @@ export interface Fabric { beds: number; bedVary: number; dip: number; strike: nu
    * into larger pieces of many shapes. */
   persist: number;
   /** How far the steep joints lean from upright, degrees (each set its own way). */
-  lean: number }
+  lean: number;
+  /** Columnar rock (basalt): the width of its columns, metres. 0, the usual, is rock without columns. With columns
+   * the two joint sets are not used; `beds` is how far apart the columns break across, and `dip` tilts them. */
+  columns?: number;
+  /** How far from a perfect honeycomb the columns are, 0..1. */
+  columnVary?: number }
 /** What has fallen away: the share of outer blocks lost, how many blocks deep the loss may reach, how rough a
  * broken face is, how many corners are broken off by flat cuts and how deep those cuts go. */
 export interface Break { loss: number; depth: number; rough: number; chips: number; chipDepth: number }
 /** Rounding of outer edges and corners, how far the joints have opened into cracks, and how far soft beds stand back. */
-export interface Weather { round: number; open: number; recess: number }
+export interface Weather { round: number; open: number; recess: number;
+  /** How far the rock has been dissolved by water, as limestone is: joints widened into clefts, and on a cliff's
+   * face runnels cut down it. */
+  solution?: number }
 /** The rock's two colours, how much beds and blocks differ in tint, how strong the fine bands along the beds are,
  * and how much dark staining runs down its steep faces. */
-export interface Surface { colour: string; colourDark: string; tintVary: number; bands: number; stain: number }
+export interface Surface { colour: string; colourDark: string; tintVary: number; bands: number; stain: number;
+  /** How speckled with crystals the rock is, as granite is: dark and pale grains a centimetre or so across. */
+  speckle?: number;
+  /** How much smoother than plain stone the surface is, as slate's cleaved faces are. */
+  sheen?: number;
+  /** How pitted the surface is with small hollows, as limestone and vesicular basalt are. */
+  pits?: number }
 
 export interface Recipe {
   version: number; id: string; name: string; kind: Kind; seed: number;
@@ -64,24 +78,25 @@ export const num = (key: string, min: number, max: number, def: number): FieldSp
 export const int = (key: string, min: number, max: number, def: number): FieldSpec => ({ key, type: 'int', min, max, default: def });
 export const colour = (key: string, def: string): FieldSpec => ({ key, type: 'colour', default: def });
 
-const SURFACE = [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35), num('bands', 0, 1, 0.5), num('stain', 0, 1, 0.5)];
+const SURFACE = [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35), num('bands', 0, 1, 0.5), num('stain', 0, 1, 0.5),
+  num('speckle', 0, 1, 0), num('sheen', 0, 1, 0), num('pits', 0, 1, 0)];
 const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   // A boulder: one fallen block or a few, its corners broken and worn.
   boulder: {
-    form: [num('width', 0.1, 12, 1.6), num('height', 0.1, 12, 1.1), num('depth', 0.1, 12, 1.3), num('bury', 0, 3, 0.15)],
-    fabric: [num('beds', 0.05, 4, 0.5), num('bedVary', 0, 1, 0.5), num('dip', 0, 60, 8), num('strike', 0, 180, 20),
-      num('jointA', 0.1, 6, 1.3), num('jointB', 0.1, 6, 1.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.5), num('wander', 0, 1, 0.6), num('persist', 0, 1, 0.3), num('lean', 0, 25, 6)],
+    form: [num('width', 0.05, 12, 1.6), num('height', 0.05, 12, 1.1), num('depth', 0.05, 12, 1.3), num('bury', 0, 3, 0.15)],
+    fabric: [num('beds', 0.05, 4, 0.5), num('bedVary', 0, 1, 0.5), num('dip', 0, 85, 8), num('strike', 0, 180, 20),
+      num('jointA', 0.1, 6, 1.3), num('jointB', 0.1, 6, 1.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.5), num('wander', 0, 1, 0.6), num('persist', 0, 1, 0.3), num('lean', 0, 25, 6), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.15), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4), int('chips', 0, 24, 12), num('chipDepth', 0, 1, 0.5)],
-    weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.3), num('recess', 0, 1, 0.2)],
+    weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.3), num('recess', 0, 1, 0.2), num('solution', 0, 1, 0)],
     surface: SURFACE,
   },
   // A cliff piece: a length of wall with its face at z = 0 looking along +z, its back and foot in the ground.
   cliff: {
     form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 5), num('relief', 0, 1, 0.7), int('variants', 1, 4, 1)],
-    fabric: [num('beds', 0.05, 4, 1.5), num('bedVary', 0, 1, 0.9), num('dip', 0, 60, 2), num('strike', 0, 180, 4),
-      num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55), num('lean', 0, 25, 4)],
+    fabric: [num('beds', 0.05, 4, 1.5), num('bedVary', 0, 1, 0.9), num('dip', 0, 85, 2), num('strike', 0, 180, 4),
+      num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55), num('lean', 0, 25, 4), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.25), int('depth', 1, 3, 2), num('rough', 0, 1, 0.6), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
-    weather: [num('round', 0, 1, 0.7), num('open', 0, 1, 0.8), num('recess', 0, 1, 0.3)],
+    weather: [num('round', 0, 1, 0.7), num('open', 0, 1, 0.8), num('recess', 0, 1, 0.3), num('solution', 0, 1, 0)],
     surface: SURFACE,
   },
 };

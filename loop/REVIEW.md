@@ -4,13 +4,38 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## Decisions waiting on the owner
 
-- **Starting M3** (kinds of rock). M2's gate is closed; nothing is built until you say to start.
-- **Reference photographs.** Still none listed or fetched, and M3 is where they matter most: four new kinds of rock, each to be judged against what the real rock looks like. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
-- **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo. Until it is, pieces in Terrain's canyon are mostly hidden under its own relief and cannot be judged there.
-- **How many cliff pieces the bench should stand.** `stand()` stops at 400; at M2's spacing that covers less of the canyon than before.
+- **The M3 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
+- **Reference photographs.** Still none listed or fetched. M3 is five kinds of rock judged with nothing beside them. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
+- **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; kits (walls, cap, nose, corner) for the new kinds, which are single wall pieces for now; boulders of slate.
+- **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
+- **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-27 · **M3, kinds of rock: a first pass, at its review gate. The gate passes (1075 checks). Branch `loop/m3`.**
+
+  **Look at:** `loop/shots/review-m3.png` (nine new rocks, each from two sides). Live: the studio (`npm run dev`); the new rocks are in the list.
+  **What was built:**
+  - *Basalt* is built another way from every other rock: a honeycomb of columns, each ending at its own height, with cracks between columns and across them (`fabric.columns`, `columnVary`; `packages/core/src/columns.ts`). Behind a cliff's front the tops step up in benches.
+  - *Granite, slate and limestone* are the block model with new values and four new fields: `surface.speckle` (crystals), `surface.sheen`, `surface.pits`, and `weather.solution` (joints widened into clefts; runnels down a cliff's face). Dip now goes to 85 degrees, for slate's cleavage.
+  - *Boulders at both ends of the range:* a pebble 8 cm across and a house-sized block 11 m across.
+  - There is no "kind of rock" field. A kind is a set of values; `docs/RECIPE.md` has a table of what makes each, and the recipes are the examples.
+  **What the pictures show:**
+  - *Granite wall:* large pale grey blocks with rounded edges, speckled. *Granite boulder:* a rounded lump with one dark crack; its crystals show as square-edged specks a few centimetres across, larger than life.
+  - *Basalt wall and knob:* dark many-sided columns of unequal height, stepped, with cracks across them. I would know these as basalt columns at a glance; they are also the most regular of the new rocks, with flat tops all square to the columns.
+  - *Slate wall:* blue-grey plates standing steeply, a notched top, and on its front a dark hollow with a ridged pattern in it that I cannot account for from the picture.
+  - *Limestone wall:* pale stacked beds with open joints between them and faint flutes down the face. *Limestone block:* a pale slab with a parting and dark pits.
+  - *House block:* a sandstone block like the great block, larger. *Pebble:* a smooth grey lump with faint bands and nothing else on it.
+  **Budgets, and what I gave up to meet them.** Several of the new rocks came out over their GLB budget at my first settings. I changed my own settings, never the budget or the picture quality:
+  - Crystals are drawn no finer than about two and a half texels of a piece's maps. Finer ones were only noise, and bytes. That is why the boulder's look large.
+  - The granite wall has less speckle and smoother faces than the boulder; the slate wall has fainter banding, smoother faces and narrower cracks; the basalt has wider columns (0.8 m on the wall) than I first drew (0.6 m).
+  - The tightest now: slate wall 3,514 KB of 3,584; limestone wall 3,413; granite wall 3,310.
+  **Two rocks could not keep their shape at the lowest level of detail,** and I changed the rocks:
+  - The basalt knob at 3 m (80 triangles at its lowest level) lost its outline and 6% of its volume. It is now an outcrop 4.6 m across with wider columns, which puts it in the next size class (150 triangles). A basalt boulder of 1 to 4 m does not pass as things stand.
+  - The pebble lost 5.5% of its volume at 40 triangles; it is a little less round now.
+  **Not done:** granite's sheeting and spalling; kits for the new kinds (each is one wall piece); slate boulders; the new rocks stood on the test slope or in Terrain's canyon. Columnar rock ignores the joint sets, `loss`, `chips`, `round` and `recess`.
+  **Numbers:** 20 recipes; the gate takes about half an hour. Basalt builds in 9 s (wall) of 25. The older rocks build the same bytes as before M3.
 
 - 2026-11-27 · **After your four picks: close the gaps, less repetition, cleaner foot and ends, studio piece picker (T-209). The gate passes (571 checks). The M2 gate stays open.**
 
@@ -205,6 +230,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · "Start M3". M3 begun on `loop/m3`.
 - 2026-11-27 · On whether M2 is ready to close: "Close M2". The M2 gate is closed.
 - 2026-11-27 · On what to change before M2 closes, all four offered: "Close the gaps, Less repetition, Cleaner foot and ends, Studio piece picker". Done as T-209: see "For the owner".
 - 2026-11-27 · On what to build next: "Build foot blend". Done as T-208: see "For the owner".

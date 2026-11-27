@@ -102,6 +102,13 @@ export function frontAt(face: NonNullable<Mass['face']>, x: number, y: number): 
   return -face.batter * (y > 0 ? y : 0) + face.swell * (1.3 * rib + 0.4 * vnoise(x / 1.7, y / 2.6, 5.11, face.seed));
 }
 
+/** A cliff's front line in plan, at ground level: how far forward it stands at a place along it, metres, for swells
+ * of the given size. (The broad part of frontAt(), for a body with no blocks to carve: columnar rock.) */
+export function frontOutline(seed: number, swell: number, x: number): number {
+  const broad = vnoise(x / 4.2, 0, 0.37, seed), rib = broad > 0 ? broad * (1.6 - 0.6 * broad) : broad;
+  return swell * (1.3 * rib + 0.4 * vnoise(x / 1.7, 0, 5.11, seed));
+}
+
 /** Builds the mass for a recipe: its three plane families and which blocks are rock. */
 export function createMass(r: Recipe, seed: number, window: { at: number; turned: boolean; role?: 'wall' | 'cap' | 'nose' | 'corner' } = { at: 0, turned: true }): Mass {
   // (a cliff piece is a window on a formation that runs on along x: `at` is where the window's middle lies along
@@ -347,7 +354,7 @@ const tightest = (m: Mass) => Math.min(0.45 * Math.min(m.fam[1].s, m.fam[2].s), 
 // rock becomes what is common to all those dished cuts: facets with arêtes between, as on a broken face. The dish
 // is deep enough that points further off never win, so the relief is all of one piece. The lattice is turned so
 // that its rows lie along neither beds nor joints. Returned in cells: multiply by the cell's size for metres.
-function createScars(seed: number): (x: number, y: number, z: number, tilt: number) => number {
+export function createScars(seed: number): (x: number, y: number, z: number, tilt: number) => number {
   // (readings come in runs close together, so the eight points round the last reading are kept: each one's place in
   // its cell and its tilt each way)
   const kept = new Float64Array(56);
@@ -394,6 +401,9 @@ export interface FieldOptions {
   recess: number;
   /** How broken the faces are, 0 (smooth) to 1: the tilt of the scars they are made of. */
   rough: number;
+  /** A cliff's face only: the depth of the runnels water has cut down it, metres (0 or absent: none). They are
+   * finer than the mesh can hold, so only the field the maps are baked from is given them. */
+  runnels?: number;
 }
 
 const SWING = 2; // the joints' slow swing, in times their quick wander
@@ -434,7 +444,7 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
   const idx = [new Int32Array(LIST), new Int32Array(LIST), new Int32Array(LIST)], dist = [new Float64Array(LIST), new Float64Array(LIST), new Float64Array(LIST)];
   const cnt = [0, 0, 0], low = [0, 0, 0], under = [0, 0, 0], over = [0, 0, 0];
   const heal = m.heal, face = m.face;
-  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const smooth = (t: number) => t * t * (3 - 2 * t), runnels = o.runnels ?? 0;
   const seedP = (m.seed ^ 0x452821e6) | 0, seedT = (m.seed ^ 0x38d01377) | 0;
   // (how far back a bed's front stands, 0 to 1: nothing for most beds, far for the few soft ones;
   // and a recess does not run the whole length of the face: it comes and goes along it)
@@ -522,6 +532,14 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
       // or the last of a row, ends in a rounded nose, not a sawn end)
       const fromMid = x - face.mid, past = (fromMid < 0 ? -fromMid : fromMid) - (face.half - face.turn), e = past > 0 ? past / face.turn : 0;
       let front = frontAt(face, x, y) + stand + face.bulge * wide * (q - 0.5) - face.ledge * back;
+      if (runnels > 0) {
+        // Runnels (the rillenkarren of bare limestone: A. Bögli, "Karst hydrology and physical speleology", 1980,
+        // describes them): flutes a hand or two wide running straight down the face, rounded in the trough and
+        // sharp at the crest between, wavering a little, deepest below the top and fading out down the face.
+        const across = x / 0.3 + 0.7 * vnoise(x * 0.8, y * 0.12, 1.7, seedP), f = 2 * (across - Math.floor(across)) - 1;
+        const down = (face.top - y) / (0.6 * face.top), fade = down < 0 ? 0 : down > 1 ? 0.25 : 1 - 0.75 * down * down;
+        front -= runnels * fade * (0.55 + 0.45 * vnoise(x * 0.35, y * 0.2, 9.1, seedP)) * (1 - f * f);
+      }
       if (face.round > 0) { const u2 = (fromMid * fromMid) / (face.half * face.half); front -= face.round * (u2 < 1 ? 1 - Math.sqrt(1 - u2) : 1 + 4 * (u2 - 1)); }
       else front -= face.fall * e * e * (fromMid < 0 ? endA : endB);
       // (the pillar's top, lower toward its joints, meets its front in a rounded brow)
@@ -550,10 +568,21 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
   return field;
 }
 
+/** Where the surface is pitted: 0 on plain rock, up to 1 in the middle of a pit. Pits are a few centimetres across
+ * and come in patches. The grain and the colour both read it, so a pit is dark where it is deep. */
+export function createPits(seed: number): Field {
+  const seedE = (seed ^ 0x3c6ef372) | 0, seedF = (seed ^ 0x1f83d9ab) | 0;
+  return (x, y, z) => {
+    const patch = 0.5 + 0.9 * vnoise(x * 0.9, y * 0.9, z * 0.9, seedF), a = vnoise(x * 21, y * 21, z * 21, seedE) - 0.3 - 0.35 * (patch < 0 ? 1 : patch > 1 ? 0 : 1 - patch);
+    return a <= 0 ? 0 : a >= 0.3 ? 1 : (a / 0.3) * (a / 0.3) * (3 - (2 * a) / 0.3);
+  };
+}
+
 /** The rock's fine grain alone, as a height in metres: read for the normal picture only. `laminae` adds the fine
- * layering of a bedded rock, thin plates a centimetre or two thick lying along the beds. */
-export function createGrain(m: Mass, height: number, laminae = 0): Field {
-  const seedB = (m.seed ^ 0x38b34ae5) | 0, seedC = (m.seed ^ 0x5bd1e995) | 0, seedD = (m.seed ^ 0x6a09e667) | 0, n = m.fam[0].n;
+ * layering of a bedded rock, thin plates a centimetre or two thick lying along the beds; `pits` small hollows. */
+export function createGrain(m: { seed: number; bedN: V }, height: number, laminae = 0, pits = 0): Field {
+  const pitted = createPits(m.seed);
+  const seedB = (m.seed ^ 0x38b34ae5) | 0, seedC = (m.seed ^ 0x5bd1e995) | 0, seedD = (m.seed ^ 0x6a09e667) | 0, n = m.bedN;
   return (x, y, z) => {
     let v = height * (vnoise(x * 17, y * 17, z * 17, seedB) + 0.4 * vnoise(x * 53, y * 53, z * 53, seedC));
     if (laminae > 0) {
@@ -561,6 +590,7 @@ export function createGrain(m: Mass, height: number, laminae = 0): Field {
       const t = (n[0] * x + n[1] * y + n[2] * z) * 70 + 1.5 * vnoise(x * 2.3, y * 2.3, z * 2.3, seedD);
       v += laminae * (unit1(Math.floor(t), seedD) - 0.5);
     }
+    if (pits > 0) v -= pits * 0.007 * pitted(x, y, z);
     return v;
   };
 }

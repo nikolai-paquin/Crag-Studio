@@ -9,5 +9,14 @@
   "canyon-kit/nose": "b30da6877118a2fc",
   "canyon-kit/cap": "54e82860cd7aa25b",
   "canyon-kit/corner": "0637731047e6c2cd",
-  "canyon-kit/wall-c": "a3f84a5be24ee574"
+  "canyon-kit/wall-c": "a3f84a5be24ee574",
+  "basalt-knob": "35063c99b911fa97",
+  "granite-boulder": "58296d7098a1c3b6",
+  "house-block": "7b5906befa7fe719",
+  "limestone-block": "5915d0953e2d92c9",
+  "pebble": "f84fc091fa8a5851",
+  "basalt-wall": "05260595456620ea",
+  "granite-wall": "ba1824570ec47f99",
+  "limestone-wall": "726c908556c07ca8",
+  "slate-wall": "90964edde41255ce"
 }

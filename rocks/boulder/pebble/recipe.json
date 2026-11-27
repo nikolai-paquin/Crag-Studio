@@ -1,0 +1,6 @@
+{ "version": 1, "id": "pebble", "name": "Pebble", "kind": "boulder", "seed": 4,
+  "form": { "width": 0.08, "height": 0.05, "depth": 0.06, "bury": 0.008 },
+  "fabric": { "beds": 0.1, "jointA": 0.2, "jointB": 0.2 },
+  "break": { "rough": 0.05, "chips": 12, "chipDepth": 0.4 },
+  "weather": { "round": 0.7, "open": 0, "recess": 0 },
+  "surface": { "colour": "#8f8578", "colourDark": "#5a5248", "bands": 0.2, "stain": 0 } }

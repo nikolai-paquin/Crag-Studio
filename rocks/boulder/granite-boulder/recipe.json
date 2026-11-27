@@ -1,0 +1,6 @@
+{ "version": 1, "id": "granite-boulder", "name": "Granite boulder", "kind": "boulder", "seed": 31,
+  "form": { "width": 2.6, "height": 2, "depth": 2.2, "bury": 0.3 },
+  "fabric": { "beds": 1.2, "dip": 4, "jointA": 3, "jointB": 2.8, "wander": 0.3 },
+  "break": { "rough": 0.25, "chips": 14, "chipDepth": 0.35 },
+  "weather": { "round": 1, "open": 0.15, "recess": 0 },
+  "surface": { "colour": "#a89c94", "colourDark": "#6f635d", "tintVary": 0.1, "bands": 0, "stain": 0.3, "speckle": 0.9 } }

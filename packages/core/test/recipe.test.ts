@@ -17,7 +17,7 @@ describe('recipe', () => {
     const bad = validate({ version: 1, id: 'Bad Id', name: 'A', kind: 'boulder', seed: -1, form: { width: 99, nope: 1 }, extra: 1, surface: { colour: 'red' }, break: { depth: 1.5 } });
     expect(bad.join('\n')).toContain('"id" must be');
     expect(bad.join('\n')).toContain('"seed" must be');
-    expect(bad.join('\n')).toContain('"form.width" must be a number from 0.1 to 12.');
+    expect(bad.join('\n')).toContain('"form.width" must be a number from 0.05 to 12.');
     expect(bad.join('\n')).toContain('Unknown field "form.nope".');
     expect(bad.join('\n')).toContain('Unknown field "extra".');
     expect(bad.join('\n')).toContain('"surface.colour" must be a colour like');

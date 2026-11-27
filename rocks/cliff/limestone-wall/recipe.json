@@ -1,0 +1,5 @@
+{ "version": 1, "id": "limestone-wall", "name": "Limestone wall", "kind": "cliff", "seed": 23,
+  "fabric": { "beds": 1.1, "bedVary": 0.5, "dip": 3, "jointA": 2, "jointB": 1.6, "lean": 2, "persist": 0.85 },
+  "break": { "loss": 0.3, "rough": 0.3 },
+  "weather": { "round": 0.8, "open": 0.5, "recess": 0.5, "solution": 0.8 },
+  "surface": { "colour": "#b9b4a8", "colourDark": "#7d7a70", "tintVary": 0.2, "bands": 0.15, "stain": 0.7, "pits": 0.5 } }

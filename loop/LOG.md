@@ -13,3 +13,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-27 · T-208 · main session (no subagent) · pass · gate passed, 527 checks · owner: "build foot blend": the land's ground faded onto stood pieces at the land's own ground line; not drawn in Terrain's canyon
 2026-11-27 · T-209 · main session (no subagent) · pass · gate passed, 571 checks · owner's four picks: rows closer, a foot row laid first and standing deeper, talus at the foot, vary, a third wall, the studio's Piece menu
 2026-11-27 · M2 · main session · closed by the owner ("Close M2") · M3 not started: waits on the owner's word
+2026-11-27 · T-301 to T-304 · main session (no subagent) · pass · gate passed, 1075 checks · M3 first pass: columnar basalt, speckle, sheen, pits, solution; nine recipes; review gate opened
