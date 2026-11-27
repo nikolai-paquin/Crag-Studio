@@ -17,6 +17,7 @@ Nothing is queued until the M3 review. Carried over, none of it blocking:
 - T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
 - T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
 - T-303 · fabric/hard · Columnar rock: a body of its own · `packages/core/src/columns.ts`, `build.ts` · unit tests; closed at every level
+- T-306 · fabric/normal · Sandstone against its photograph: a massive wall and kit · `rocks/cliff/canyon-wall`, `canyon-kit`, `packages/core/src/surface.ts` · sheet rows beside the photographs; every piece within budget
 - T-305 · fabric/hard · Basalt against its photographs: a colonnade, lichen, a fallen piece · `packages/core/src/columns.ts`, `surface.ts`, `rocks/` · unit test; sheet rows beside the photographs
 - T-304 · chore · Recipes: granite, basalt, slate and limestone walls and boulders, a pebble, a house block · `rocks/` · each passes the gate
 - T-201 · fabric/hard · Cliff kits: walls cut side by side from one formation, and a nose; built and checked piece by piece · `packages/core`, `scripts/gate.mjs`, `packages/export/bin/crag.mjs` · every piece of `canyon-kit` passes the gate

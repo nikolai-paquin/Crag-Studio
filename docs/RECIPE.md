@@ -101,7 +101,7 @@ There is no "kind of rock" field: a kind is a set of values, and the recipes in 
 
 | Kind | What makes it | Examples |
 |---|---|---|
-| Sandstone | The defaults: level beds, two joint sets, bands and stains, warm colours. | `sandstone-boulder`, `canyon-wall`, `canyon-kit`, `house-block` |
+| Sandstone | The defaults are a bedded sandstone: level beds, two joint sets, bands and stains, warm colours (`sandstone-boulder`, `house-block`). A massive desert sandstone wall has beds and joints metres apart, so a piece is a few great panels with broad scars; a deep red; `stain` 1; `loss` 0 in a kit, since a fallen block that size leaves a gap through the row. | `canyon-wall`, `canyon-kit` |
 | Granite | Thick beds standing in for sheeting, wide joints near square, `round` 1, no `recess`, no `bands`, `speckle`. | `granite-boulder`, `granite-wall` |
 | Basalt | `columns`: the rock is a honeycomb of columns. A cliff is a colonnade: most columns run its whole height, some along the front are broken off low, a few have lost their tops. A boulder is a knob stepping up to its middle. Dark, `lichen`, a little pitted. | `basalt-wall` (10 m), `basalt-knob` (an outcrop 4.6 m across: smaller, its lowest level of detail could not keep its shape), `basalt-piece` (a fallen length of column, an ordinary block, for the talus) |
 | Slate | Thin beds (0.28 m, standing for packets of cleavage) at a `dip` of 72 degrees, `recess` high so the plates stand unevenly, little rounding, `sheen`, blue-grey. | `slate-wall` |

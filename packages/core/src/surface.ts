@@ -57,7 +57,7 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
     // (stains: only on steep faces, in streaks that run down)
     const steep = 1 - Math.min(1, Math.abs(ny) * 1.6), streak = vnoise(x * 5.1 + nz * 3, y * 0.45, z * 5.1 + nx * 3, s5) * 0.6 + vnoise(x * 13, y * 1.1, z * 13, s2) * 0.4;
     const stained = stain * steep * Math.min(1, Math.max(0, (streak + 0.15) * 2.4));
-    for (let c = 0; c < 3; c++) out[c] = (dark[c] + (light[c] - dark[c]) * k) * gain * (1 - 0.4 * stained);
+    for (let c = 0; c < 3; c++) out[c] = (dark[c] + (light[c] - dark[c]) * k) * gain * (1 - 0.55 * stained);
     let rough = 0.88 - 0.1 * (k - 0.5) - 0.12 * stained;
     if (speckle > 0) {
       // (the cells lie askew, along neither beds nor joints: the same turn the broken faces' lattice has)

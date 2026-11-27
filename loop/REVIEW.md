@@ -13,6 +13,21 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-27 · **After "Sandstone wall" (T-306): the sandstone reworked against the Wingate photograph. The gate passes (1,131 checks). The M3 gate stays open.**
+
+  **What the photograph showed me was wrong:** the wall was a stack of beds a metre and a half thick with a ledge at each, small scars, and a pale orange. The photographed wall is massive: almost no bedding shows on it, its face is broad smooth panels bounded by long curving cracks, it is a deep red, and dark streaks run down it.
+  **What changed** (recipes only, apart from one number: stains are now darker at full strength, 55% where they were 40%, which changes every rock that has stains a little):
+  - *Thick beds and wide joints* (beds 3.6 m, joints 4.4 m), so one piece is a few great panels, and the scars on its face are two to three times as broad.
+  - *A deeper red* (`#a8563a` over `#5a2e22`), fainter banding, staining at full strength.
+  - *Cracks that run long and curve* (more `persist` and `wander`), opened as far as they go.
+  - `canyon-wall` is larger: 14 m wide, 12 m tall. `canyon-kit` is 9 m tall (it was 7) and 4.5 m deep (3), in the same rock.
+  - *Nothing falls out of the kit's pieces* (`loss` 0), and its relief is lower.
+  **Two things that went wrong on the way,** both seen in pictures and fixed: with blocks this large, a fallen block left a gap right through the row; and scars this broad cut holes and arches through the thin parts of a piece. The kit is thicker and its scars a little shallower for that reason.
+  **What the pictures show** (`loop/shots/review-m3.png`, first three rows): the wall is one face of broad, shallow scallops with dark streaks down it and a long crack curving up the middle. In a row the kit is a continuous wall 40 m long. Differences from the photograph that I can see: the photographed wall is far larger and sheerer; its panels are flatter and their edges sharper, with flakes standing half detached and deep dark slots, where ours are rounded scallops with hairline cracks; its streaks are fewer, longer and blacker; its top is thinner-bedded and broken, and ours is not.
+  **On the test slope** the kit's rows leave more bare ground between them than the old kit did, most of it under the cap row. The pieces are deeper now and the rows are spaced by depth; I have not retuned that.
+  **Not changed:** the sandstone boulder, the great block, the house block and the cobble keep the old paler sandstone, so they no longer match the wall. Say if they should follow it.
+  **Numbers:** the kit's pieces are 2.6 to 3.0 MB of 3.5 (they were up to 3.5) and build in 12 to 15 s of 25; the wall is 2.8 MB.
+
 - 2026-11-27 · **After "Basalt columns" (T-305): the basalt reworked against its photographs. The gate passes (1,131 checks). The M3 gate stays open.**
 
   **What the photographs showed me was wrong:** I had made every column end at its own height all the way back, so the wall stepped up like a pyramid. In both photographs a basalt cliff is a colonnade: columns run its whole height, slender and close-packed, and end about level.
@@ -259,6 +274,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On which kind of rock next: "Sandstone wall". Done as T-306: see "For the owner".
 - 2026-11-27 · On which kind of rock to work on first beside its photograph: "Basalt columns". Done as T-305: see "For the owner".
 - 2026-11-27 · On fetching the seventeen listed photographs: "Yes, scaled down". Fetched.
 - 2026-11-27 · At the M3 gate: "List photos first". Listed in `docs/REFERENCE-CANDIDATES.md`; nothing fetched.
