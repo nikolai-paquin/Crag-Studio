@@ -10,7 +10,7 @@ An open-source WebGL generator for rock (boulders, cliff faces, outcrops, cave w
 - `apps/studio` — the editor and test bench. Reads the packages from source. Scripts drive it through `window.cragStudio`.
 - `apps/bench` — the canyon bench (`npm run bench`, port 5214): Terrain's first canyon drawn by Terrain's own renderer, read from its folder, with pieces stood on it by `stand()`. The only place that reads a neighbour; for judging only, never built or depended on.
 - `rocks/<kind>/<id>/recipe.json` — one folder per rock. Format: `docs/RECIPE.md`.
-- `scripts/gate.mjs` — the gate. `loop/` — the agent loop's files.
+- `scripts/gate.mjs` — the gate. `scripts/look.mjs <folder> <id,id>` — pictures of rocks by themselves, for looking at a change. `loop/` — the agent loop's files.
 - Read-only neighbours, never written to: Foliage (`~/Foliage Generator`), Terrain (`~/World Builder | Terrian builder`), Natural Textures (`~/Web Texture Studio Texture.io`).
 
 ## Commands

@@ -11,6 +11,18 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-26 · **After "Closer, keep going" (T-109). The gate passes (295 checks). The M1 gate stays open.**
+
+  **What changed** (`packages/core/src/mass.ts`):
+  - *The wall's ends* turn back into the hill over the last fifth of its width, one end further than the other, so a piece ends in a rounded nose and not a sawn end.
+  - *Ledges* no longer run the whole length of the face: a soft bed's recess comes and goes along it.
+  - *Scars* are set at different depths, so they come in different sizes.
+  - *Slivers:* a boulder's block whose middle a cut has taken away now goes whole.
+  **What the pictures show** (`loop/shots/t109/`): the wall is a mass with three tops, its left and right sides curving back, a long leaning crack down the middle, ledge lines that stop part way along. The spur on the great block and the fin on the cobble are gone; the block has one small flap left low on its back.
+  **Not done:** the review sheet's canyon viewpoints. I tried twice to aim them at pieces that stand clear of the ground and both came out worse (views of bare ground), so the old viewpoints are back. What I learned: many of the 400 pieces are sunk out of sight under the relief Terrain draws on steep ground, which is the subject of `docs/TERRAIN-ASK-RELIEF.md`. Until that is settled, the studio and walking the bench yourself are the judges.
+  **New:** `node scripts/look.mjs <folder> <id,id> [turns]` draws rocks by themselves from several sides (it is how the pictures above were made).
+  **Numbers:** wall GLB 3.26 MB of 3.5, build 11.1 s of 25; every other budget with more room than that.
+
 - 2026-11-26 · **After your note "they are too rectangular, still looks like weathered brick" (T-108). The gate passes (295 checks). The M1 gate stays open.**
 
   **What was wrong:** the model itself. A piece was whole box-shaped blocks, kept or lost, with upright joints at near right angles; rounding their edges only made weathered brick. The boulder was one such box with eight corners cut.
