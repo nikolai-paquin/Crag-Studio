@@ -38,7 +38,7 @@ for (const part of kit) {
   const all = await exporter.exportGLB(rock, input, options);
   writeFileSync(join(resolve(out), `${name}.glb`), all.glb);
   console.log(`  wrote ${join(out, `${name}.glb`)} (${kb(all.glb.length)})`);
-  listed.push({ name: part.name, file: `${name}.glb`, role: part.turned ? 'nose' : 'wall', at: part.at, min: piece.bounds.min.map((v) => +v.toFixed(3)), max: piece.bounds.max.map((v) => +v.toFixed(3)) });
+  listed.push({ name: part.name, file: `${name}.glb`, role: part.role, at: part.at, min: piece.bounds.min.map((v) => +v.toFixed(3)), max: piece.bounds.max.map((v) => +v.toFixed(3)) });
   if (separate) for (const { level } of all.levels) {
     const one = await exporter.exportGLB(rock, input, { ...options, levels: [level] });
     writeFileSync(join(resolve(out), `${name}_LOD${level}.glb`), one.glb);
@@ -48,7 +48,7 @@ for (const part of kit) {
 if (command === 'export' && kit.length > 1) {
   // kit.json: what each piece is and how the pieces stand together (docs/EXPORT.md, "A kit").
   const about = { generator: 'crag', id: recipe.id, width: recipe.form.width, height: recipe.form.height, depth: recipe.form.depth, bury: recipe.form.bury,
-    joins: 'Walls stand in a row along x, each a width from the last, faces along +z. In the order listed they are cut side by side from one rock and join exactly; in any other order two walls meet at a joint and want about a tenth of a width of overlap. A nose ends a row or stands by itself. Stand every piece of a row at the same height and the beds run through.',
+    joins: 'Walls stand in a row along x, each a width from the last, faces along +z. In the order listed they are cut side by side from one rock and join exactly; in any other order two walls meet at a joint and want about a tenth of a width of overlap. A cap is a wall for the rim of a face: stand it lower, its brow just above the ground behind, and its top goes under that ground at its back. A nose ends a row or stands by itself. A corner, a half-round buttress, stands where a face bends outward. Stand every piece of a row at the same height and the beds run through.',
     pieces: listed };
   writeFileSync(join(resolve(out), 'kit.json'), JSON.stringify(about, null, 2));
   console.log(`  wrote ${join(out, 'kit.json')}`);

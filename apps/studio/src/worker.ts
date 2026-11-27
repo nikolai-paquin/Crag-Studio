@@ -23,10 +23,11 @@ scope.onmessage = async (e) => {
     const rock = build(recipe, { quality, piece: row || piece === '*' ? undefined : piece });
     const reply: BuildReply = { id, rock, ms: performance.now() - started };
     if (row) {
-      // (walls where they were cut from the formation, so each joins the next; the nose against the last wall's end)
+      // (walls and the cap where they were cut from the formation, so each joins the next; the nose against the
+      // cap's end; the corner by itself, a little apart)
       reply.others = kit.slice(1).map((k) => build(recipe, { quality, piece: k.name }));
-      const walls = kit.filter((k) => !k.turned), width = normalise(recipe).form.width;
-      reply.places = kit.map((k) => (k.turned ? walls[walls.length - 1].at + 0.94 * width : k.at));
+      const joined = kit.filter((k) => !k.turned), width = normalise(recipe).form.width, end = joined[joined.length - 1].at;
+      reply.places = kit.map((k) => (k.role === 'corner' ? end + 2.6 * width : k.turned ? end + 0.94 * width : k.at));
     }
     const transfer: Transferable[] = [];
     if (quality === 'full') {

@@ -94,11 +94,11 @@ describe('build at the ends of the sliders', () => {
 
   describe('a kit', () => {
     const one = defaults('cliff'), kit = { ...one, id: 'kit', form: { ...one.form, variants: 3 } } as Recipe;
-    it('is one piece for a boulder or a cliff of one variant, and walls and a nose for more', () => {
+    it('is one piece for a boulder or a cliff of one variant; walls, a cap, a nose and a corner for more', () => {
       expect(kitOf(normalise(defaults('boulder'))).map((k) => k.name)).toEqual(['piece']);
       expect(kitOf(one).map((k) => k.name)).toEqual(['piece']);
-      expect(kitOf(kit).map((k) => `${k.name} ${k.at} ${k.turned}`)).toEqual(['wall-a 0 false', 'wall-b 10 false', 'wall-c 20 false', 'nose 40 true']);
-      expect(() => build(kit, { quality: 'preview', piece: 'cap' })).toThrow(/no piece called "cap"/);
+      expect(kitOf(kit).map((k) => `${k.name} ${k.at} ${k.turned} ${k.role}`)).toEqual(['wall-a 0 false wall', 'wall-b 10 false wall', 'wall-c 20 false wall', 'cap 30 false cap', 'nose 50 true nose', 'corner 70 true corner']);
+      expect(() => build(kit, { quality: 'preview', piece: 'arch' })).toThrow(/no piece called "arch"/);
     });
     it('builds every piece closed, named after the recipe, and a piece the same bytes twice', () => {
       for (const k of kitOf(kit)) {
@@ -116,7 +116,20 @@ describe('build at the ends of the sliders', () => {
       // (a wall keeps its full depth to its very ends: a nose, whose ends turn back, is no deeper at its middle)
       const nose = build(kit, { quality: 'preview', piece: 'nose' }).pieces[0].levels[0].positions, wall = build(kit, { quality: 'preview', piece: 'wall-a' }).pieces[0].levels[0].positions;
       const frontNear = (p: Float32Array, x0: number, x1: number) => { let z = -Infinity; for (let i = 0; i < p.length; i += 3) if (p[i] >= x0 && p[i] <= x1 && p[i + 1] > 1 && p[i + 1] < 5) z = Math.max(z, p[i + 2]); return z; };
-      expect(frontNear(wall, 3.5, 4.5)).toBeGreaterThan(frontNear(nose, 3.5, 4.5) + 0.5);
+      expect(frontNear(wall, 4.2, 4.9)).toBeGreaterThan(frontNear(nose, 4.2, 4.9) + 0.5);
+    });
+    it('gives a cap whose top falls away behind its brow, and a corner whose face goes round', () => {
+      const of = (piece: string) => build(kit, { quality: 'preview', piece }).pieces[0].levels[0].positions;
+      const top = (p: Float32Array, z0: number, z1: number) => { let y = -Infinity; for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i]) < 3 && p[i + 2] >= z0 && p[i + 2] <= z1) y = Math.max(y, p[i + 1]); return y; };
+      // (near its back a cap's top is well below a wall's)
+      expect(top(of('wall-a'), -2.6, -2) - top(of('cap'), -2.6, -2)).toBeGreaterThan(0.4);
+      // (a corner's face near its ends stands metres further back than a wall's, and its body is deeper)
+      const front = (p: Float32Array, x0: number, x1: number) => { let z = -Infinity; for (let i = 0; i < p.length; i += 3) if (p[i] >= x0 && p[i] <= x1 && p[i + 1] > 1 && p[i + 1] < 4) z = Math.max(z, p[i + 2]); return z; };
+      expect(front(of('wall-a'), 4.2, 4.9) - front(of('corner'), 4.2, 4.9)).toBeGreaterThan(1);
+      let back = 0;
+      const c = of('corner');
+      for (let i = 2; i < c.length; i += 3) back = Math.min(back, c[i]);
+      expect(back).toBeLessThan(-4.5);
     });
   });
 });

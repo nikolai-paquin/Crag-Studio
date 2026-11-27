@@ -9,3 +9,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-26 · T-109 · main session (no subagent) · pass · gate passed, 295 checks · "closer, keep going": wall ends turned into the hill, ledges that come and go, scars of several sizes, slivers removed; canyon viewpoints tried twice and put back
 2026-11-26 · T-201 to T-205 · main session (no subagent) · pass · gate passed, 439 checks · M2 first pass: kits, rows along a face, talus, the test slope; corners, caps and the foot blend left out; review gate opened
 2026-11-26 · T-206 · main session (no subagent) · pass · gate passed, 439 checks · owner: "cover it fully": rows spaced by a cover rule, a steep face is rock top to bottom
+2026-11-27 · T-207 · main session (no subagent) · pass · gate passed, 527 checks · owner: "corners and caps": a cap and a corner in every kit, stood along rims and at outward bends; kit foot 2 m to 1.5 m after two pieces went over the GLB budget

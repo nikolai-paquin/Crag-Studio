@@ -30,7 +30,7 @@ Fields are added when the milestone that makes them do something arrives. The fu
 | `depth` | 0.1 to 12 m (1.3); cliff 1 to 6 m (3) | How far it runs front to back. A cliff's face is at z = 0 looking along +z; its depth runs back into the hill. |
 | `bury` | 0 to 3 m (0.15, 0.6) | How far it reaches below the ground line, at least. |
 | `batter` | cliff only, 0 to 30° (5) | How far the face leans back from upright. |
-| `variants` | cliff only, 1 to 4 (1) | How many different wall pieces the recipe gives. With more than one it is a kit: see "A kit" below. |
+| `variants` | cliff only, 1 to 4 (1) | How many different wall pieces the recipe gives. With more than one it is a kit (the walls, a cap, a nose and a corner): see "A kit" below. |
 | `relief` | cliff only, 0 to 1 (0.7) | How much the face stands forward and back: broad swells, pillars between joints that stand forward or back of their neighbours, and tops at different heights. |
 
 A boulder's largest dimension sets its size class, which sets the budgets: under 1 m a **stone**, under 4 m a **boulder**, otherwise a **block**. A cliff piece is always budgeted as a **cliff**.
@@ -82,6 +82,8 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 A cliff recipe with `variants` above 1 gives several pieces, all cut from one rock (the same beds, at the same heights, in the same colours):
 
 - **Walls** (`wall-a`, `wall-b`, ...), cut side by side along the formation. In that order each joins the next exactly; in any other order two walls meet at a joint. A wall's ends are joint faces, made to stand against a neighbour.
+- **A cap**, cut next along from the last wall (so it joins that wall exactly). It is a wall for the rim of a face: its brow is rounder, and its top falls away behind the brow by 0.3 of its height, so that stood a little lower than a wall its back goes under the ground behind and the rim runs into the land.
 - **A nose**, cut from further along, whose two ends turn back into the hill. It ends a row or stands by itself.
+- **A corner**, a half-round buttress: its face goes round a half-ellipse in plan and its body is deeper than a wall's. It stands where a face bends outward, whichever way the bend goes.
 
-Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. For steep ground give a kit a deep `bury` (2 m, say), so that no foot is left hanging where the slope falls away in front of it.
+Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. For steep ground give a kit a deeper `bury` (the canyon kit has 1.5 m), so that no foot is left hanging where the slope falls away in front of it. A deeper foot costs bytes: at 2 m two of that kit's pieces went over the GLB budget.

@@ -5,12 +5,22 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 ## Decisions waiting on the owner
 
 - **The M2 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **What M2 left out**, each wanting your yes or no before it is built: corner and cap pieces of their own; the foot blend (the land's ground faded onto the rock at the ground line).
+- **What M2 left out**, wanting your yes or no before it is built: the foot blend (the land's ground faded onto the rock at the ground line).
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo. Until it is, pieces in Terrain's canyon are mostly hidden under its own relief and cannot be judged there.
 - **Reference photographs.** Still none listed or fetched. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-27 · **After "Corners and caps" (T-207). The gate passes (527 checks). The M2 gate stays open.**
+
+  **What was built:** a kit is now five pieces: its walls, a cap, a nose and a corner.
+  - *The cap* is a wall for the rim of a face. Its brow is rounder and its top falls away behind the brow, so stood lower than a wall (its brow a tenth of its height above the ground behind, where a wall's is a third) its back goes under the ground and the rim runs into the land. `stand()` puts caps wherever no piece stands above.
+  - *The corner* is a half-round buttress, deeper than a wall, its face going round a half-ellipse in plan. `stand()` puts one where the face bends outward by 35 degrees or more from the piece before to the piece after. One piece serves bends either way. An inward bend is still two walls crossing, which makes the re-entrant by itself.
+  **What the pictures show** (`loop/shots/review-m2.png`): on the test slope the skyline is now a low, uneven rim only just above the flat ground behind it, where before it was a row of flat-topped tops standing a third of a piece high. Round masses stand at the two outward bends. In the row in the studio the cap joins wall-b with no visible seam; the corner by itself is a drum-shaped tower. On the slope there are more small gaps of bare ground between pieces than in the last sheet, most of them under the cap row.
+  **A budget I hit, and what I did:** with the 2 m buried foot I gave the kit last round, the cap came to 3,598.7 KB and the nose to 3,591.0 KB against the cliff's 3,584. I did not touch the budget or the picture quality. I measured: a 1.5 m foot brings every piece under (the largest, the cap, is 3,472 KB) and on the test slope still leaves no foot hanging. The kit's recipe now has `bury` 1.5. That was my setting to change; say if you want the deeper foot and a different answer to the bytes.
+  **A mistake of mine:** while the gate ran I tried to set a timed wake-up. You have said no scheduled tasks; the app refused it and nothing was scheduled.
+  **Not done:** the foot blend; a studio control for choosing one kit piece; judging in Terrain's canyon (waits on `docs/TERRAIN-ASK-RELIEF.md`). The gate now takes about fifteen minutes.
 
 - 2026-11-26 · **After "Cover it fully" (T-206). The gate passes (439 checks). The M2 gate stays open.**
 
@@ -166,6 +176,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-26 · On which of M2's left-out parts to build next: "Corners and caps". Done as T-207: see "For the owner".
 - 2026-11-26 · On M2's question, rock top to bottom or bands on a steep slope: "Cover it fully". Done as T-206: see "For the owner".
 - 2026-11-26 · After T-109, on whether the stone is right enough to move on from M1's look: "Good, move on". M1's gate closed; M2 begun on `loop/m2`.
 - 2026-11-26 · Of the wall and the boulder after T-107: "No they are too rectangular, still looks like weathered brick". Worked on as T-108: see the entry of the same date under "For the owner".

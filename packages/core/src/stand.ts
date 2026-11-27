@@ -34,8 +34,9 @@ export interface Land {
 
 /** A piece that can be stood: its id and its size as built, metres. */
 export interface StandPiece { id: string; kind: 'boulder' | 'cliff'; width: number; height: number; depth: number;
-  /** A cliff piece of a kit: a wall, to stand in a row, or a nose, to end one (a wall if not given). */
-  role?: 'wall' | 'nose';
+  /** A cliff piece of a kit: a wall, to stand in a row; a cap, a wall for the rim of a face; a nose, to end a row; a
+   * corner, for an outward bend (a wall if not given). */
+  role?: 'wall' | 'cap' | 'nose' | 'corner';
   /** A cliff piece only: how far it reaches below its ground line, metres (0.5 if not given). */
   bury?: number }
 
@@ -69,7 +70,8 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
   const out: Standing[] = [], cell = land.extent / (land.size - 1), half = land.extent / 2, around = options.around;
   const inReach = (x: number, z: number) => !around || hyp(x - around.x, z - around.z) <= around.radius;
   const boulder = pieces.find((p) => p.kind === 'boulder');
-  const walls = pieces.filter((p) => p.kind === 'cliff' && p.role !== 'nose'), nose = pieces.find((p) => p.kind === 'cliff' && p.role === 'nose');
+  const cliffs = pieces.filter((p) => p.kind === 'cliff'), walls = cliffs.filter((p) => !p.role || p.role === 'wall');
+  const nose = cliffs.find((p) => p.role === 'nose'), cap = cliffs.find((p) => p.role === 'cap'), cornerPiece = cliffs.find((p) => p.role === 'corner');
   if (boulder) {
     const least = options.smallest ?? 0.8, shape = boulder.height / boulder.width;
     for (let r = 0; r + 6 < land.rocks.length; r += 7) {
@@ -138,15 +140,28 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       // run through from piece to piece; where the ground steps by more, so does the row.
       // (and no higher than its own buried part can reach the ground half a depth in front of it, where its face
       // comes down: a piece's foot is never left hanging over a steep slope. A kit for steep ground wants a deep foot.)
-      const need = row.map((p) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * D * 0.5, p.z + p.dz * D * 0.5) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - 0.67 * H));
+      // Which piece stands at each place. A row's two ends are noses. Where the face bends outward by 35 degrees or
+      // more from the piece before to the piece after, a corner. Along the rim of a face (no piece standing
+      // above the place within two depths up the slope), a cap. Otherwise the walls take turns, in the kit's order.
+      const chosen = row.map((p, i) => {
+        if (nose && (i === 0 || i === row.length - 1)) return nose;
+        if (cornerPiece && i > 0 && i < row.length - 1) {
+          const a = row[i - 1], b = row[i + 1], cosine = a.dx * b.dx + a.dz * b.dz;
+          // (outward: the faces either side look apart, the later one more toward the row's own onward direction)
+          if (cosine < 0.82 && (b.dx - a.dx) * p.dz - (b.dz - a.dz) * p.dx > 0) return cornerPiece;
+        }
+        if (cap && !placed.some((q) => { const ox = q.x - p.x, oz = q.z - p.z, up = -(ox * p.dx + oz * p.dz); return q.h > p.h + 1 && up > 0 && up < 2 * D && Math.abs(-ox * p.dz + oz * p.dx) < 0.6 * W; })) return cap;
+        return walls[(i + r) % walls.length];
+      });
+      // (a cap stands lower than a wall: its brow a tenth of its height above the ground behind, not a third)
+      const need = row.map((p, i) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * D * 0.5, p.z + p.dz * D * 0.5) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - (chosen[i] === cap ? 0.9 : 0.67) * H));
       const y = need.slice();
       for (let i = 0, from = 0; i <= row.length; i++) {
         const low = Math.min(...need.slice(from, i + 1));
         if (i === row.length || Math.max(...need.slice(from, i + 1)) - low > 1.2) { const level = Math.min(...need.slice(from, i)); for (let k = from; k < i; k++) y[k] = level; from = i; }
       }
-      // (a row's two ends are noses, where the kit has one; between them the walls take turns, in the kit's order)
       row.forEach((p, i) => {
-        const end = nose && (i === 0 || i === row.length - 1), piece = end ? nose : walls[(i + r) % walls.length];
+        const piece = chosen[i];
         out.push({ piece: piece.id, kind: 'cliff', x: p.x, y: y[i], z: p.z, turn: Math.atan2(p.dx, p.dz), scale: [1, 1, 1], row: r });
         // Talus: what has fallen from the piece lies below it, more of it near the foot, small stones far outnumbering
         // large (their sizes by a power law, as broken rock's are: D. L. Turcotte, "Fractals and fragmentation",

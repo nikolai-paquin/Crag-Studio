@@ -33,7 +33,8 @@ export interface Form { width: number; height: number; depth: number; bury: numb
   /** A cliff piece only: how far its face leans back, degrees, and how much it stands forward and back in broad swells. */
   batter?: number; relief?: number;
   /** A cliff only: how many different wall pieces the recipe gives. With more than one it is a kit: the walls, whose
-   * ends are joints made to stand against a neighbour, and a nose, whose ends turn back into the hill. */
+   * ends are joints made to stand against a neighbour, a cap for the rim of a face, a nose whose ends turn back into
+   * the hill, and a corner for an outward bend. */
   variants?: number }
 /** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
  * (their spacings, the angle between the sets, how irregular). Lengths in metres, angles in degrees. */
@@ -167,14 +168,18 @@ export const mapSize = (size: SizeClass, level: number) => (level >= 3 ? Math.mi
 
 /** One piece of a recipe's kit: its name, where its middle lies along the formation (metres), and whether its ends
  * turn back into the hill (a piece to stand by itself or end a row) or are joints (a piece to stand in a row). */
-export interface KitPiece { name: string; at: number; turned: boolean }
+export interface KitPiece { name: string; at: number; turned: boolean;
+  /** What the piece is for: a wall stands in a row; a cap is a wall for the rim of a face, its top rounding over and
+   * falling back into the ground behind; a nose ends a row; a corner is a half-round buttress for an outward bend. */
+  role: 'wall' | 'cap' | 'nose' | 'corner' }
 
 /** The pieces a recipe gives. A boulder, or a cliff of one variant, is one piece called "piece". A cliff of several
- * is its walls ("wall-a", "wall-b", ...), cut side by side from the formation so each joins the next exactly, and
- * a "nose" cut from further along. */
+ * is a kit: its walls ("wall-a", "wall-b", ...), cut side by side from the formation so each joins the next exactly,
+ * a "cap", a "nose" and a "corner". */
 export function kitOf(r: Recipe): KitPiece[] {
   const n = r.kind === 'cliff' ? Math.round(r.form.variants ?? 1) : 1;
-  if (n <= 1) return [{ name: 'piece', at: 0, turned: true }];
-  const walls = Array.from({ length: n }, (_, i) => ({ name: `wall-${'abcd'[i]}`, at: i * r.form.width, turned: false }));
-  return [...walls, { name: 'nose', at: (n + 1) * r.form.width, turned: true }];
+  if (n <= 1) return [{ name: 'piece', at: 0, turned: true, role: 'nose' }];
+  const W = r.form.width, walls = Array.from({ length: n }, (_, i): KitPiece => ({ name: `wall-${'abcd'[i]}`, at: i * W, turned: false, role: 'wall' }));
+  // (the cap is cut next along from the last wall, so it joins that wall exactly; the nose and the corner further on)
+  return [...walls, { name: 'cap', at: n * W, turned: false, role: 'cap' }, { name: 'nose', at: (n + 2) * W, turned: true, role: 'nose' }, { name: 'corner', at: (n + 4) * W, turned: true, role: 'corner' }];
 }

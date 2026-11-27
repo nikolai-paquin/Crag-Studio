@@ -73,7 +73,10 @@ export interface Mass {
     top: number; drop: number;
     /** Where the piece's middle lies along the formation, half the piece's width, the length of each end over which the face turns back into the hill, and how far
      * back it has gone by the very end (0 for a piece whose ends are joints, made to stand against a neighbour), metres. */
-    mid: number; half: number; turn: number; fall: number } | null;
+    mid: number; half: number; turn: number; fall: number;
+    /** A corner: how far back its half-round face goes at its ends (0 for other pieces). A cap: how far its top
+     * falls from brow to back (0 for others). And the piece's depth. Metres. */
+    round: number; sink: number; deep: number } | null;
   /** The piece's flat underside: no rock below this height (a little under its bury depth). */
   base: number;
   /** How far each family's planes wander from flat, metres. */
@@ -100,7 +103,7 @@ export function frontAt(face: NonNullable<Mass['face']>, x: number, y: number): 
 }
 
 /** Builds the mass for a recipe: its three plane families and which blocks are rock. */
-export function createMass(r: Recipe, seed: number, window: { at: number; turned: boolean } = { at: 0, turned: true }): Mass {
+export function createMass(r: Recipe, seed: number, window: { at: number; turned: boolean; role?: 'wall' | 'cap' | 'nose' | 'corner' } = { at: 0, turned: true }): Mass {
   // (a cliff piece is a window on a formation that runs on along x: `at` is where the window's middle lies along
   // it. Two pieces of one recipe at different places are cut from the same rock, so its beds run through both.)
   const X0 = r.kind === 'cliff' ? window.at : 0;
@@ -131,12 +134,15 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
   // does on a massive sandstone wall: the joints of the first set split it into pillars, each with a rounded front,
   // standing a little forward or back of its neighbours and ending at its own height, with a cleft where two meet;
   // and the softer beds stand back as rounded recesses under the harder ones.
-  const relief = form.relief ?? 0;
+  const relief = form.relief ?? 0, corner = cliff && window.role === 'corner';
   const face = cliff ? { batter: sin((form.batter ?? 0) * RAD) / cos((form.batter ?? 0) * RAD), swell: relief * 0.55 * Math.max(fabric.jointA, fabric.jointB), seed: (seed ^ 0x4cf5ad43) | 0,
     step: relief * 0.3 * fabric.jointA, bulge: relief * 0.07, ledge: r.weather.recess * Math.min(0.9, 0.5 * fabric.beds), top: form.height, drop: relief * 0.25 * form.height,
-    mid: X0, half: hx, turn: Math.min(0.22 * form.width, form.depth), fall: window.turned ? 0.8 * form.depth : 0 } : null;
+    mid: X0, half: hx, turn: Math.min(0.22 * form.width, form.depth), fall: window.turned ? 0.8 * form.depth : 0,
+    // (a corner's face goes round a half-ellipse in plan, as far back as half its width or a depth and a half; a cap's
+    // top falls by 0.3 of its height from its brow to its back)
+    round: corner ? Math.min(hx, 1.5 * form.depth) : 0, sink: window.role === 'cap' ? 0.3 * form.height : 0, deep: form.depth } : null;
   // (the blocks kept reach forward of everything the face can do)
-  const z0 = cliff ? -form.depth : -form.depth / 2, z1 = face ? 1.7 * face.swell + 1.4 * face.step + 1.6 * face.bulge * fabric.jointA + 0.3 : form.depth / 2, hz = form.depth / 2;
+  const z0 = cliff ? -(corner ? Math.max(form.depth, Math.min(hx, 1.5 * form.depth) + 1.5) : form.depth) : -form.depth / 2, z1 = face ? 1.7 * face.swell + 1.4 * face.step + 1.6 * face.bulge * fabric.jointA + 0.3 : form.depth / 2, hz = form.depth / 2;
   const lo: [number, number, number] = [0, 0, 0], dim: [number, number, number] = [0, 0, 0];
   const planes = [] as unknown as [Float64Array, Float64Array, Float64Array];
   let thin = Infinity;
@@ -434,7 +440,7 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
   // and a recess does not run the whole length of the face: it comes and goes along it)
   const soft = (i: number, x: number) => { const run = 0.5 + 1.3 * vnoise(x / 3.5, i * 1.7, 2.2, seedP); return (1 - hard[i]) * (1 - hard[i]) * (run < 0 ? 0 : run > 1 ? 1 : run); };
   const endA = 0.6 + 0.8 * unit1(1, seedT), endB = 0.6 + 0.8 * unit1(2, seedT);
-  const blend = Math.max(0.06, 0.07 * f1.s), lip = Math.max(0.04, 0.06 * f0.s), brow = face ? Math.max(fillet, 0.1 * Math.min(f1.s, 0.3 * face.top)) : 0;
+  const blend = Math.max(0.06, 0.07 * f1.s), lip = Math.max(0.04, 0.06 * f0.s), brow = face ? Math.max(fillet, (face.sink > 0 ? 0.3 : 0.1) * Math.min(f1.s, 0.3 * face.top)) : 0;
   // (a pillar's stand changes slowly up its height; its top is a share of the most a top may drop)
   const standOf = (k: number, y: number) => face!.step * 1.4 * vnoise(k * 5.37 + 0.31, y / 5, 7.7, seedP);
   const dropOf = (k: number) => face!.drop * unit1(k, seedT);
@@ -515,9 +521,13 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
       // (toward each end the face turns back into the hill, one end further than the other: a piece seen by itself,
       // or the last of a row, ends in a rounded nose, not a sawn end)
       const fromMid = x - face.mid, past = (fromMid < 0 ? -fromMid : fromMid) - (face.half - face.turn), e = past > 0 ? past / face.turn : 0;
-      const front = frontAt(face, x, y) + stand + face.bulge * wide * (q - 0.5) - face.ledge * back - face.fall * e * e * (fromMid < 0 ? endA : endB);
+      let front = frontAt(face, x, y) + stand + face.bulge * wide * (q - 0.5) - face.ledge * back;
+      if (face.round > 0) { const u2 = (fromMid * fromMid) / (face.half * face.half); front -= face.round * (u2 < 1 ? 1 - Math.sqrt(1 - u2) : 1 + 4 * (u2 - 1)); }
+      else front -= face.fall * e * e * (fromMid < 0 ? endA : endB);
       // (the pillar's top, lower toward its joints, meets its front in a rounded brow)
-      const ahead = z - front, over1 = y - (face.top - drop - 0.6 * face.bulge * wide * (1 - q) - face.drop * 0.5 * (1 + vnoise(x / 2.3, z / 1.9, 3.3, seedT))), apart = ahead > over1 ? ahead - over1 : over1 - ahead;
+      // (a cap's top falls away behind its brow, so its back goes under the ground it is stood in)
+      const behind = face.sink > 0 ? (front - z) / face.deep : 0, sunk = behind > 0 ? face.sink * (behind < 1.3 ? behind * behind : 1.69) : 0;
+      const ahead = z - front, over1 = y - (face.top - drop - sunk - 0.6 * face.bulge * wide * (1 - q) - face.drop * 0.5 * (1 + vnoise(x / 2.3, z / 1.9, 3.3, seedT))), apart = ahead > over1 ? ahead - over1 : over1 - ahead;
       const cut = (ahead > over1 ? ahead : over1) + (apart < brow ? ((brow - apart) * (brow - apart)) / (4 * brow) : 0), gapTo = cut > v ? cut - v : v - cut;
       v = (cut > v ? cut : v) + (gapTo < fillet ? ((fillet - gapTo) * (fillet - gapTo)) / (4 * fillet) : 0);
     }

@@ -68,6 +68,22 @@ describe('stand', () => {
       for (let i = 1; i < row.length; i++) { expect(row[i].y).toBeCloseTo(row[0].y, 6); expect(Math.hypot(row[i].x - row[i - 1].x, row[i].z - row[i - 1].z)).toBeCloseTo(0.94 * 9, 1); }
     }
   });
+  it('stands a cap along the rim of a face and a corner where the face bends outward', () => {
+    // A round hill 30 m high whose side is cliff all round: every piece's neighbours face apart.
+    const n = 161, hill: Land = { size: n, extent: 160, height: new Float32Array(n * n), cliff: new Uint8Array(n * n), rocks: new Float32Array(0) };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.hypot(i - 80, j - 80); hill.height[j * n + i] = d < 14 ? 30 : d > 34 ? 0 : (30 * (34 - d)) / 20; if (d > 15.5 && d < 32.5) hill.cliff[j * n + i] = 255; }
+    const kit: StandPiece[] = [{ id: 'a', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'c', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'cap' }, { id: 'n', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'nose' }, { id: 'k', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'corner' }];
+    const stood = stand(hill, kit), plain = stand(hill, [kit[0], kit[2]]);
+    expect(stood.length).toBe(plain.length);
+    // (round a hill this small every bend is outward and sharp: corners at most places but the rows' ends)
+    expect(stood.filter((s) => s.piece === 'k').length).toBeGreaterThan(0.5 * stood.length);
+    // (on the long straight slope of the first land nothing bends: no corner, caps along the top row only, standing lower)
+    const straight = stand(land, kit), caps = straight.filter((s) => s.piece === 'c');
+    expect(straight.some((s) => s.piece === 'k')).toBe(false);
+    expect(caps.length).toBeGreaterThan(30);
+    expect(new Set(caps.map((s) => s.row)).size).toBe(1);
+    for (const s of caps) expect(s.y + 0.9 * 7).toBeLessThanOrEqual(heightAt(land, s.x - 3.5 * 0.8, s.z) + 1e-3);
+  });
   it('scatters fallen rock below the pieces when asked, the same every time, mostly small', () => {
     const none = stand(land, pieces).filter((s) => s.kind === 'boulder').length, some = stand(land, pieces, { talus: 0.6 }).filter((s) => s.kind === 'boulder');
     expect(none).toBe(2);

@@ -40,7 +40,7 @@ async function main() {
   const rocks = await Promise.all(parts.map(buildPiece));
   const pieces: StandPiece[] = rocks.map((r, i) => {
     const b = r.pieces[0].bounds, { source, part } = parts[i];
-    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, role: part.turned && kitOf(source).length > 1 ? 'nose' : 'wall' }
+    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, role: kitOf(source).length > 1 ? part.role : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
   const stood = stand(land, pieces, { talus: params.has('talus') ? Number(params.get('talus')) : 0.6 });
