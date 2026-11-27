@@ -67,7 +67,9 @@ export interface Surface { colour: string; colourDark: string; tintVary: number;
   /** How much smoother than plain stone the surface is, as slate's cleaved faces are. */
   sheen?: number;
   /** How pitted the surface is with small hollows, as limestone and vesicular basalt are. */
-  pits?: number }
+  pits?: number;
+  /** How much lichen grows on the rock: patches and streaks of yellow-green and pale grey, more on faces than in hollows. */
+  lichen?: number }
 
 export interface Recipe {
   version: number; id: string; name: string; kind: Kind; seed: number;
@@ -79,7 +81,7 @@ export const int = (key: string, min: number, max: number, def: number): FieldSp
 export const colour = (key: string, def: string): FieldSpec => ({ key, type: 'colour', default: def });
 
 const SURFACE = [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35), num('bands', 0, 1, 0.5), num('stain', 0, 1, 0.5),
-  num('speckle', 0, 1, 0), num('sheen', 0, 1, 0), num('pits', 0, 1, 0)];
+  num('speckle', 0, 1, 0), num('sheen', 0, 1, 0), num('pits', 0, 1, 0), num('lichen', 0, 1, 0)];
 const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   // A boulder: one fallen block or a few, its corners broken and worn.
   boulder: {

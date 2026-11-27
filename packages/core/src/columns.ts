@@ -9,8 +9,10 @@
 // columnar jointing", Proceedings of the National Academy of Sciences, 2009). The distance from a place to the wall
 // between two columns is its distance to the plane halfway between their two points.
 //
-// Each column stands or does not, and ends at a height of its own, so the piece is columns of unequal height: tops
-// stepping up from the foot of a face in benches, a ragged crown, and here and there a column gone from the face.
+// Each column stands or does not, and ends at a height of its own. A cliff is a colonnade: most columns run its whole
+// height and end within a little of each other, some along the front are broken off low and stand as stubs at its
+// foot, one in six has lost its top, and here and there one is gone from the face. (So the owner's reference
+// photographs show it, 2026-11-27; a first version stepped every column, and came out a pyramid.)
 // Columns break across at cross joints, which show as cracks round each column at its own heights.
 import { type V, RAD, cos, hyp, norm, rotate, sin } from './kit';
 import { type HeldField, createScars, frontOutline } from './mass';
@@ -47,13 +49,12 @@ export function createColumns(r: Recipe, seed: number, window: { at: number; tur
   const hx = form.width / 2, hz = form.depth / 2, top = form.height, base = -(form.bury + Math.max(0.02, 0.03 * form.height));
   const relief = form.relief ?? 0.5, sway = 0.12 * (fabric.wander ?? 0) * S;
   // A column's point, in the columns' frame (u along a1, v along a2), from its place (i, j) in the honeycomb.
-  const siteU = (i: number, j: number) => (i + 0.5 * j + (unit3(i, j, 1, s1) - 0.5) * 0.6 * vary) * S;
-  const siteV = (i: number, j: number) => (j * RISE + (unit3(i, j, 2, s1) - 0.5) * 0.6 * vary) * S;
+  const siteU = (i: number, j: number) => (i + 0.5 * j + (unit3(i, j, 1, s1) - 0.5) * 0.7 * vary) * S;
+  const siteV = (i: number, j: number) => (j * RISE + (unit3(i, j, 2, s1) - 0.5) * 0.7 * vary) * S;
   // Where a column's point is in the world at ground level, and so whether the column stands and how high. A
   // cliff's columns stand behind its front line (the same wandering line a cliff of blocks is carved to) and, for a
-  // piece that stands by itself, within its width, the front turning back at the ends. For some way behind the front
-  // their tops step up in benches; further back they end near the piece's full height, each a little differently. A
-  // boulder is a knob of columns, tallest in the middle. One column in a dozen near the face is gone altogether.
+  // piece that stands by itself, within its width, the front turning back at the ends.
+  // A boulder is a knob of columns, tallest in the middle. One column in a dozen near the face is gone altogether.
   const memo = new Map<number, number>();
   const topOf = (i: number, j: number): number => {
     const key = (i + 32768) * 65536 + (j + 32768), known = memo.get(key);
@@ -64,8 +65,12 @@ export function createColumns(r: Recipe, seed: number, window: { at: number; tur
       const fromMid = x - X0, past = Math.abs(fromMid) - (hx - Math.min(0.22 * form.width, form.depth)), e = past > 0 ? past / Math.min(0.22 * form.width, form.depth) : 0;
       const front = frontOutline(s4, relief * 0.55 * 2, x) - (window.turned ? 0.8 * form.depth * e * e : 0), behind = (front - z) / S;
       if (Math.abs(fromMid) <= hx + 0.5 * S && z >= -form.depth && behind > 0 && !(behind < 3 && unit3(i, j, 3, s2) < 0.08)) {
-        const bench = behind < 4.5 ? Math.min(1, (0.22 + 0.2 * Math.floor(behind * 0.8 + 1.6 * unit3(i, j, 4, s2)))) : 1;
-        t = top * bench * (1 - 0.16 * relief * unit3(i, j, 5, s2)) - 0.12 * relief * top * (0.5 + 0.5 * vnoise(x / 2.6, z / 2.2, 0.7, s3));
+        // (most columns run the face's whole height and end within a little of each other, as a colonnade's do;
+        // of those along the front, two in five are broken off low, as stubs at its foot; and one in six anywhere
+        // has lost its top)
+        const lot = unit3(i, j, 4, s2), stub = behind < 1.7 && lot < 0.4, topless = !stub && lot > 0.82;
+        const share = stub ? 0.1 + 0.45 * unit3(i, j, 8, s2) : topless ? 0.72 + 0.22 * unit3(i, j, 8, s2) : 1 - 0.1 * relief * unit3(i, j, 5, s2);
+        t = top * share - 0.12 * relief * top * (0.5 + 0.5 * vnoise(x / 2.6, z / 2.2, 0.7, s3));
       }
     } else {
       const q = (x / hx) * (x / hx) + (z / hz) * (z / hz);

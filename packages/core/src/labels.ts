@@ -33,6 +33,7 @@ const UI: Record<string, Ui> = {
   pits: { label: 'Pitting', step: 0.01, help: 'How pitted the surface is with small hollows, as limestone and bubbly basalt are.' },
   columns: { label: 'Column width', step: 0.01, unit: 'm', help: 'For columnar rock (basalt): how wide its columns are. 0 is rock without columns. With columns, bed thickness is how far apart they break across, dip tilts them, and the joint sets are not used.' },
   columnVary: { label: 'Column variation', step: 0.01, help: 'How far from a perfect honeycomb the columns are.' },
+  lichen: { label: 'Lichen', step: 0.01, help: 'How much lichen grows on the rock: patches and streaks of yellow-green and pale grey.' },
   loss: { label: 'Loss', step: 0.01, help: 'The share of outer blocks that have fallen away.' },
   depth_break: { label: 'Loss depth', step: 1, help: 'How many blocks deep the loss may reach.' },
   rough: { label: 'Roughness', step: 0.01, help: 'How rough a broken face is.' },

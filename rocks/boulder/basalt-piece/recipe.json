@@ -1,0 +1,6 @@
+{ "version": 1, "id": "basalt-piece", "name": "Basalt piece", "kind": "boulder", "seed": 8,
+  "form": { "width": 1.5, "height": 0.6, "depth": 0.7, "bury": 0.08 },
+  "fabric": { "beds": 0.55, "bedVary": 0.2, "dip": 0, "jointA": 3, "jointB": 1.4, "wander": 0.1, "lean": 0 },
+  "break": { "rough": 0.12, "chips": 7, "chipDepth": 0.3 },
+  "weather": { "round": 0.1, "open": 0.2, "recess": 0 },
+  "surface": { "colour": "#6a655f", "colourDark": "#34312e", "tintVary": 0.15, "bands": 0, "stain": 0.1, "pits": 0.2, "lichen": 0.35 } }

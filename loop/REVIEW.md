@@ -13,6 +13,18 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-27 · **After "Basalt columns" (T-305): the basalt reworked against its photographs. The gate passes (1,131 checks). The M3 gate stays open.**
+
+  **What the photographs showed me was wrong:** I had made every column end at its own height all the way back, so the wall stepped up like a pyramid. In both photographs a basalt cliff is a colonnade: columns run its whole height, slender and close-packed, and end about level.
+  **What changed:**
+  - *The wall is a colonnade.* Most columns run the full height and end within a little of each other; along the front two in five are broken off low and stand as stubs; one in six has lost its top. The wall is 10 m tall now (it was 7) with columns 0.65 m wide (0.8), so a column is about fifteen times as tall as it is wide where it was nine.
+  - *Lichen* (`surface.lichen`, new): ragged streaks of dull yellow-green and pale grey drawn out down the rock. The plan had lichen in M5; the photographs made it the most obvious thing missing, so a first version is here. It is on the knob and the fallen piece too.
+  - *A fallen piece* (`rocks/boulder/basalt-piece`): an angular grey block 1.5 m long, for the talus. It is an ordinary block, not a true many-sided length of column.
+  - *Columns are less regular* (more variation in width).
+  **What the pictures show** (`loop/shots/review-m3.png`, rows five to eight): beside the Devils Postpile photograph the wall is now the same kind of thing, a face of slender columns with a ragged crown, streaked with yellow-green. Differences I can see: the photographed columns are still taller and more slender, lean and curve a little together, and are paler grey on their faces; the photograph's talus is a deep pile of column lengths, many-sided in section, and ours is a scatter of small plain blocks. Stood on the test slope the wall makes tiers of colonnade down the whole face, with one notch of bare ground near the right.
+  **Budgets:** my first settings for the reworked wall came to 4.3 MB of 3.5. It fits now (3,329 KB) at columns of 0.65 m where I had drawn 0.5, with smoother faces, narrower cracks and a little less lichen and pitting. Its lowest level of detail keeps 0.897 of its outline against 0.88 required, which is close.
+  **Not done:** true many-sided fallen column lengths; columns that lean and curve together; the blocky jumble that lies above the columns in the second photograph; a basalt kit (it is one wall piece).
+
 - 2026-11-27 · **Reference photographs fetched and put beside the M3 sheet. The M3 gate stays open.**
 
   **Downloaded, on your go-ahead:** seventeen JPEGs from Wikimedia Commons, each tagged CC0 there, 15.6 MB in all (I had estimated 9: Commons served the wide ones at 1,920 pixels, not 1,600, and the upright ones are tall). They are in `reference/` (git-ignored) and each is in `PROVENANCE.json`. Nothing else was downloaded.
@@ -247,6 +259,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On which kind of rock to work on first beside its photograph: "Basalt columns". Done as T-305: see "For the owner".
 - 2026-11-27 · On fetching the seventeen listed photographs: "Yes, scaled down". Fetched.
 - 2026-11-27 · At the M3 gate: "List photos first". Listed in `docs/REFERENCE-CANDIDATES.md`; nothing fetched.
 - 2026-11-27 · "Start M3". M3 begun on `loop/m3`.

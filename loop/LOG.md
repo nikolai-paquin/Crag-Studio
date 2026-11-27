@@ -16,3 +16,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-27 · T-301 to T-304 · main session (no subagent) · pass · gate passed, 1075 checks · M3 first pass: columnar basalt, speckle, sheen, pits, solution; nine recipes; review gate opened
 2026-11-27 · reference photographs · main session · listed, not fetched · seventeen CC0 candidates from Wikimedia Commons in docs/REFERENCE-CANDIDATES.md; waits on the owner's go-ahead
 2026-11-27 · reference photographs · main session · fetched on the owner's go-ahead · seventeen CC0 JPEGs from Wikimedia Commons, 15.6 MB, in reference/ and PROVENANCE.json; M3 sheet redrawn with them
+2026-11-27 · T-305 · main session (no subagent) · pass · gate passed, 1131 checks · owner: "basalt columns": the wall reworked as a colonnade against the photographs, lichen, a fallen piece

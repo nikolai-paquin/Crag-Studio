@@ -81,6 +81,7 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 | `stain` | 0 to 1 (0.5) | How much dark staining runs down the steep faces. |
 | `speckle` | 0 to 1 (0) | How speckled with crystals the rock is, as granite is: dark and pale grains. They are drawn no smaller than about two and a half texels of the piece's maps, so on a large piece they are larger than life. |
 | `sheen` | 0 to 1 (0) | How much smoother than plain stone the surface is, as slate's cleaved faces are. |
+| `lichen` | 0 to 1 (0) | How much lichen grows on the rock: ragged streaks of dull yellow-green and pale grey, drawn out down the rock. |
 | `pits` | 0 to 1 (0) | How pitted the surface is with small hollows, in patches, as limestone and bubbly basalt are. |
 
 ## A kit
@@ -102,7 +103,7 @@ There is no "kind of rock" field: a kind is a set of values, and the recipes in 
 |---|---|---|
 | Sandstone | The defaults: level beds, two joint sets, bands and stains, warm colours. | `sandstone-boulder`, `canyon-wall`, `canyon-kit`, `house-block` |
 | Granite | Thick beds standing in for sheeting, wide joints near square, `round` 1, no `recess`, no `bands`, `speckle`. | `granite-boulder`, `granite-wall` |
-| Basalt | `columns`: the rock is a honeycomb of columns, each ending at its own height, stepping up in benches behind a cliff's front; dark, a little pitted. | `basalt-knob` (an outcrop 4.6 m across: with fewer columns its lowest level of detail could not keep its shape), `basalt-wall` |
+| Basalt | `columns`: the rock is a honeycomb of columns. A cliff is a colonnade: most columns run its whole height, some along the front are broken off low, a few have lost their tops. A boulder is a knob stepping up to its middle. Dark, `lichen`, a little pitted. | `basalt-wall` (10 m), `basalt-knob` (an outcrop 4.6 m across: smaller, its lowest level of detail could not keep its shape), `basalt-piece` (a fallen length of column, an ordinary block, for the talus) |
 | Slate | Thin beds (0.28 m, standing for packets of cleavage) at a `dip` of 72 degrees, `recess` high so the plates stand unevenly, little rounding, `sheen`, blue-grey. | `slate-wall` |
 | Limestone | Thick beds, `solution` (clefts and runnels), `pits`, `recess`, pale grey. | `limestone-block`, `limestone-wall` |
 

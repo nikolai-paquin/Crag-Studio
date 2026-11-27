@@ -145,11 +145,15 @@ describe('kinds of rock', () => {
       // (its faces: the columns' tops, square to their axis, and their sides, near the six ways a honeycomb's face)
       expect(a.facts.planes.length).toBe(4);
       expect(flatShare(level, a.facts.planes, 20)).toBeGreaterThan(0.6);
-      // (tops at many heights: the upward-facing surface is spread over at least a third of the piece's height)
+      // (tops at more than one height. A boulder is a knob, stepping up to its middle: its tops are spread over a
+      // third of its height or more. A cliff is a colonnade: most of its tops are within a fifth of its height of
+      // each other, near its full height, with some stubs far below.)
       const P = level.positions, N = level.normals, heights: number[] = [];
       for (let i = 0; i < P.length; i += 3) if (N[i + 1] > 0.9 && P[i + 1] > 0.1) heights.push(P[i + 1]);
       heights.sort((x, y) => x - y);
-      expect(heights[Math.floor(heights.length * 0.95)] - heights[Math.floor(heights.length * 0.05)]).toBeGreaterThan(0.33 * base.form.height);
+      const at = (share: number) => heights[Math.floor((heights.length - 1) * share)];
+      if (base.kind === 'boulder') expect(at(0.95) - at(0.05)).toBeGreaterThan(0.33 * base.form.height);
+      else { expect(at(0.95) - at(0.4)).toBeLessThan(0.22 * base.form.height); expect(at(0.5)).toBeGreaterThan(0.7 * base.form.height); expect(at(0.02)).toBeLessThan(0.6 * base.form.height); }
     }
   });
   it('changes with column width and variation, and is unlike the same recipe without columns', () => {
@@ -159,7 +163,7 @@ describe('kinds of rock', () => {
   });
   it('takes the new fields of the surface and the weather, each changing what is built, and refuses them out of range', () => {
     const plain = fingerprint(build(cliff));
-    for (const extra of [{ surface: { ...cliff.surface, speckle: 0.8 } }, { surface: { ...cliff.surface, sheen: 0.8 } }, { surface: { ...cliff.surface, pits: 0.8 } }, { weather: { ...cliff.weather, solution: 0.8 } }]) {
+    for (const extra of [{ surface: { ...cliff.surface, speckle: 0.8 } }, { surface: { ...cliff.surface, sheen: 0.8 } }, { surface: { ...cliff.surface, pits: 0.8 } }, { surface: { ...cliff.surface, lichen: 0.8 } }, { weather: { ...cliff.weather, solution: 0.8 } }]) {
       const r = { ...cliff, ...extra } as Recipe;
       expect(validate(r)).toEqual([]);
       expect(fingerprint(build(r)), JSON.stringify(extra)).not.toBe(plain);
