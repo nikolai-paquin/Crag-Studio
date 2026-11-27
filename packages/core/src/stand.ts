@@ -9,8 +9,8 @@
 // the last so neighbours overlap. A kit's walls take turns along a row and its nose ends it. A slope is not a wall,
 // so a piece is sunk until only its upper third stands above the ground behind it: what shows is a riser somewhat
 // taller than the slope climbs over the piece's depth, and a ledge on top. Neighbours stand at one height where the
-// ground allows, so the kit's beds run through. Rows stand a piece's depth apart up the slope, so a tall face is
-// covered by rows stepping up it.
+// ground allows, so the kit's beds run through. Rows are close enough up the slope that a steep face is rock from
+// top to bottom, each row's foot behind the top of the one below; a gentler slope is stepped with ledges.
 //
 // Talus, when asked for, is boulders scattered below each piece.
 //
@@ -93,19 +93,23 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       return l < 1e-6 ? null : [dx / l, dz / l];
     };
     const reach = Math.ceil(Math.max(1.5 * D, 0.7 * W) / (cell / 2));
-    interface Station { x: number; z: number; dx: number; dz: number }
+    interface Station { x: number; z: number; dx: number; dz: number; h: number }
     const placed: Station[] = [], most = options.most ?? 400, rows: Station[][] = [];
-    // (a row is begun only a full depth clear of the others; once begun it may come a little nearer them, so that a
-    // bend in the face does not end it)
-    const taken = (x: number, z: number, near = 1) => placed.some((p) => { const ox = x - p.x, oz = z - p.z; return Math.abs(-ox * p.dz + oz * p.dx) < 0.8 * near * W && Math.abs(ox * p.dx + oz * p.dz) < near * D; });
+    // A place is covered when a piece already stands near it along the face and, up or down the slope, both nearer
+    // than three quarters of a piece's depth and less than 0.6 of its height above or below. Rows are begun at the
+    // highest place not covered, so on a steep face they come 0.6 of a height apart and each row's foot is hidden
+    // behind the top of the row below: the face is rock from top to bottom. On a gentler slope the depth rule
+    // bites first and the rows step down it as ledges. (Once begun, a row gives way only to a piece very near it.)
+    const covered = (x: number, z: number, h: number, near = 1) => placed.some((p) => { const ox = x - p.x, oz = z - p.z; return Math.abs(-ox * p.dz + oz * p.dx) < 0.6 * near * W && Math.abs(ox * p.dx + oz * p.dz) < 0.75 * near * D && Math.abs(h - p.h) < 0.6 * near * H; });
     const cells: number[] = [];
     for (let j = 2; j < s - 2; j++) for (let i = 2; i < s - 2; i++) if (land.cliff[j * s + i] >= 128 && inReach(i * cell - half, j * cell - half)) cells.push(j * s + i);
     cells.sort((a, b) => land.cliff[b] - land.cliff[a] || land.height[b] - land.height[a] || a - b);
     for (const c of cells) {
       if (placed.length >= most) break;
       const x = (c % s) * cell - half, z = Math.floor(c / s) * cell - half, fall = fallAt(x, z);
-      if (!fall || taken(x, z)) continue;
-      const first: Station = { x, z, dx: fall[0], dz: fall[1] }, row = [first], level = heightAt(land, x, z);
+      const level = heightAt(land, x, z);
+      if (!fall || covered(x, z, level)) continue;
+      const first: Station = { x, z, dx: fall[0], dz: fall[1], h: level }, row = [first];
       placed.push(first);
       for (const way of [1, -1]) {
         for (let at = first; placed.length < most;) {
@@ -119,8 +123,9 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
             if (off < best) { best = off; bestO = o; }
           }
           const nx = px + at.dx * bestO, nz = pz + at.dz * bestO, f = best <= 0.45 * H && inReach(nx, nz) ? fallAt(nx, nz) : null;
-          if (!f || f[0] * at.dx + f[1] * at.dz < 0.3 || taken(nx, nz, 0.7)) break;
-          at = { x: nx, z: nz, dx: f[0], dz: f[1] };
+          const h = heightAt(land, nx, nz);
+          if (!f || f[0] * at.dx + f[1] * at.dz < 0.3 || covered(nx, nz, h, 0.5)) break;
+          at = { x: nx, z: nz, dx: f[0], dz: f[1], h };
           placed.push(at);
           if (way > 0) row.push(at); else row.unshift(at);
         }

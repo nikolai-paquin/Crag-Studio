@@ -8,3 +8,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-26 · T-108 · main session (no subagent) · pass · gate passed, 295 checks · owner's note "too rectangular, weathered brick": broken faces (scars), many-sided boulder, pillars and leaning joints on the wall; flat-face floor 50% to 20% (my number, flagged)
 2026-11-26 · T-109 · main session (no subagent) · pass · gate passed, 295 checks · "closer, keep going": wall ends turned into the hill, ledges that come and go, scars of several sizes, slivers removed; canyon viewpoints tried twice and put back
 2026-11-26 · T-201 to T-205 · main session (no subagent) · pass · gate passed, 439 checks · M2 first pass: kits, rows along a face, talus, the test slope; corners, caps and the foot blend left out; review gate opened
+2026-11-26 · T-206 · main session (no subagent) · pass · gate passed, 439 checks · owner: "cover it fully": rows spaced by a cover rule, a steep face is rock top to bottom

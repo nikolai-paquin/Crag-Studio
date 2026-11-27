@@ -5,12 +5,19 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 ## Decisions waiting on the owner
 
 - **The M2 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **What M2 left out**, each wanting your yes or no before it is built: corner and cap pieces of their own; the foot blend (the land's ground faded onto the rock at the ground line); whether a steep slope should be covered wholly by rock or, as now, banded with it.
+- **What M2 left out**, each wanting your yes or no before it is built: corner and cap pieces of their own; the foot blend (the land's ground faded onto the rock at the ground line).
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo. Until it is, pieces in Terrain's canyon are mostly hidden under its own relief and cannot be judged there.
 - **Reference photographs.** Still none listed or fetched. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-26 · **After "Cover it fully" (T-206). The gate passes (439 checks). The M2 gate stays open.**
+
+  **What changed** (`packages/core/src/stand.ts`): rows are now spaced by a cover rule. A place counts as covered when a piece stands near it along the face and, up or down the slope, both within three quarters of a piece's depth and within 0.6 of its height. Rows begin at the highest place not covered, so on a steep face each row's foot sits behind the top of the row below. On a gentler slope the depth rule bites first and the rows step down it as ledges. A row no longer ends because another row is near.
+  **What the pictures show** (`loop/shots/review-m2.png`): on the test slope, 78 pieces in 5 full rows, each running the whole length of the face round both bends. The face is rock from its top edge to its foot. Bare ground shows through in a few small gaps between pieces, and along the foot the bottom row ends in scallops with ground between them. The same three pieces come round often enough to be recognised.
+  **Cost:** the test slope went from 45 pieces to 78. Terrain's first canyon will want several times the 400 pieces the bench stands now; the bench still draws each piece as its own object.
+  **Not done** (unchanged from the M2 entry below): corner and cap pieces, the foot blend, a studio control for one kit piece, judging in Terrain's canyon.
 
 - 2026-11-26 · **M2, the cliff kit: a first pass, at its review gate. The gate passes (439 checks). Branch `loop/m2`.**
 
@@ -159,6 +166,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-26 · On M2's question, rock top to bottom or bands on a steep slope: "Cover it fully". Done as T-206: see "For the owner".
 - 2026-11-26 · After T-109, on whether the stone is right enough to move on from M1's look: "Good, move on". M1's gate closed; M2 begun on `loop/m2`.
 - 2026-11-26 · Of the wall and the boulder after T-107: "No they are too rectangular, still looks like weathered brick". Worked on as T-108: see the entry of the same date under "For the owner".
 - 2026-11-25 · "Give the pieces the land's lighting in the bench." Done: see the entry of the same date under "For the owner".

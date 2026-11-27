@@ -15,6 +15,7 @@ Nothing is queued until the M2 review. Left out of M2 and waiting on the owner's
 - T-202 · feature/normal · The studio's "Whole kit" view and `createKit()` · `apps/studio`, `packages/three` · the kit's pieces draw in a row
 - T-203 · stand/hard · Rows along a face: level, from the top down, walls taking turns, noses at the ends, neighbours at one height, feet on the ground · `packages/core/src/stand.ts` · unit tests on a made-up land
 - T-204 · stand/normal · Talus: fallen stones below each piece, sizes by a power law · `packages/core/src/stand.ts` · unit test
+- T-206 · stand/normal · A steep face covered top to bottom: rows spaced by a cover rule · `packages/core/src/stand.ts` · unit test; 5 full rows on the test slope
 - T-205 · feature/normal · The test slope and the picture scripts · `apps/studio/slope.html`, `scripts/look.mjs`, `scripts/slope.mjs` · pictures in `loop/shots/slope/`
 - T-107 to T-109 · fabric/hard · After the owner's notes on M1: the land's shadow on pieces, broken faces, a many-sided boulder, pillars, leaning joints, turned ends · `packages/core/src/mass.ts` · the owner: "Good, move on"
 - T-101 · fabric/hard · Weathering works on the outer shape, not on every block: rounded outer edges, joints as cracks, soft beds weathered back, broken corners · `packages/core/src/mass.ts` · every level closed; the block no longer builds as separate rounded bricks
