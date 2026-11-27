@@ -1,4 +1,5 @@
 { "version": 1, "id": "block", "name": "Block", "kind": "boulder", "seed": 7,
   "fabric": { "beds": 0.3, "jointA": 0.5, "jointB": 0.6 },
   "break": { "loss": 0.5 },
-  "weather": { "round": 0.6 } }
+  "weather": { "round": 0.6 },
+  "surface": { "colour": "#a8563a", "colourDark": "#5a2e22", "tintVary": 0.2, "bands": 0.25, "stain": 1 } }

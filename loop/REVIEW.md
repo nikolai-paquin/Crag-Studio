@@ -13,6 +13,13 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-27 · **After "Yes, match them" (T-307): the sandstone boulders are in the wall's rock. The gate passes (1,131 checks). The M3 gate stays open.**
+
+  The sandstone boulder, the great block, the house block, the cobble and the block now have the wall's colours, banding and staining (deep red over dark red-brown, faint bands, stains at full strength). Their shapes are untouched; only their colour and roughness maps changed. The fallen stones at the foot of the kit on the test slope are the sandstone boulder, so they match the wall now too.
+  **What the pictures show** (`loop/shots/review-m3.png`, rows four and five): both boulders are the wall's deep red with darker streaks down their steep sides.
+  **Numbers:** all five are within their GLB budgets (the largest, the house block, 2,765 KB of 3,072).
+  **Still as noted before:** the kit's rows on the test slope leave bare ground between them, most of it under the cap row.
+
 - 2026-11-27 · **After "Sandstone wall" (T-306): the sandstone reworked against the Wingate photograph. The gate passes (1,131 checks). The M3 gate stays open.**
 
   **What the photograph showed me was wrong:** the wall was a stack of beds a metre and a half thick with a ledge at each, small scars, and a pale orange. The photographed wall is massive: almost no bedding shows on it, its face is broad smooth panels bounded by long curving cracks, it is a deep red, and dark streaks run down it.
@@ -274,6 +281,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On whether the sandstone boulders should follow the wall's new rock: "Yes, match them". Done as T-307.
 - 2026-11-27 · On which kind of rock next: "Sandstone wall". Done as T-306: see "For the owner".
 - 2026-11-27 · On which kind of rock to work on first beside its photograph: "Basalt columns". Done as T-305: see "For the owner".
 - 2026-11-27 · On fetching the seventeen listed photographs: "Yes, scaled down". Fetched.

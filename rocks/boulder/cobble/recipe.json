@@ -1,4 +1,5 @@
 { "version": 1, "id": "cobble", "name": "Cobble", "kind": "boulder", "seed": 3,
   "form": { "width": 0.45, "height": 0.28, "depth": 0.36, "bury": 0.04 },
   "fabric": { "beds": 0.09, "jointA": 0.5, "jointB": 0.6, "dip": 12 },
-  "weather": { "round": 0.8, "open": 0.2 } }
+  "weather": { "round": 0.8, "open": 0.2 },
+  "surface": { "colour": "#a8563a", "colourDark": "#5a2e22", "tintVary": 0.2, "bands": 0.25, "stain": 1 } }
