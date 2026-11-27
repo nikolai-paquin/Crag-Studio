@@ -11,6 +11,24 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-27 · **After your four picks: close the gaps, less repetition, cleaner foot and ends, studio piece picker (T-209). The gate passes (571 checks). The M2 gate stays open.**
+
+  **Close the gaps.** Rows stand closer: a place is covered within half a piece's depth and 0.4 of its height (was three quarters and 0.6), and pieces along a row are nine tenths of a width apart (was 0.94).
+  **Cleaner foot and ends.**
+  - A row is now always laid along the very foot of a face first, whatever the face's height; before, the lowest row landed wherever the spacing happened to put it.
+  - The pieces of that foot row stand deeper, so their buried part reaches the ground nearly a whole depth in front of them.
+  - Fallen stones lie at the foot of a face only. Before, each row had its own, and those part way up were inside the rock below.
+  - A nose or a corner on the rim now stands as low as the caps beside it.
+  **Less repetition.** The canyon kit has a third wall. With `vary` (on in the test slope and the bench), which wall stands where is by lot, never the same twice running, and each piece is turned up to six degrees and made up to 8% wider or narrower and up to 12% deeper. Never taller or shorter: that would put its beds out of line.
+  **Studio piece picker.** View has a Piece menu: the first piece, the whole kit in a row, or any one piece by name. I drove it in a browser: choosing Nose shows the nose; choosing a wall this kit does not have leaves the view where it was and says so.
+  **What the pictures show** (`loop/shots/review-m2.png`, second tile, before above and after below): after, the face is denser, with a few small gaps of bare ground left where before there were many; the rim is a low, even line level with the flat ground, where before some pieces stood up above it; the foot row's pieces go into the ground. The lower edge of the face is still scalloped, and a strip of bare slope about a metre high remains under it, because the made-up land marks the lowest twelfth of its slope as not cliff. I can still pick out repeats of the same wall, less often than before.
+  **A wrong turn on the way:** my first version of these changes left the lower third of the face bare, because the tighter spacing moved the lowest row up the slope. I caught it in the picture, and the fix is the foot row laid first.
+  **Cost, and a limit you should know about:**
+  - The test slope takes 90 pieces now (it was 78, and 45 before "cover it fully").
+  - `stand()` stops at 400 cliff pieces unless told otherwise, and the bench still uses that. At this spacing 400 covers much less of Terrain's canyon than before; on my straight test land it stops part way down the slope. Raising it is a question of what the bench can draw, since it still draws every piece as its own object. I have left it at 400 and not measured the bench.
+  - Six kit pieces, each under budget (the largest, wall-c, is 3,500 KB of 3,584 and builds in 18 s of 25). The gate takes about eighteen minutes.
+  **Not done:** judging in Terrain's canyon (waits on `docs/TERRAIN-ASK-RELIEF.md`); the foot blend there is still undrawn.
+
 - 2026-11-27 · **After "Build foot blend" (T-208). The gate passes (527 checks). The M2 gate stays open.**
 
   **What was built** (`packages/three/src/foot.ts`, `createFoot()`): where a stood piece meets the land, the land's ground is faded onto the rock, in its colour and its roughness. Nothing is drawn in front of the rock and nothing is cut away.
@@ -186,6 +204,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On what to change before M2 closes, all four offered: "Close the gaps, Less repetition, Cleaner foot and ends, Studio piece picker". Done as T-209: see "For the owner".
 - 2026-11-27 · On what to build next: "Build foot blend". Done as T-208: see "For the owner".
 - 2026-11-26 · On which of M2's left-out parts to build next: "Corners and caps". Done as T-207: see "For the owner".
 - 2026-11-26 · On M2's question, rock top to bottom or bands on a steep slope: "Cover it fully". Done as T-206: see "For the owner".

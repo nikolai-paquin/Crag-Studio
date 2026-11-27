@@ -4,8 +4,9 @@
 
 - Cliff kits: `form.variants` gives walls cut side by side from one formation, a cap for the rim of a face, a nose, and a corner for outward bends. Each piece is built, checked and exported by itself; `crag export` writes one GLB a piece and `kit.json`.
 - `stand()` lays cliff pieces in level rows along a face, from the top down, walls taking turns, caps along the rim, corners at outward bends and a nose at each end, neighbours at one height, close enough that a steep face is rock from top to bottom; fallen stones below (`talus`).
+- After review (2026-11-27): rows closer, so fewer gaps; a row always at the very foot of a face, standing deeper; talus at the foot only; `vary`, so pieces differ as stood; the canyon kit has three walls; the studio's Piece menu.
 - The foot blend (`createFoot()` in `@crag/three`): the land's ground faded onto each stood piece where it meets the land.
-- The studio's "Whole kit" view (the pieces in a row), and a test slope (`slope.html`). `scripts/look.mjs` and `scripts/slope.mjs` take pictures of both.
+- The studio's Piece menu (the first piece, the whole kit in a row, or any one piece), and a test slope (`slope.html`). `scripts/look.mjs` and `scripts/slope.mjs` take pictures of both.
 
 ## M1, a boulder and a cliff piece in the first canyon (2026-11-25)
 

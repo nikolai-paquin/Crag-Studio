@@ -1,2 +1,2 @@
 { "version": 1, "id": "canyon-kit", "name": "Canyon kit", "kind": "cliff", "seed": 5,
-  "form": { "variants": 2, "bury": 1.5 } }
+  "form": { "variants": 3, "bury": 1.5 } }

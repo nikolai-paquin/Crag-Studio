@@ -11,3 +11,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-26 · T-206 · main session (no subagent) · pass · gate passed, 439 checks · owner: "cover it fully": rows spaced by a cover rule, a steep face is rock top to bottom
 2026-11-27 · T-207 · main session (no subagent) · pass · gate passed, 527 checks · owner: "corners and caps": a cap and a corner in every kit, stood along rims and at outward bends; kit foot 2 m to 1.5 m after two pieces went over the GLB budget
 2026-11-27 · T-208 · main session (no subagent) · pass · gate passed, 527 checks · owner: "build foot blend": the land's ground faded onto stood pieces at the land's own ground line; not drawn in Terrain's canyon
+2026-11-27 · T-209 · main session (no subagent) · pass · gate passed, 571 checks · owner's four picks: rows closer, a foot row laid first and standing deeper, talus at the foot, vary, a third wall, the studio's Piece menu

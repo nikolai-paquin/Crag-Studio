@@ -38,6 +38,8 @@ const fileOf = (id: string) => entries.find((r) => r.id === id);
 const params = new URLSearchParams(location.search);
 const shot = params.has('shot');
 const LEVELS = ['auto', '0', '1', '2', '3'] as const;
+/** What the Piece menu offers: the first piece, the whole kit in a row, or any piece a kit can have. */
+const PIECES = ['first', 'row', 'wall-a', 'wall-b', 'wall-c', 'wall-d', 'cap', 'nose', 'corner'] as const;
 const view = {
   light: (LIGHTINGS as readonly string[]).includes(params.get('light') ?? '') ? (params.get('light') as Lighting) : 'studio' as Lighting,
   level: (LEVELS as readonly string[]).includes(params.get('level') ?? '') ? params.get('level')! : shot ? '0' : 'auto',
@@ -166,8 +168,8 @@ const inspector = createInspector($('panel'), {
   reset: () => { const f = fileOf(work.id); if (f) change((r) => Object.assign(r, structuredClone(f)), ''); },
   setSeed: (n) => change((r) => { r.seed = n; }, 'seed'),
   view: {
-    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get kit() { return view.kit; }, get whole() { return view.whole; },
-    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setKit: (v) => setKit(v),
+    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get piece() { return view.kit ? 'row' : view.piece || 'first'; }, pieces: PIECES, get whole() { return view.whole; },
+    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setPiece: (v) => pickPiece(v),
   },
 });
 function change(edit: (r: Recipe) => void, key: string) {
@@ -185,6 +187,11 @@ function setLight(l: Lighting) { view.light = l; stage?.setLighting(l); inspecto
 function setLevel(l: string) { view.level = l; object?.setLevel(l === 'auto' ? 'auto' : Number(l)); inspector.sync(work); address(); stage?.render(); label(); }
 function setShow(s: Show) { view.show = s; if (object && full) object.setShow(s); inspector.sync(work); address(); stage?.render(); }
 function setWhole(on: boolean) { view.whole = on; stage?.setGroundCut(!on); inspector.sync(work); address(); }
+function pickPiece(v: string) {
+  if (v === 'row') return setKit(true);
+  if (v !== 'first' && !kitOf(normalise(work)).some((k) => k.name === v)) { toast(`This rock has no piece called "${v}".`); inspector.sync(work); return; }
+  setKit(false, v === 'first' ? '' : v);
+}
 /** Shows every piece of the recipe's kit in a row, or one piece (the first, or the one named). */
 function setKit(on: boolean, piece = '') { view.kit = on; view.piece = on ? '' : piece; fresh = true; inspector.sync(work); address(); rebuild(true); }
 function setWire(on: boolean) { view.wire = on; object?.setWireframe(on); inspector.sync(work); address(); stage?.render(); }

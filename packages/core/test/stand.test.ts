@@ -36,12 +36,13 @@ describe('stand', () => {
       expect(w.turn).toBeCloseTo(Math.PI / 2, 2);
       expect(w.y + 0.67 * 7).toBeLessThanOrEqual(heightAt(land, w.x - 3.5 * 0.8, w.z) + 1e-3);
       expect(w.y).toBeLessThanOrEqual(heightAt(land, w.x, w.z) + 1e-6);
+      expect(w.scale).toEqual([1, 1, 1]);
     }
-    // (no two nearer each other than: 0.6 of a width along the face, or three quarters of a depth up the slope,
-    // or 0.6 of a height in the ground's height; along a row they are 0.94 of a width apart)
+    // (no two nearer each other than: 0.6 of a width along the face, or half a depth up the slope,
+    // or 0.4 of a height in the ground's height; along a row they are 0.9 of a width apart)
     for (let a = 0; a < walls.length; a++) for (let b = a + 1; b < walls.length; b++) {
       const rise = Math.abs(heightAt(land, walls[a].x, walls[a].z) - heightAt(land, walls[b].x, walls[b].z));
-      expect(Math.abs(walls[a].z - walls[b].z) >= 0.6 * 9 - 1e-6 || Math.abs(walls[a].x - walls[b].x) >= 0.75 * 3.5 - 1e-6 || rise >= 0.6 * 7 - 1e-6).toBe(true);
+      expect(Math.abs(walls[a].z - walls[b].z) >= 0.6 * 9 - 1e-6 || Math.abs(walls[a].x - walls[b].x) >= 0.5 * 3.5 - 1e-6 || rise >= 0.4 * 7 - 1e-6).toBe(true);
     }
     // (and the slope is covered from top to bottom: rows at five heights or more down its 31 m)
     expect(new Set(walls.map((w) => w.row)).size).toBeGreaterThanOrEqual(5);
@@ -64,8 +65,11 @@ describe('stand', () => {
       expect(row[row.length - 1].piece).toBe('n');
       const inner = row.slice(1, -1).map((w) => w.piece);
       expect(inner.every((p, i) => p !== 'n' && (i === 0 || p !== inner[i - 1]))).toBe(true);
-      // (this slope is the same all along, so a whole row stands at one height, and a little under a width apart)
-      for (let i = 1; i < row.length; i++) { expect(row[i].y).toBeCloseTo(row[0].y, 6); expect(Math.hypot(row[i].x - row[i - 1].x, row[i].z - row[i - 1].z)).toBeCloseTo(0.94 * 9, 1); }
+      // (this slope is the same all along, so a row stands at one height, nine tenths of a width apart; its height
+      // steps only where it runs on past the row below and becomes the foot of the face, at most once toward each end)
+      let steps = 0;
+      for (let i = 1; i < row.length; i++) { if (Math.abs(row[i].y - row[i - 1].y) > 1e-6) steps++; expect(Math.hypot(row[i].x - row[i - 1].x, row[i].z - row[i - 1].z)).toBeCloseTo(0.9 * 9, 1); }
+      expect(steps).toBeLessThanOrEqual(2);
     }
   });
   it('stands a cap along the rim of a face and a corner where the face bends outward', () => {
@@ -78,13 +82,42 @@ describe('stand', () => {
     // (round a hill this small every bend is outward and sharp: corners at most places but the rows' ends)
     expect(stood.filter((s) => s.piece === 'k').length).toBeGreaterThan(0.5 * stood.length);
     // (on the long straight slope of the first land nothing bends: no corner, caps along the top row only, standing lower)
-    const straight = stand(land, kit), caps = straight.filter((s) => s.piece === 'c');
+    // (with room for every piece the slope takes: at the usual limit of 400 the rows stop part way down it)
+    const straight = stand(land, kit, { most: 5000 }), caps = straight.filter((s) => s.piece === 'c');
     expect(straight.some((s) => s.piece === 'k')).toBe(false);
     expect(caps.length).toBeGreaterThan(30);
-    expect(new Set(caps.map((s) => s.row)).size).toBe(1);
+    // (nearly all of them in the one row along the top; a few where a lower row runs on past its end)
+    const perRow = new Map<number, number>();
+    for (const c of caps) perRow.set(c.row!, (perRow.get(c.row!) ?? 0) + 1);
+    expect(Math.max(...perRow.values())).toBeGreaterThan(0.85 * caps.length);
     for (const s of caps) expect(s.y + 0.9 * 7).toBeLessThanOrEqual(heightAt(land, s.x - 3.5 * 0.8, s.z) + 1e-3);
   });
-  it('scatters fallen rock below the pieces when asked, the same every time, mostly small', () => {
+  it('makes no two pieces stand quite alike when asked, without moving any or changing its height', () => {
+    const kit: StandPiece[] = [{ id: 'a', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'b', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'c', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }];
+    const same = stand(land, kit), varied = stand(land, kit, { vary: 1 });
+    expect(varied.length).toBe(same.length);
+    expect(stand(land, kit, { vary: 1 })).toEqual(varied);
+    varied.forEach((w, i) => {
+      expect([w.x, w.y, w.z]).toEqual([same[i].x, same[i].y, same[i].z]);
+      expect(Math.abs(w.turn - same[i].turn)).toBeLessThanOrEqual(0.106);
+      expect(w.scale[1]).toBe(1);
+      expect(w.scale[0]).toBeGreaterThanOrEqual(0.92); expect(w.scale[0]).toBeLessThanOrEqual(1.08);
+      expect(w.scale[2]).toBeGreaterThanOrEqual(1); expect(w.scale[2]).toBeLessThanOrEqual(1.12);
+      // (never the same wall twice running along a row)
+      if (i > 0 && varied[i - 1].row === w.row) expect(w.piece).not.toBe(varied[i - 1].piece);
+    });
+    expect(new Set(varied.map((w) => w.turn.toFixed(3))).size).toBeGreaterThan(20);
+  });
+  it('makes the lowest pieces of a face stand deeper than the ground in front of them asks of the others', () => {
+    // (the foot row is laid first, so it is row 0; the rim's row is the one whose ground is highest)
+    const walls = stand(land, [pieces[1]]), ground = (w: (typeof walls)[number]) => heightAt(land, w.x, w.z);
+    const foot = walls.filter((w) => w.row === 0), top = walls.reduce((a, b) => (ground(b) > ground(a) ? b : a)), upper = walls.filter((w) => w.row === top.row);
+    for (const w of walls) expect(ground(w)).toBeGreaterThanOrEqual(ground(foot[0]) - 1e-6);
+    // (a piece's buried part, 0.5 m here, reaches the ground 0.9 of a depth in front at the foot of the face)
+    for (const w of foot) expect(w.y - 0.5 + 0.1).toBeLessThanOrEqual(heightAt(land, w.x + 0.9 * 3.5, w.z) + 1e-3);
+    expect(heightAt(land, foot[0].x, foot[0].z) - foot[0].y).toBeGreaterThan(heightAt(land, upper[0].x, upper[0].z) - upper[0].y - 1e-6);
+  });
+  it('scatters fallen rock at the foot of a face when asked, the same every time, mostly small', () => {
     const none = stand(land, pieces).filter((s) => s.kind === 'boulder').length, some = stand(land, pieces, { talus: 0.6 }).filter((s) => s.kind === 'boulder');
     expect(none).toBe(2);
     expect(some.length).toBeGreaterThan(40);

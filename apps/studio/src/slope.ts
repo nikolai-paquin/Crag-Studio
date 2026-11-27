@@ -3,7 +3,7 @@
 // judging how the pieces of a kit work together (rows, joins, bends, steps, talus) with nothing else in the way; the
 // canyon bench is where they are judged on Terrain's land.
 //
-// Address (slope.html): ?cliff= and &boulder= which recipes (default canyon-kit and sandstone-boulder), &talus= 0 to 1,
+// Address (slope.html): ?cliff= and &boulder= which recipes (default canyon-kit and sandstone-boulder), &talus= 0 to 1, &vary= 0 to 1 (how much pieces differ as stood; default 1),
 // &steep= the face's angle in degrees (default 58), &foot=none to leave the ground off the rock's foot, &preview for quick builds without maps, &turn= &tilt= &zoom= the
 // view, &light=, &shot to hold still and set window.__ready when drawn. Scripts drive it through window.cragSlope.
 import { kitOf, normalise, stand, validate, type Land, type Recipe, type Rock, type StandPiece } from '@crag/core';
@@ -44,7 +44,7 @@ async function main() {
     return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, role: kitOf(source).length > 1 ? part.role : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
-  const stood = stand(land, pieces, { talus: params.has('talus') ? Number(params.get('talus')) : 0.6 });
+  const stood = stand(land, pieces, { talus: params.has('talus') ? Number(params.get('talus')) : 0.6, vary: params.has('vary') ? Number(params.get('vary')) : 1 });
 
   const scene = new THREE.Group();
   scene.name = 'test slope';

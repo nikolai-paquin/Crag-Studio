@@ -70,7 +70,7 @@ async function main() {
     return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, role: kitOf(source).length > 1 ? part.role : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
-  const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius }, talus: params.has('talus') ? Number(params.get('talus')) : 0.6 });
+  const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius }, talus: params.has('talus') ? Number(params.get('talus')) : 0.6, vary: 1 });
   // (the ground the bench stands them on is the one Terrain draws, which is finer than the grid between samples)
   // The pieces are lit as the land is. Terrain's sun and its sky (the scene's one directional light and its
   // environment) already reach any standard material; what a piece lacks is the land's own shadow, which Terrain
