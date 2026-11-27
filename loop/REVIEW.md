@@ -13,6 +13,11 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-27 · **A clean full gate run for T-307: GATE PASSED, 1,131 checks, none failed.** You said to run it now; the machine's load fell from about 90 to about 7 while it ran (the other session's gate finished). Nothing was accepted or updated in this run, and no file changed between T-307 and it.
+
+  With the machine quiet, every build is where it was before: the block 2.5 s of 6, the kit's corner 13.7 s of 25, the limestone wall 15.2 s of 25. The slate wall's preview took 125 ms of 300 here; the 287 ms I flagged as too close was measured under load, so that worry is smaller than I made it, though the 375 ms seen in one loaded run shows it has the least room of any preview.
+  **What this does not change:** the build-time checks fail when the machine is doing other heavy work at the same time. That is how the check is, not something this change did; on a shared machine a failed time is worth re-running before it is believed.
+
 - 2026-11-27 · **After "Yes, match them" (T-307): the sandstone boulders are in the wall's rock. **The gate has NOT passed cleanly since this change: three full runs each failed two build-time checks, different ones each time, on a machine busy with other work. Every other check passes (1,129).** The M3 gate stays open.**
 
   The sandstone boulder, the great block, the house block, the cobble and the block now have the wall's colours, banding and staining (deep red over dark red-brown, faint bands, stains at full strength). Their shapes are untouched; only their colour and roughness maps changed. The fallen stones at the foot of the kit on the test slope are the sandstone boulder, so they match the wall now too.

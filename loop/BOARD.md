@@ -7,7 +7,7 @@ Task line: `T-id · type/difficulty · what · files · acceptance`. Status is t
 
 ## Queue
 
-Nothing is queued until the M3 review. **Owed: one clean full gate run for T-307** (the last three failed on build times under load from other work on the machine). Carried over, none of it blocking:
+Nothing is queued until the M3 review. Carried over, none of it blocking:
 - Judging in Terrain's canyon, and the foot blend drawn there: waits on `docs/TERRAIN-ASK-RELIEF.md` being run in the Terrain repo.
 - `stand()`'s limit of 400 cliff pieces; the bench was not measured with more.
 - Left out of M3 (see REVIEW.md): granite's sheeting and spalling; kits for the new kinds of wall; a slate or granite pebble.

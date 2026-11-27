@@ -20,3 +20,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-27 · T-306 · main session (no subagent) · pass · gate passed, 1131 checks · owner: "sandstone wall": the wall and the kit reworked as massive sandstone against the Wingate photograph
 2026-11-27 · T-307 · main session (no subagent) · written as "pass" in error, see the correction below · owner: "yes, match them": five sandstone boulders given the wall's colours, bands and stains
 2026-11-27 · T-307 correction · main session · NOT passed cleanly · three full gate runs each failed two build-time checks (different each run) while another session's gate and tests loaded the machine; 1,129 other checks pass; committed before reading the result, corrected here
+2026-11-27 · T-307 · main session · pass · gate passed, 1131 checks, strict, on a quiet machine · the clean run owed for the sandstone boulders
