@@ -5,7 +5,7 @@ An open-source WebGL generator for rock (boulders, cliff faces, outcrops, cave w
 ## Layout
 
 - `packages/core` — the generator (`@crag/core`). Pure TypeScript, **no three.js and no DOM**: a recipe goes in; closed typed-array meshes at four levels of detail, each with baked maps, come out. Runs in Node and in a worker. `mass.ts` (the rock cut into blocks, as a field), `contour.ts` (field to closed mesh), `simplify.ts` (levels), `unwrap.ts`, `bake.ts`, `surface.ts`, `check.ts`, `build.ts`.
-- `packages/three` — the three.js adapter (`@crag/three`): a built rock as meshes with its maps, and the stage. three.js is a peer dependency, never bundled.
+- `packages/three` — the three.js adapter (`@crag/three`): a built rock as meshes with its maps, pieces stood about a land (`standRock`), the foot blend (`createFoot`), and the stage. three.js is a peer dependency, never bundled.
 - `packages/export` — GLB writer with levels of detail (`@crag/export`), its own PNG and JPEG encoders, and the `crag` command.
 - `apps/studio` — the editor and test bench. Reads the packages from source. Scripts drive it through `window.cragStudio`.
 - `apps/bench` — the canyon bench (`npm run bench`, port 5214): Terrain's first canyon drawn by Terrain's own renderer, read from its folder, with pieces stood on it by `stand()`. The only place that reads a neighbour; for judging only, never built or depended on.

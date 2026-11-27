@@ -7,7 +7,7 @@ Task line: `T-id · type/difficulty · what · files · acceptance`. Status is t
 
 ## Queue
 
-Nothing is queued until the M2 review. Left out of M2 and waiting on the owner's say (see REVIEW.md): the foot blend in the adapter, judging in Terrain's canyon.
+Nothing is queued until the M2 review. Still open from M2 (see REVIEW.md): judging in Terrain's canyon, which waits on Terrain.
 
 ## Done
 
@@ -15,6 +15,7 @@ Nothing is queued until the M2 review. Left out of M2 and waiting on the owner's
 - T-202 · feature/normal · The studio's "Whole kit" view and `createKit()` · `apps/studio`, `packages/three` · the kit's pieces draw in a row
 - T-203 · stand/hard · Rows along a face: level, from the top down, walls taking turns, noses at the ends, neighbours at one height, feet on the ground · `packages/core/src/stand.ts` · unit tests on a made-up land
 - T-204 · stand/normal · Talus: fallen stones below each piece, sizes by a power law · `packages/core/src/stand.ts` · unit test
+- T-208 · feature/hard · The foot blend: the land's ground faded onto each stood piece at the land's own ground line · `packages/three/src/foot.ts` · unit test; pictures with and without
 - T-207 · fabric/hard · Cap and corner pieces, and where `stand()` uses them · `packages/core/src/mass.ts`, `recipe.ts`, `stand.ts` · unit tests; every piece within budget
 - T-206 · stand/normal · A steep face covered top to bottom: rows spaced by a cover rule · `packages/core/src/stand.ts` · unit test; 5 full rows on the test slope
 - T-205 · feature/normal · The test slope and the picture scripts · `apps/studio/slope.html`, `scripts/look.mjs`, `scripts/slope.mjs` · pictures in `loop/shots/slope/`

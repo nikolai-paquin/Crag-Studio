@@ -5,12 +5,22 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 ## Decisions waiting on the owner
 
 - **The M2 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **What M2 left out**, wanting your yes or no before it is built: the foot blend (the land's ground faded onto the rock at the ground line).
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo. Until it is, pieces in Terrain's canyon are mostly hidden under its own relief and cannot be judged there.
 - **Reference photographs.** Still none listed or fetched. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-27 · **After "Build foot blend" (T-208). The gate passes (527 checks). The M2 gate stays open.**
+
+  **What was built** (`packages/three/src/foot.ts`, `createFoot()`): where a stood piece meets the land, the land's ground is faded onto the rock, in its colour and its roughness. Nothing is drawn in front of the rock and nothing is cut away.
+  - The ground line is the land's own, read from its height grid at every point, not the piece's. A piece on a slope is sunk by metres at its back, so the baked foot mask (which knows only the piece's own ground line) could not do this; that mask is still baked and still unused.
+  - The band reaches about half a metre up an upright face and up to three times that on rock that lies flatter, and its upper edge is broken up so it is not a ruled line.
+  - The ground's colour is one colour, or a picture of the land. The test slope uses its one ground colour. The bench uses Terrain's own colour picture of the land, so each piece takes the colour of the ground it stands in.
+  **What the pictures show** (last tile of `loop/shots/review-m2.png`, the foot of the face enlarged, without and with): without, each piece meets the ground at a hard edge; with, the lower edge of each piece goes over into the ground's colour and the small fallen stones sit into the ground. From the distance of the other tiles the difference is slight: on the test slope the rock and the ground are close in colour to begin with.
+  **Not checked:** the blend in Terrain's canyon. It is wired into the bench (`&foot=none` turns it off) and the bench still type-checks, but I did not draw it there: the pieces there are mostly hidden, and I have no picture to show you. Treat that part as untested.
+  **Not done:** a studio control for choosing one kit piece; judging in Terrain's canyon (waits on `docs/TERRAIN-ASK-RELIEF.md`). In the studio a piece by itself is shown without the blend, as before.
+  **Numbers:** the adapter is 5.6 KB gzipped (with core, 27.9 of 120). No rock's bytes changed.
 
 - 2026-11-27 · **After "Corners and caps" (T-207). The gate passes (527 checks). The M2 gate stays open.**
 
@@ -176,6 +186,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On what to build next: "Build foot blend". Done as T-208: see "For the owner".
 - 2026-11-26 · On which of M2's left-out parts to build next: "Corners and caps". Done as T-207: see "For the owner".
 - 2026-11-26 · On M2's question, rock top to bottom or bands on a steep slope: "Cover it fully". Done as T-206: see "For the owner".
 - 2026-11-26 · After T-109, on whether the stone is right enough to move on from M1's look: "Good, move on". M1's gate closed; M2 begun on `loop/m2`.

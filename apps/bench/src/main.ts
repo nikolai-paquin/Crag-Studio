@@ -5,14 +5,14 @@
 // Address: ?x=&z= where to stand (metres east and south of the land's middle; default, in front of a cliff piece
 // near the middle), &turn= which way to face (degrees round from north, clockwise), &tilt= degrees up, &light=
 // noon|golden|overcast|dusk, &pieces=none to leave Crag's rock out (the land as Terrain alone draws it), &stones to
-// keep Terrain's own loose stones, &shade=none to leave the land's shadow off the pieces, &radius= how far round the place pieces are stood (default 180 m), &talus= how much fallen rock lies below the cliff pieces (0 to 1, default 0.6), &cliff= and &boulder= which recipes, &shot to hold
+// keep Terrain's own loose stones, &shade=none to leave the land's shadow off the pieces, &foot=none to leave the land's ground off their feet, &radius= how far round the place pieces are stood (default 180 m), &talus= how much fallen rock lies below the cliff pieces (0 to 1, default 0.6), &cliff= and &boulder= which recipes, &shot to hold
 // still and set window.__ready when drawn. Scripts drive it through window.cragBench.
 import { build as buildLand, cliffShare, colourMap, normalMap, normalise as normaliseLand, packsWorn, rocksIn } from '@terrain/core';
 import { createStage, createTerrain, loadGroundPacks } from '@terrain/three';
 import firstCanyon from '@terrain/first-canyon';
 import { kitOf, normalise, stand, validate, type Land, type Recipe, type Rock, type Standing, type StandPiece } from '@crag/core';
 import * as THREE from 'three';
-import { standRock } from '@crag/three';
+import { createFoot, standRock } from '@crag/three';
 
 const params = new URLSearchParams(location.search), shot = params.has('shot');
 const note = document.getElementById('note')!;
@@ -36,7 +36,8 @@ async function main() {
   const rocksBuilding = params.get('pieces') === 'none' ? Promise.resolve([] as Rock[]) : Promise.all(parts.map(buildRock));
   await new Promise((r) => setTimeout(r, 30));
   const recipe = normaliseLand(firstCanyon), data = buildLand(recipe, { size: 1025 });
-  const terrain = createTerrain(data, recipe, { colour: colourMap(data, recipe), normal: normalMap(data) }, { triangles: 500000, anisotropy: Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()) });
+  const landColour = colourMap(data, recipe);
+  const terrain = createTerrain(data, recipe, { colour: landColour, normal: normalMap(data) }, { triangles: 500000, anisotropy: Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()) });
   stage.setSubject({ object: terrain, extent: terrain.extent, low: terrain.low, high: terrain.high, groundAt: (x: number, z: number) => terrain.floorAt(x, z), stand: (x: number, z: number) => terrain.standAt(x, z), prepare: (camera: unknown) => terrain.prepare(camera as never), advance: (dt: number) => terrain.advance(dt), sun: (a: number, e: number, s: number) => terrain.setSun(a, e, s) });
   if (params.get('ground') !== 'none') loadGroundPacks(`${import.meta.env.BASE_URL}ground`, packsWorn(data), { size: 512, anisotropy: Math.min(8, stage.renderer.capabilities.getMaxAnisotropy()) }).then((p) => { if (p) { terrain.setGround(p); stage.render(); } }, () => {});
 
@@ -92,7 +93,10 @@ async function main() {
     material.customProgramCacheKey = () => 'crag-on-land-1';
     landShade.install(material, 'sunShade(vCragAt)');
   };
-  for (const r of rocks) terrain.add(standRock(r, stood.filter((s) => s.piece === r.pieces[0].name).map((s) => (s.kind === 'boulder' ? { ...s, y: terrain.heightAt(s.x, s.z) } : s)), dress));
+  // The land's ground is faded onto each piece where the two meet (unless &foot=none): the ground line from the
+  // surface Terrain draws, the colour from Terrain's own colour picture of the land at that place.
+  const foot = params.get('foot') === 'none' ? undefined : createFoot({ height: drawn, size: data.size, extent: data.extent, colour: landColour });
+  for (const r of rocks) terrain.add(standRock(r, stood.filter((s) => s.piece === r.pieces[0].name).map((s) => (s.kind === 'boulder' ? { ...s, y: terrain.heightAt(s.x, s.z) } : s)), dress, foot));
   stage.onFrame(() => { terrain.updateWorldMatrix(true, false); toLand.value.copy(terrain.matrixWorld).invert(); });
   if (rocks.length && !params.has('stones')) {
     // Terrain's own loose stones are left out where Crag stands boulders, so the two are not drawn one in the other.

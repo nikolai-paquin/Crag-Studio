@@ -4,10 +4,10 @@
 // canyon bench is where they are judged on Terrain's land.
 //
 // Address (slope.html): ?cliff= and &boulder= which recipes (default canyon-kit and sandstone-boulder), &talus= 0 to 1,
-// &steep= the face's angle in degrees (default 58), &preview for quick builds without maps, &turn= &tilt= &zoom= the
+// &steep= the face's angle in degrees (default 58), &foot=none to leave the ground off the rock's foot, &preview for quick builds without maps, &turn= &tilt= &zoom= the
 // view, &light=, &shot to hold still and set window.__ready when drawn. Scripts drive it through window.cragSlope.
 import { kitOf, normalise, stand, validate, type Land, type Recipe, type Rock, type StandPiece } from '@crag/core';
-import { createStage, standRock, LIGHTINGS, type Lighting } from '@crag/three';
+import { createFoot, createStage, standRock, LIGHTINGS, type Lighting } from '@crag/three';
 import * as THREE from 'three';
 import type { BuildReply, BuildRequest } from './worker';
 
@@ -23,6 +23,7 @@ const buildPiece = ({ source, part }: (typeof parts)[number]) => new Promise<Roc
   worker.postMessage({ id: 0, recipe: source, quality: params.has('preview') ? 'preview' : 'full', piece: part.name } satisfies BuildRequest);
 });
 
+const GROUND = '#8a6046';
 // The land: 160 m a side at a metre a sample. The face's top edge wanders east and west along its length.
 const size = 161, extent = 160, half = extent / 2, tall = 14, steep = Number(params.get('steep')) || 58, run = tall / Math.tan((steep * Math.PI) / 180);
 const land: Land = { size, extent, height: new Float32Array(size * size), cliff: new Uint8Array(size * size), rocks: new Float32Array(0) };
@@ -54,10 +55,12 @@ async function main() {
   ground.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   ground.setIndex(indices);
   ground.computeVertexNormals();
-  const earth = new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ color: '#8a6046', roughness: 1, metalness: 0 }));
+  const earth = new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ color: GROUND, roughness: 1, metalness: 0 }));
   earth.receiveShadow = true;
   scene.add(earth);
-  for (const r of rocks) scene.add(standRock(r, stood.filter((s) => s.piece === r.pieces[0].name)));
+  // (the ground faded onto the rock where the two meet, unless &foot=none)
+  const foot = params.get('foot') === 'none' ? undefined : createFoot({ height: land.height, size, extent, colour: GROUND });
+  for (const r of rocks) scene.add(standRock(r, stood.filter((s) => s.piece === r.pieces[0].name), undefined, foot));
   stage.setSpecimen(scene);
   stage.setView({ turn: ((Number(params.get('turn')) || 62) * Math.PI) / 180, tilt: ((Number(params.get('tilt')) || 14) * Math.PI) / 180 });
   stage.setIdleTurn(false);
