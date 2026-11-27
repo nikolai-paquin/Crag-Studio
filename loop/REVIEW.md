@@ -5,7 +5,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 ## Decisions waiting on the owner
 
 - **The M3 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **Reference photographs.** Still none listed or fetched. M3 is five kinds of rock judged with nothing beside them. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
+- **Reference photographs: seventeen candidates are listed in `docs/REFERENCE-CANDIDATES.md`** (name, source, size, licence), none fetched, none seen by me. Say which to fetch, and whether full size (about 50 MB in all) or scaled down (about 9 MB).
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; kits (walls, cap, nose, corner) for the new kinds, which are single wall pieces for now; boulders of slate.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
@@ -230,6 +230,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · At the M3 gate: "List photos first". Listed in `docs/REFERENCE-CANDIDATES.md`; nothing fetched.
 - 2026-11-27 · "Start M3". M3 begun on `loop/m3`.
 - 2026-11-27 · On whether M2 is ready to close: "Close M2". The M2 gate is closed.
 - 2026-11-27 · On what to change before M2 closes, all four offered: "Close the gaps, Less repetition, Cleaner foot and ends, Studio piece picker". Done as T-209: see "For the owner".
