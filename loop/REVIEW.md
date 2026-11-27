@@ -13,11 +13,13 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
-- 2026-11-27 · **After "Yes, match them" (T-307): the sandstone boulders are in the wall's rock. The gate passes (1,131 checks). The M3 gate stays open.**
+- 2026-11-27 · **After "Yes, match them" (T-307): the sandstone boulders are in the wall's rock. **The gate has NOT passed cleanly since this change: three full runs each failed two build-time checks, different ones each time, on a machine busy with other work. Every other check passes (1,129).** The M3 gate stays open.**
 
   The sandstone boulder, the great block, the house block, the cobble and the block now have the wall's colours, banding and staining (deep red over dark red-brown, faint bands, stains at full strength). Their shapes are untouched; only their colour and roughness maps changed. The fallen stones at the foot of the kit on the test slope are the sandstone boulder, so they match the wall now too.
   **What the pictures show** (`loop/shots/review-m3.png`, rows four and five): both boulders are the wall's deep red with darker streaks down their steep sides.
   **Numbers:** all five are within their GLB budgets (the largest, the house block, 2,765 KB of 3,072).
+  **A mistake of mine, and what the gate really said.** I committed this change and wrote "the gate passes" before reading the gate's result. It had not passed: both runs failed on build times (limestone wall 35 s of 25, limestone block 6.9 s of 6, and in one run the slate wall's preview, 375 ms of 300). Neither recipe was touched by this change. The cause was the machine: another session was running Foliage's gate and tests at the same time, and every build here took about twice as long (load average over 100). Re-timed when it was quieter, the limestone wall builds in 14.6 s and the block in 2.8 s. A third full run, started when the machine was quieter, failed again on two different builds (the block, 7.3 s of 6; the kit's corner, 37 s of 25), while the limestone builds that had failed before passed in it. Another gate was still running on the machine at the time. The failures move from rock to rock with the load; no rock fails when timed by itself on a quiet machine. But I have no clean full run to show you, and by this repo's rule the change is not done until there is one.
+  **One real margin this exposed:** the slate wall's preview builds in 287 ms of the 300 allowed on a fairly quiet machine. That is too close; it wants looking at.
   **Still as noted before:** the kit's rows on the test slope leave bare ground between them, most of it under the cap row.
 
 - 2026-11-27 · **After "Sandstone wall" (T-306): the sandstone reworked against the Wingate photograph. The gate passes (1,131 checks). The M3 gate stays open.**
