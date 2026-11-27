@@ -15,3 +15,4 @@ One line per run: `date · task · agent/model · result · gate attempts · tok
 2026-11-27 · M2 · main session · closed by the owner ("Close M2") · M3 not started: waits on the owner's word
 2026-11-27 · T-301 to T-304 · main session (no subagent) · pass · gate passed, 1075 checks · M3 first pass: columnar basalt, speckle, sheen, pits, solution; nine recipes; review gate opened
 2026-11-27 · reference photographs · main session · listed, not fetched · seventeen CC0 candidates from Wikimedia Commons in docs/REFERENCE-CANDIDATES.md; waits on the owner's go-ahead
+2026-11-27 · reference photographs · main session · fetched on the owner's go-ahead · seventeen CC0 JPEGs from Wikimedia Commons, 15.6 MB, in reference/ and PROVENANCE.json; M3 sheet redrawn with them

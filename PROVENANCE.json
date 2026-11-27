@@ -1,1 +1,325 @@
-[]
+[
+ {
+  "path": "reference/sandstone-wall-1.jpg",
+  "title": "File:Wingate Sandstone cliff above the Chinle Formation (GeoDIL number - 102).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wingate_Sandstone_cliff_above_the_Chinle_Formation_(GeoDIL_number_-_102).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Wingate_Sandstone_cliff_above_the_Chinle_Formation_%28GeoDIL_number_-_102%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Dexter Perkins",
+  "pixels": [
+   1600,
+   1038
+  ],
+  "original": [
+   1832,
+   1188
+  ],
+  "bytes": 690802,
+  "sha256": "6ed7f17d7a7d2d3dac41f3526b4409224baafec74576aa945a2cbfd523e76208",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/sandstone-wall-2.jpg",
+  "title": "File:Fay Canyon - 38593762645.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fay_Canyon_-_38593762645.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Fay_Canyon_-_38593762645.jpg/1920px-Fay_Canyon_-_38593762645.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Coconino NF Photography",
+  "pixels": [
+   1600,
+   1063
+  ],
+  "original": [
+   4004,
+   2660
+  ],
+  "bytes": 917941,
+  "sha256": "c137ad09b57a9bc8c4c89c37b5c84eae230524192f9cc29b18c9ef20ed7c63f2",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/sandstone-wall-3.jpg",
+  "title": "File:Boneyard Hollow Sandstone Cliff 1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Boneyard_Hollow_Sandstone_Cliff_1.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Boneyard_Hollow_Sandstone_Cliff_1.jpg/1920px-Boneyard_Hollow_Sandstone_Cliff_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Douglas W. Jones",
+  "pixels": [
+   1600,
+   1200
+  ],
+  "original": [
+   3072,
+   2304
+  ],
+  "bytes": 872630,
+  "sha256": "a144f98516e83f98da0c3c2842fff723c515474f2ea80c88efe816c04502ce41",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/sandstone-blocks.jpg",
+  "title": "File:Sandstone sea cliff above a boulder-strewn beach, Torrey Pines State Beach, California.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sandstone_sea_cliff_above_a_boulder-strewn_beach,_Torrey_Pines_State_Beach,_California.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Sandstone_sea_cliff_above_a_boulder-strewn_beach%2C_Torrey_Pines_State_Beach%2C_California.jpg/1920px-Sandstone_sea_cliff_above_a_boulder-strewn_beach%2C_Torrey_Pines_State_Beach%2C_California.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1600,
+   2133
+  ],
+  "original": [
+   3024,
+   4032
+  ],
+  "bytes": 2292071,
+  "sha256": "8be93ed2c2a5f3d4c2d769448219c820aa9a19b19eaacea648866d688ec88e79",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/granite-tor.jpg",
+  "title": "File:Roc Cornut - Campoussy - France.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Roc_Cornut_-_Campoussy_-_France.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Roc_Cornut_-_Campoussy_-_France.jpg/1920px-Roc_Cornut_-_Campoussy_-_France.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Alan Mattingly",
+  "pixels": [
+   1600,
+   1200
+  ],
+  "original": [
+   4608,
+   3456
+  ],
+  "bytes": 799305,
+  "sha256": "b9c5fa90e24df0189147d2ab08b31d2070c914f6e2bc1e84e536a2d5950b67ab",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/granite-boulders.jpg",
+  "title": "File:Granite boulders (GeoDIL number - 2891).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Granite_boulders_(GeoDIL_number_-_2891).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/3/31/Granite_boulders_%28GeoDIL_number_-_2891%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Dexter Perkins",
+  "pixels": [
+   1600,
+   1066
+  ],
+  "original": [
+   1782,
+   1187
+  ],
+  "bytes": 374065,
+  "sha256": "11fac661e6223c79f0ecde9f01deb6b2b33ed8e30fac06fb494197994535b619",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/granite-outcrop.jpg",
+  "title": "File:Granite outcrop (GeoDIL number - 924).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Granite_outcrop_(GeoDIL_number_-_924).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Granite_outcrop_%28GeoDIL_number_-_924%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Dexter Perkins",
+  "pixels": [
+   1326,
+   878
+  ],
+  "original": [
+   1326,
+   878
+  ],
+  "bytes": 178776,
+  "sha256": "f973e2a9fdd57ca0b53e9b60ad3580e1c155577ec21cb18e735d913d06ba2242",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/basalt-columns-1.jpg",
+  "title": "File:Columnar basalt at Devil's Postpile (GeoDIL number - 555).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Columnar_basalt_at_Devil%27s_Postpile_(GeoDIL_number_-_555).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/9/93/Columnar_basalt_at_Devil%27s_Postpile_%28GeoDIL_number_-_555%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Dexter Perkins",
+  "pixels": [
+   1054,
+   1572
+  ],
+  "original": [
+   1054,
+   1572
+  ],
+  "bytes": 387047,
+  "sha256": "d04b3720af1c7439e4880c7668ed916c019839ec42027ce10c780f5588ef8c9f",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/basalt-columns-2.jpg",
+  "title": "File:Columnar joints.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Columnar_joints.jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Columnar_joints.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Boomersooner6553",
+  "pixels": [
+   1424,
+   860
+  ],
+  "original": [
+   1424,
+   860
+  ],
+  "bytes": 687969,
+  "sha256": "c61288d27feb9d88eb33dce243152e697aa657064d4954ee03b45fe9409b6eaf",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/basalt-columns-3.jpg",
+  "title": "File:Sloupcovitá odlučnost na Slánské hoře.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sloupcovit%C3%A1_odlu%C4%8Dnost_na_Sl%C3%A1nsk%C3%A9_ho%C5%99e.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Sloupcovit%C3%A1_odlu%C4%8Dnost_na_Sl%C3%A1nsk%C3%A9_ho%C5%99e.jpg/1920px-Sloupcovit%C3%A1_odlu%C4%8Dnost_na_Sl%C3%A1nsk%C3%A9_ho%C5%99e.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Ladabohac",
+  "pixels": [
+   1600,
+   1200
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1401282,
+  "sha256": "0385e1ab0c8ecfe39f91b792afce1e63690bf6b3c5f2d25428fcc5264ea2297e",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/slate-quarry.jpg",
+  "title": "File:Dinorwic slate quarry.Carrière d'ardoise vers le pays de Galles.20170416 164019 (16).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dinorwic_slate_quarry.Carri%C3%A8re_d%27ardoise_vers_le_pays_de_Galles.20170416_164019_(16).jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Dinorwic_slate_quarry.Carri%C3%A8re_d%27ardoise_vers_le_pays_de_Galles.20170416_164019_%2816%29.jpg/1920px-Dinorwic_slate_quarry.Carri%C3%A8re_d%27ardoise_vers_le_pays_de_Galles.20170416_164019_%2816%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Rc1959",
+  "pixels": [
+   1600,
+   960
+  ],
+  "original": [
+   2560,
+   1536
+  ],
+  "bytes": 566871,
+  "sha256": "2a521934f3641a7ce68edaf93fb71ffcd40c95e3e412c18281361898f54d93de",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/slate-sample.jpg",
+  "title": "File:Red Slate (GeoDIL number - 421).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Slate_(GeoDIL_number_-_421).jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Red_Slate_%28GeoDIL_number_-_421%29.jpg/1920px-Red_Slate_%28GeoDIL_number_-_421%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Mike Davis",
+  "pixels": [
+   1600,
+   1118
+  ],
+  "original": [
+   2200,
+   1537
+  ],
+  "bytes": 593332,
+  "sha256": "f61a5f18baeed82ba586c5bcd98f1b40f9c75bc9f91ff61c869adf66f40959e4",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/limestone-cliff.jpg",
+  "title": "File:Karstified limestone cliffs near Lluc.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Karstified_limestone_cliffs_near_Lluc.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Karstified_limestone_cliffs_near_Lluc.jpg/1920px-Karstified_limestone_cliffs_near_Lluc.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "puffin11k",
+  "pixels": [
+   1600,
+   2133
+  ],
+  "original": [
+   1944,
+   2592
+  ],
+  "bytes": 1311479,
+  "sha256": "06fedc9656e1cd256a32c05c587446e37c7097689495945cebaf51778062ec51",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/limestone-pavement.jpg",
+  "title": "File:Orton Scar Limestone Pavement.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Orton_Scar_Limestone_Pavement.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Orton_Scar_Limestone_Pavement.jpg/1920px-Orton_Scar_Limestone_Pavement.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Northernhenge",
+  "pixels": [
+   1600,
+   900
+  ],
+  "original": [
+   4000,
+   2250
+  ],
+  "bytes": 1198256,
+  "sha256": "8076c194ebc701251a0fee85a358f628de828fc7c4409927c998b2582af1ef64",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/limestone-runnels.jpg",
+  "title": "File:Karren am Dürrenstein.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Karren_am_D%C3%BCrrenstein.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Karren_am_D%C3%BCrrenstein.jpg/1920px-Karren_am_D%C3%BCrrenstein.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Hermann Hammer (User:Haneburger)",
+  "pixels": [
+   1600,
+   2390
+  ],
+  "original": [
+   2592,
+   3872
+  ],
+  "bytes": 1582314,
+  "sha256": "770626d3b261773f6f81ebc53b71c4682930eca045e9d7f2575623a77987d0f1",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/talus.jpg",
+  "title": "File:Lake Blanche Trail - Talus slope in Mill B South Fork.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lake_Blanche_Trail_-_Talus_slope_in_Mill_B_South_Fork.jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/0/02/Lake_Blanche_Trail_-_Talus_slope_in_Mill_B_South_Fork.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1600,
+   1067
+  ],
+  "original": [
+   1920,
+   1280
+  ],
+  "bytes": 1313679,
+  "sha256": "bd7eb5f180ed33f7ff3c54402c2c2bf90d729e27f1227bc79369befec5565463",
+  "date": "2026-11-27"
+ },
+ {
+  "path": "reference/pebbles.jpg",
+  "title": "File:Wet multicoloured beach pebbles, Indian Beach, Ecola State Park, Oregon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wet_multicoloured_beach_pebbles,_Indian_Beach,_Ecola_State_Park,_Oregon.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Wet_multicoloured_beach_pebbles%2C_Indian_Beach%2C_Ecola_State_Park%2C_Oregon.jpg/1920px-Wet_multicoloured_beach_pebbles%2C_Indian_Beach%2C_Ecola_State_Park%2C_Oregon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1600,
+   1067
+  ],
+  "original": [
+   5184,
+   3456
+  ],
+  "bytes": 760427,
+  "sha256": "edda763f26fb3ea454ea65da6e5099ea36b07b549e2622a43076f51481e6ddad",
+  "date": "2026-11-27"
+ }
+]

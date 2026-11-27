@@ -1,4 +1,33 @@
-# Reference photographs: candidates for the owner's go-ahead
+# Reference photographs
+
+**Fetched on 2026-11-27, on the owner's go-ahead ("Yes, scaled down"):** all seventeen below, from Wikimedia Commons, each tagged CC0 there. They are in `reference/` (git-ignored); `PROVENANCE.json` has each one's page, the address it was fetched from, its author as Commons gives it, its size and its SHA-256.
+
+- They came to **15.6 MB**, not the 9 MB I estimated. Commons serves set widths: files wider than 1,600 pixels came at 1,920 wide, and the upright ones are tall.
+- I had not seen them when I listed them. Now that I have, this is how each serves:
+
+| File | How it serves as a reference |
+|---|---|
+| `sandstone-wall-1.jpg` (1600 × 1038, 674 KB) | Good. A sheer red wall many tens of metres high with vertical cracks, dark streaks and a talus apron. |
+| `sandstone-wall-2.jpg` (1600 × 1063, 896 KB) | Fair. Banded red buttes seen from far off, under trees; shows the banding and the stepped outline, not the surface. |
+| `sandstone-wall-3.jpg` (1600 × 1200, 852 KB) | Poor for our pieces. An overhanging bedded face stained green with algae. |
+| `sandstone-blocks.jpg` (1600 × 2133, 2238 KB) | Fair. A yellow layered cliff with rounded fallen boulders below: a different colour of sandstone from the recipes. |
+| `granite-tor.jpg` (1600 × 1200, 780 KB) | Fair. One balanced tor, small in the frame. |
+| `granite-boulders.jpg` (1600 × 1066, 365 KB) | Good. A pile of smoothly rounded granite boulders, close. |
+| `granite-outcrop.jpg` (1326 × 878, 174 KB) | Fair. A large jointed granite slope, distant, half in shadow. |
+| `basalt-columns-1.jpg` (1054 × 1572, 377 KB) | Good. Tall straight columns with a talus of fallen column pieces below. |
+| `basalt-columns-2.jpg` (1424 × 860, 671 KB) | Good. A wall of less regular columns, patched with lichen. |
+| `basalt-columns-3.jpg` (1600 × 1200, 1368 KB) | Fair. Columns partly hidden by plants, with a handrail in front. |
+| `slate-quarry.jpg` (1600 × 960, 553 KB) | Poor as a cliff. Loose thin plates and a dry-stone wall of slate waste, not a rock face; shows the colour and how thin the plates are. |
+| `slate-sample.jpg` (1600 × 1118, 579 KB) | Poor. A red hand sample with a numbered label; shows a cleaved surface only. |
+| `limestone-cliff.jpg` (1600 × 2133, 1280 KB) | Fair. Fluted grey limestone outcrops, half hidden by trees. |
+| `limestone-pavement.jpg` (1600 × 900, 1170 KB) | Fair. Seen from straight above: blocks and widened joints as a pattern, no faces. |
+| `limestone-runnels.jpg` (1600 × 2390, 1545 KB) | Good for runnels. Sharp fluted pinnacles, close. |
+| `talus.jpg` (1600 × 1067, 1282 KB) | Good. A slope of broken angular blocks. |
+| `pebbles.jpg` (1600 × 1067, 742 KB) | Good. Wet rounded pebbles of many colours, close. |
+
+Still wanted, if you say to look: a natural slate cliff; a sandstone boulder close up; a house-sized fallen block.
+
+## The list as it was put to the owner
 
 Listed on 2026-11-27. **None of these has been fetched.** They were found by searching Wikimedia Commons' own index for files in its "CC-Zero" category; only the index's answers (name, size, licence) were read.
 

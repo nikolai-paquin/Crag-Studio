@@ -5,13 +5,30 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 ## Decisions waiting on the owner
 
 - **The M3 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
-- **Reference photographs: seventeen candidates are listed in `docs/REFERENCE-CANDIDATES.md`** (name, source, size, licence), none fetched, none seen by me. Say which to fetch, and whether full size (about 50 MB in all) or scaled down (about 9 MB).
+- **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; kits (walls, cap, nose, corner) for the new kinds, which are single wall pieces for now; boulders of slate.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-27 · **Reference photographs fetched and put beside the M3 sheet. The M3 gate stays open.**
+
+  **Downloaded, on your go-ahead:** seventeen JPEGs from Wikimedia Commons, each tagged CC0 there, 15.6 MB in all (I had estimated 9: Commons served the wide ones at 1,920 pixels, not 1,600, and the upright ones are tall). They are in `reference/` (git-ignored) and each is in `PROVENANCE.json`. Nothing else was downloaded.
+  **How good they are** is in `docs/REFERENCE-CANDIDATES.md`, one line each. Seven are good, seven fair, three poor (both slate pictures, and the third sandstone wall).
+  **`loop/shots/review-m3.png` now has a photograph at the left of each row,** with its author and licence in the caption, and two rows added for M1's sandstone wall and boulder.
+  **What the photographs show that the pieces do not,** as plainly as I can put it; whether it matters is yours to say:
+  - *Sandstone wall:* the photograph is a sheer, smooth wall many tens of metres high, with vertical cracks, dark streaks and a talus apron. The piece is a 7 m outcrop of stacked blocks, paler and more orange.
+  - *Granite boulder:* the photographed boulders are tan, smoothly rounded all over, and show no speckle at that distance. The piece is grey, flat-sided, and visibly speckled with square specks.
+  - *Granite wall:* the photograph is a slope of closely jointed rock; the piece is a few very large rounded blocks.
+  - *Basalt wall:* the photographed columns are far taller and more slender than the piece's, straight, with a talus of fallen column pieces at their foot. The piece's are short and stepped, with nothing fallen.
+  - *Basalt knob:* the photographed columns are less regular, and patched with lichen; the piece's are clean and even.
+  - *Slate:* the photograph shows thin loose plates a hand or two across, of much the piece's colour. The piece is slabs metres across.
+  - *Limestone:* the photographs show deep, sharp-edged flutes and pinnacles. The wall's flutes are faint and the block has none.
+  - *Pebble:* the photographed pebbles are glossy and wet, of many colours, some veined. The piece is one matt grey.
+  - The sandstone boulder's and the house block's photographs do not show their subject well enough to compare.
+  **Not checked:** only a partial gate run was made after this change (types, unit tests, provenance, one recipe), since no code or recipe changed; the last full run, before it, passed with 1,075 checks.
 
 - 2026-11-27 · **M3, kinds of rock: a first pass, at its review gate. The gate passes (1075 checks). Branch `loop/m3`.**
 
@@ -230,6 +247,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On fetching the seventeen listed photographs: "Yes, scaled down". Fetched.
 - 2026-11-27 · At the M3 gate: "List photos first". Listed in `docs/REFERENCE-CANDIDATES.md`; nothing fetched.
 - 2026-11-27 · "Start M3". M3 begun on `loop/m3`.
 - 2026-11-27 · On whether M2 is ready to close: "Close M2". The M2 gate is closed.
