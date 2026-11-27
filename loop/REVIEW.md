@@ -4,9 +4,10 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## Decisions waiting on the owner
 
-- **The M2 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
+- **Starting M3** (kinds of rock). M2's gate is closed; nothing is built until you say to start.
+- **Reference photographs.** Still none listed or fetched, and M3 is where they matter most: four new kinds of rock, each to be judged against what the real rock looks like. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo. Until it is, pieces in Terrain's canyon are mostly hidden under its own relief and cannot be judged there.
-- **Reference photographs.** Still none listed or fetched. Say when to list CC0 candidates (name, source, size, licence) for your go-ahead.
+- **How many cliff pieces the bench should stand.** `stand()` stops at 400; at M2's spacing that covers less of the canyon than before.
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
@@ -204,6 +205,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On whether M2 is ready to close: "Close M2". The M2 gate is closed.
 - 2026-11-27 · On what to change before M2 closes, all four offered: "Close the gaps, Less repetition, Cleaner foot and ends, Studio piece picker". Done as T-209: see "For the owner".
 - 2026-11-27 · On what to build next: "Build foot blend". Done as T-208: see "For the owner".
 - 2026-11-26 · On which of M2's left-out parts to build next: "Corners and caps". Done as T-207: see "For the owner".

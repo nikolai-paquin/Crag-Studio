@@ -1,13 +1,15 @@
 # Board
 
-**Gate:** open: M2 review (2026-11-26). The loop stops here until the owner writes under "From the owner" in `REVIEW.md`.
-**Milestone:** M2, the cliff kit, on branch `loop/m2`. (M1's look was accepted by the owner on 2026-11-26: "Good, move on".)
+**Gate:** closed. M2 was accepted by the owner on 2026-11-27 ("Close M2"). Nothing is being built: M3 waits on the owner's word to start.
+**Milestone:** next is M3, kinds of rock (granite, basalt, slate, limestone; boulders from pebble to house-sized block), on a new branch `loop/m3` from `loop/m2`.
 
 Task line: `T-id · type/difficulty · what · files · acceptance`. Status is the section it sits in.
 
 ## Queue
 
-Nothing is queued until the M2 review. Still open from M2 (see REVIEW.md): judging in Terrain's canyon, which waits on Terrain.
+Nothing is queued until the owner says to start M3. Carried over from M2, none of it blocking M3:
+- Judging in Terrain's canyon, and the foot blend drawn there: waits on `docs/TERRAIN-ASK-RELIEF.md` being run in the Terrain repo.
+- `stand()`'s limit of 400 cliff pieces covers less of a canyon at M2's closer spacing; the bench draws every piece as its own object and was not measured with more.
 
 ## Done
 

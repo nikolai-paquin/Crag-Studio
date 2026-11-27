@@ -1,6 +1,6 @@
 # Changelog
 
-## M2, the cliff kit (2026-11-26, in review)
+## M2, the cliff kit (2026-11-26 to 2026-11-27)
 
 - Cliff kits: `form.variants` gives walls cut side by side from one formation, a cap for the rim of a face, a nose, and a corner for outward bends. Each piece is built, checked and exported by itself; `crag export` writes one GLB a piece and `kit.json`.
 - `stand()` lays cliff pieces in level rows along a face, from the top down, walls taking turns, caps along the rim, corners at outward bends and a nose at each end, neighbours at one height, close enough that a steep face is rock from top to bottom; fallen stones below (`talus`).
