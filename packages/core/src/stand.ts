@@ -181,7 +181,10 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       // a nose or a corner that stands on the rim among caps, so that it does not stand up above them.)
       // (and at the foot of a face lower still: its buried part must reach the ground nearly a whole depth in front,
       // since nothing stands below to hide the underside of whatever of it juts out)
-      const need = row.map((p, i) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * D * (lowest[i] ? 0.9 : 0.5), p.z + p.dz * D * (lowest[i] ? 0.9 : 0.5)) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - (cap && rim[i] ? 0.9 : 0.67) * H));
+      // ("depth" here counts no more than 3 m of it, as for the rows' spacing: a piece's face stands at its own origin
+      // whatever its depth, the rest of a deep piece being behind it, and sinking a deep piece by its whole depth put
+      // most of its face under a steep slope)
+      const need = row.map((p, i) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * reachBack * (lowest[i] ? 0.9 : 0.5), p.z + p.dz * reachBack * (lowest[i] ? 0.9 : 0.5)) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - (cap && rim[i] ? 0.9 : 0.67) * H));
       const y = need.slice();
       for (let i = 0, from = 0; i <= row.length; i++) {
         const low = Math.min(...need.slice(from, i + 1));

@@ -17,6 +17,7 @@ Nothing is queued until the M3 review. Carried over, none of it blocking:
 - T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
 - T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
 - T-303 · fabric/hard · Columnar rock: a body of its own · `packages/core/src/columns.ts`, `build.ts` · unit tests; closed at every level
+- T-310 · stand/normal · Sinking counts at most 3 m of a piece's depth, so deep kits show their faces on a steep slope · `packages/core/src/stand.ts` · unit test; slopes redrawn for all five kits
 - T-309 · fabric/hard · Kits for granite, basalt, slate and limestone; a cap and corner for columnar rock; rows spaced by at most 3 m of depth · `rocks/cliff/*-kit`, `packages/core/src/columns.ts`, `stand.ts` · every piece closed and within budget; rows and slopes drawn
 - T-308 · weather/normal · No grid on the limestone and granite walls: clefts on steep joints only, runnels in patches, fewer joints · `packages/core/src/mass.ts`, `build.ts`, `rocks/cliff/` · sheet rows redrawn; the list of rock still to make in `docs/ROCK-LIST.md`
 - T-307 · chore · The sandstone boulders in the wall's rock · `rocks/boulder/` · within budget; sheet rows redrawn

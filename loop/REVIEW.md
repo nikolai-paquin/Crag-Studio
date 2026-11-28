@@ -8,12 +8,24 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; boulders of slate (the slate kit stands on a slope with no fallen stones at its foot).
-- **The kits on a slope** (first entry below): limestone, granite and sandstone leave bare ground under the cap row. Say if I should work on that in `stand()` next.
+- **The rim of a kit on a slope** (first entry below): gaps remain between some caps, from the cap pieces' own ends falling away. Closing them is a change to the cap's shape, not to `stand()`; say if I should.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-28 · **After "Yes, close gaps" (T-310): deep kits no longer stand mostly under the slope. The gate passes (1,835 checks, strict, on a quiet machine, read before writing this). The M3 gate stays open.**
+
+  **What was wrong.** A piece's face stands at its own origin, within about a metre, however deep the piece is; the rest of a deep piece is behind its face. The rule that sinks a piece assumed the face stood half a depth in front. For the kits 4.5 m deep (sandstone, granite, limestone) on the 58 degree test slope that sank each piece about 2 m too far: 3 to 4 m of face showed where rows are 2.5 m apart, and wherever a face was set back it was under the ground. I measured this (each row's ground, height and top; each piece's face against its origin) before changing anything.
+  **What changed:** one rule in `packages/core/src/stand.ts`: sinking counts at most 3 m of a piece's depth, as the rows' spacing already did. One test that held the old rule was updated. No piece's mesh or maps changed.
+  **What the pictures show** (`loop/shots/review-m3.png`, the slope rows; `loop/shots/slope/`, `loop/shots/kit/`):
+  - Limestone, granite and sandstone are rock over most of the face, where before the limestone showed ground between nearly every row.
+  - Still there: a few small windows of ground mid-face; gaps between some caps along the rim, most on granite and limestone; and the ragged line where the lowest row meets the ground, as before.
+  - Basalt and slate draw exactly as they did: they are 3 m deep or less, so the rule is the same for them.
+  - Some walls of the second row from the top now stand up to 0.8 m above the rim (limestone: tops to 14.8 m on a 14 m face).
+  **A correction to my last entry.** I wrote that limestone left "bare ground between the caps and the row below" and that granite and sandstone showed "less of it". Close views showed it was worse than that: most of each limestone piece was under the slope.
+  **The gate.** The first run failed one build-time check (the limestone kit's first wall, 26.6 s of 25) while another session's gate had the machine at a load of 60 to 70; that piece is not touched by this change and built in 14.2 s in the run before. I waited for the machine to go quiet and ran the whole gate again: passed.
 
 - 2026-11-27 · **After "Kits for every rock" (T-309): granite, basalt, slate and limestone are kits now. The gate passes (1,835 checks, strict, read before writing this). The M3 gate stays open.**
 
@@ -314,6 +326,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-28 · On closing the bare ground under the cap row: "Yes, close gaps". Done as T-310: see "For the owner".
 - 2026-11-27 · On what to make next from the list: "Kits for every rock". Done as T-309: see "For the owner".
 - 2026-11-27 · With a picture of the limestone wall: "On the limestone wall and any other walls that have this weird grid effect or pattern remove that because it does not look natural at all. After you fix that go ahead and make a list of other rock type we have to make. Both shapes, types of rock, and use cases. For building a large open world game that has cliffs, caves, castle walls, rivers, mountains, dried up riverbeds, etc." Done as T-308 and `docs/ROCK-LIST.md`.
 - 2026-11-27 · On whether the sandstone boulders should follow the wall's new rock: "Yes, match them". Done as T-307.

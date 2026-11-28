@@ -113,8 +113,9 @@ describe('stand', () => {
     const walls = stand(land, [pieces[1]]), ground = (w: (typeof walls)[number]) => heightAt(land, w.x, w.z);
     const foot = walls.filter((w) => w.row === 0), top = walls.reduce((a, b) => (ground(b) > ground(a) ? b : a)), upper = walls.filter((w) => w.row === top.row);
     for (const w of walls) expect(ground(w)).toBeGreaterThanOrEqual(ground(foot[0]) - 1e-6);
-    // (a piece's buried part, 0.5 m here, reaches the ground 0.9 of a depth in front at the foot of the face)
-    for (const w of foot) expect(w.y - 0.5 + 0.1).toBeLessThanOrEqual(heightAt(land, w.x + 0.9 * 3.5, w.z) + 1e-3);
+    // (a piece's buried part, 0.5 m here, reaches the ground 0.9 of a depth in front at the foot of the face,
+    // counting no more than 3 m of the piece's 3.5 m of depth: its face stands at its origin, not half a depth out)
+    for (const w of foot) expect(w.y - 0.5 + 0.1).toBeLessThanOrEqual(heightAt(land, w.x + 0.9 * 3, w.z) + 1e-3);
     expect(heightAt(land, foot[0].x, foot[0].z) - foot[0].y).toBeGreaterThan(heightAt(land, upper[0].x, upper[0].z) - upper[0].y - 1e-6);
   });
   it('scatters fallen rock at the foot of a face when asked, the same every time, mostly small', () => {

@@ -8,6 +8,7 @@
 - After the reference photographs: the sandstone wall and kit are massive (thick beds, wide joints, broad scars, a deeper red, darker stains).
 - After review: `solution` widens the steep joints only, and runnels come in patches; the limestone and granite walls no longer show a grid.
 - Kits (walls, cap, nose, corner) for granite, basalt, slate and limestone, in place of their single walls; columnar rock has a cap and a corner; rows are spaced by no more than 3 m of a piece's depth.
+- Standing: a piece is sunk by at most 3 m of its depth, so the faces of deep kits show on a steep slope.
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)
