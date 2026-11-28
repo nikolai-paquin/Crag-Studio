@@ -6,6 +6,7 @@
 - `weather.solution` (widened joints; runnels down a cliff's face, in the maps), `surface.speckle`, `sheen` and `pits`. Dip up to 85 degrees. Boulders down to 5 cm.
 - After the reference photographs (2026-11-27): a basalt cliff is a colonnade (columns the full height, stubs at the foot); `surface.lichen`; `basalt-piece`.
 - After the reference photographs: the sandstone wall and kit are massive (thick beds, wide joints, broad scars, a deeper red, darker stains).
+- After review: `solution` widens the steep joints only, and runnels come in patches; the limestone and granite walls no longer show a grid.
 - Recipes: granite, basalt, slate and limestone walls; granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)

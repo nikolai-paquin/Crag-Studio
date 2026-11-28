@@ -69,7 +69,7 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 | `round` | 0 to 1 (0.3, 0.7) | How far edges and corners have weathered round. Corners go first. Rounding finer than the mesh can hold is baked into the maps. |
 | `open` | 0 to 1 (0.3, 0.8) | How far the joints have opened into cracks. A crack opens and pinches shut along its length. Mostly baked into the maps. |
 | `recess` | 0 to 1 (0.2, 0.3) | How far the few soft beds stand back, leaving the harder ones as ledges. |
-| `solution` | 0 to 1 (0) | How far water has dissolved the rock, as it does limestone: joints widened into clefts (up to a tenth of the joint spacing), and on a cliff's face runnels cut down it. The runnels are finer than the mesh and are in the maps only. |
+| `solution` | 0 to 1 (0) | How far water has dissolved the rock, as it does limestone: the steep joints widened into clefts (up to a tenth of the joint spacing; the partings between beds are left as they are), and on a cliff's face runnels cut down it, in patches. The runnels are finer than the mesh and are in the maps only. |
 
 ## surface
 
@@ -105,6 +105,6 @@ There is no "kind of rock" field: a kind is a set of values, and the recipes in 
 | Granite | Thick beds standing in for sheeting, wide joints near square, `round` 1, no `recess`, no `bands`, `speckle`. | `granite-boulder`, `granite-wall` |
 | Basalt | `columns`: the rock is a honeycomb of columns. A cliff is a colonnade: most columns run its whole height, some along the front are broken off low, a few have lost their tops. A boulder is a knob stepping up to its middle. Dark, `lichen`, a little pitted. | `basalt-wall` (10 m), `basalt-knob` (an outcrop 4.6 m across: smaller, its lowest level of detail could not keep its shape), `basalt-piece` (a fallen length of column, an ordinary block, for the talus) |
 | Slate | Thin beds (0.28 m, standing for packets of cleavage) at a `dip` of 72 degrees, `recess` high so the plates stand unevenly, little rounding, `sheen`, blue-grey. | `slate-wall` |
-| Limestone | Thick beds, `solution` (clefts and runnels), `pits`, `recess`, pale grey. | `limestone-block`, `limestone-wall` |
+| Limestone | Thick beds and wide joints, fewer than half of them present (`persist` 0.45: with most of them present the clefts rule the face into a grid), `solution`, `pits`, pale grey. | `limestone-block`, `limestone-wall` |
 
 Boulders run from `pebble` (8 cm) through `cobble`, `sandstone-boulder`, `great-block` to `house-block` (11 m); the size class, and so the budgets, follows the largest dimension.

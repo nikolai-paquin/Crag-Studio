@@ -83,13 +83,13 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     planes = [[...columns.axis], ...columns.sides.map((s) => [...s])];
   } else {
     const m = mass!, round = r.weather.round * maxRound(m), spacing = Math.min(m.fam[1].s, m.fam[2].s), recess = r.weather.recess * maxRecess(m);
-    // (cracks: hairlines to three centimetres; dissolved rock's joints are clefts, up to a tenth of the joint spacing)
-    const gap = r.weather.open * Math.min(0.03, 0.012 * spacing) + solution * Math.min(0.3, 0.1 * spacing);
+    // (cracks: hairlines to three centimetres; dissolved rock's steep joints are clefts, up to a tenth of the joint spacing)
+    const gap = r.weather.open * Math.min(0.03, 0.012 * spacing), cleft = solution * Math.min(0.3, 0.1 * spacing);
     // The mesh is cut from a field that keeps only what the grid can hold: rounding finer than a cube, and the cracks
     // along the joints, are left to the maps.
     reach = Math.min(reachOf(m), 0.3);
-    coarse = moved(createField(m, { round: round >= 0.75 * h ? round : 0, gap: gap >= 2.5 * h ? gap : 0, recess, rough }));
-    fine = moved(createField(m, { round, gap, recess, rough, reach, runnels: solution * 0.09 }));
+    coarse = moved(createField(m, { round: round >= 0.75 * h ? round : 0, gap: gap >= 2.5 * h ? gap : 0, cleft: gap + cleft >= 2.5 * h ? (gap >= 2.5 * h ? cleft : gap + cleft) : 0, recess, rough }));
+    fine = moved(createField(m, { round, gap, cleft, recess, rough, reach, runnels: solution * 0.09 }));
     pad = 2 * h + roughReach(m, rough);
     about = { seed: m.seed, bedN: m.fam[0].n, along: m.fam[1].n, block: (x, y, z, out) => blockAt(m, x, y, z, out) };
     planes = [...m.fam.map((f) => [...f.n]), ...m.chips.map((c) => [...c.n])];

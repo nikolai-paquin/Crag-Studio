@@ -401,6 +401,9 @@ export interface FieldOptions {
   recess: number;
   /** How broken the faces are, 0 (smooth) to 1: the tilt of the scars they are made of. */
   rough: number;
+  /** How much wider than `gap` the steep joints are, where water has widened them into clefts, metres (the partings
+   * between beds stay at `gap`). */
+  cleft?: number;
   /** A cliff's face only: the depth of the runnels water has cut down it, metres (0 or absent: none). They are
    * finer than the mesh can hold, so only the field the maps are baked from is given them. */
   runnels?: number;
@@ -433,7 +436,7 @@ export type HeldField = Field & { hold(x: number, y: number, z: number): void; r
  * occlusion); it is made true at least as far as its own rounding, recess and cracks need. */
 export function createField(m: Mass, o: FieldOptions & { reach?: number }): HeldField {
   const [f0, f1, f2] = m.fam, [p0, p1, p2] = m.planes, [l0, l1, l2] = m.lo, [d0, d1, d2] = m.dim, keep = m.keep, hard = m.hard;
-  const top = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.25 * top), deep = Math.min(0.5 * top, 4 * g), recess = Math.min(o.recess, maxRecess(m));
+  const top = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.25 * top), gs = Math.min(o.gap + (o.cleft ?? 0), 0.25 * top), deep = Math.min(0.5 * top, 4 * gs), recess = Math.min(o.recess, maxRecess(m));
   const tilt = 0.5 * o.rough, scarA = SCAR[0] * scarSize(m), scarB = SCAR[1] * scarSize(m);
   // (the field is true only so far from the surface, so the broken faces may move the surface out no further)
   const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, o.reach ?? 0, 0.1 * top, 1.2 * tilt * (scarA + scarB))), out = -0.85 * M;
@@ -476,7 +479,7 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
     const own = oi >= 0 && oj >= 0 && ok >= 0 && oi < d0 && oj < d1 && ok < d2 ? keep[oi + d0 * (oj + d1 * ok)] : 0;
     // The nearest block of the other sort (air from inside the rock, rock from outside); and from inside, the nearest
     // air straight across each family's planes (for rounding) and the nearest joint with rock beyond it (for cracks).
-    let other = M * M, e0 = M, e1 = M, e2 = M, joint = M;
+    let other = M * M, e0 = M, e1 = M, e2 = M, joint = M, parting = M;
     for (let a = 0; a < cnt[0]; a++) {
       const i = I0[a], qa = D0[a], inI = i >= 0 && i < d0;
       for (let b = 0; b < cnt[1]; b++) {
@@ -491,7 +494,7 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
           } else if (own && a + b + c > 0) {
             // (rock next door: a crack lies between, unless the joint is missing there)
             const cell = i + d0 * (j + d1 * k), mine = oi + d0 * (oj + d1 * ok);
-            if (!b && !c) { if ((a === 1 && low[0] > 0 ? !(heal[cell] & 1) : a === low[0] + 1 && !(heal[mine] & 1)) && qa < joint) joint = qa; }
+            if (!b && !c) { if ((a === 1 && low[0] > 0 ? !(heal[cell] & 1) : a === low[0] + 1 && !(heal[mine] & 1)) && qa < parting) parting = qa; }
             else if (!a && !c) { if ((b === 1 && low[1] > 0 ? !(heal[cell] & 2) : b === low[1] + 1 && !(heal[mine] & 2)) && qb < joint) joint = qb; }
             else if (!a && !b) { if ((c === 1 && low[2] > 0 ? !(heal[cell] & 4) : c === low[2] + 1 && !(heal[mine] & 4)) && qc < joint) joint = qc; }
           }
@@ -509,10 +512,13 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
     } else v = Math.sqrt(other);
     if (recess > 0) v += recess * (1 - hard[oi + EDGE]);
     // (a crack: a notch along the joint, at most as wide as `gap` at the surface and closing by `deep`)
-    if (g > 0 && own && joint < g && v > -deep) {
+    // (The partings between beds and the steep joints are told apart: only the steep joints are widened where water
+    // has dissolved the rock. Widening the bed partings as well ruled the face into a grid, which the owner judged
+    // unnatural on 2026-11-27.)
+    if (gs > 0 && own && v > -deep && (joint < gs || parting < g)) {
       // (a crack is not a ruled line: it opens and pinches shut along its length, and is hair-thin for much of it)
-      const open = vnoise(x * crackWave, y * crackWave, z * crackWave, seedK) * 1.3 + 0.25, wide = g * (open < 0 ? 0 : open > 1 ? 1 : open);
-      const notch = wide * (1 + v / deep) * 0.5 - joint;
+      const open = vnoise(x * crackWave, y * crackWave, z * crackWave, seedK) * 1.3 + 0.25, share = open < 0 ? 0 : open > 1 ? 1 : open, taper = (1 + v / deep) * 0.5;
+      const steep = joint < gs ? gs * share * taper - joint : -Infinity, level = parting < g ? g * share * taper - parting : -Infinity, notch = steep > level ? steep : level;
       if (notch > v) v = notch;
     }
     if (face) {
@@ -535,10 +541,13 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
       if (runnels > 0) {
         // Runnels (the rillenkarren of bare limestone: A. Bögli, "Karst hydrology and physical speleology", 1980,
         // describes them): flutes a hand or two wide running straight down the face, rounded in the trough and
-        // sharp at the crest between, wavering a little, deepest below the top and fading out down the face.
-        const across = x / 0.3 + 0.7 * vnoise(x * 0.8, y * 0.12, 1.7, seedP), f = 2 * (across - Math.floor(across)) - 1;
+        // sharp at the crest between, wavering, deepest below the top and fading out down the face.
+        // They are not a comb: their widths differ by two or three times, they come in patches with plain rock
+        // between, and each patch has its own depth.
+        const across = x / 0.34 + 2.4 * vnoise(x * 0.22, y * 0.05, 1.7, seedP) + 0.5 * vnoise(x * 0.9, y * 0.12, 6.3, seedP), f = 2 * (across - Math.floor(across)) - 1;
         const down = (face.top - y) / (0.6 * face.top), fade = down < 0 ? 0 : down > 1 ? 0.25 : 1 - 0.75 * down * down;
-        front -= runnels * fade * (0.55 + 0.45 * vnoise(x * 0.35, y * 0.2, 9.1, seedP)) * (1 - f * f);
+        const patch = (vnoise(x * 0.3, y * 0.12, 4.4, seedP) + 0.1) * 2.4, here = patch < 0 ? 0 : patch > 1 ? 1 : patch;
+        front -= runnels * fade * here * (0.55 + 0.45 * vnoise(x * 0.35, y * 0.2, 9.1, seedP)) * (1 - f * f);
       }
       if (face.round > 0) { const u2 = (fromMid * fromMid) / (face.half * face.half); front -= face.round * (u2 < 1 ? 1 - Math.sqrt(1 - u2) : 1 + 4 * (u2 - 1)); }
       else front -= face.fall * e * e * (fromMid < 0 ? endA : endB);

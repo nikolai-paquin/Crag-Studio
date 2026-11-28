@@ -6,12 +6,25 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 - **The M3 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
+- **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; kits (walls, cap, nose, corner) for the new kinds, which are single wall pieces for now; boulders of slate.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-27 · **After your note on the limestone wall's "weird grid effect" (T-308), and the list you asked for. The gate passes (1,131 checks, read before writing this). The M3 gate stays open.**
+
+  **What drew the grid.** Three things, all mine. `solution` widened every joint and every bed parting into an open cleft, so the face was ruled into rectangles. Nearly every joint was present (`persist` 0.85), upright and square to the next. And the runnels were an even comb, all one width, all down the face.
+  **What changed:**
+  - *Only steep joints are widened by `solution`* (`packages/core/src/mass.ts`); the partings between beds stay hairlines. This is a change to what `solution` means.
+  - *Runnels* differ in width by two or three times and come in patches with plain rock between.
+  - *The limestone wall's recipe* now has thick beds and wide joints, fewer than half of them present, leaning and wandering. So does *the granite wall's*, which was the other wall ruled into a grid (large square blocks).
+  - I looked at the rest: the sandstone wall and kit, the slate wall and the basalt show no grid. The basalt's honeycomb of columns is a regular pattern, but it is the rock's own.
+  **What the pictures show** (`loop/shots/review-m3.png`, the granite and limestone wall rows): the limestone wall is one pale mass in two steps, with a single bed line, a few long cracks and grey streaks and flutes in patches; no rectangles. The granite wall is now one great speckled block with leaning sides and a step at one end. It has no grid; it also has very little on it, and is plainer than I would like.
+  **Numbers:** limestone wall 2,716 KB of 3,584; granite wall 3,488 KB, which is close. Only the three rocks concerned changed their bytes (the two walls, and the limestone block, which uses `solution`).
+  **The list you asked for** is `docs/ROCK-LIST.md`: shapes, kinds of rock and uses still to make for a large open world, each with what it would take (a recipe, a standing rule, new code, or a new kind of piece), and a suggested order. Castle walls are in it as a kind of their own. Much of it is beyond the approved plan and wants your yes, and budgets for the new kinds, before any of it is built.
 
 - 2026-11-27 · **A clean full gate run for T-307: GATE PASSED, 1,131 checks, none failed.** You said to run it now; the machine's load fell from about 90 to about 7 while it ran (the other session's gate finished). Nothing was accepted or updated in this run, and no file changed between T-307 and it.
 
@@ -288,6 +301,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · With a picture of the limestone wall: "On the limestone wall and any other walls that have this weird grid effect or pattern remove that because it does not look natural at all. After you fix that go ahead and make a list of other rock type we have to make. Both shapes, types of rock, and use cases. For building a large open world game that has cliffs, caves, castle walls, rivers, mountains, dried up riverbeds, etc." Done as T-308 and `docs/ROCK-LIST.md`.
 - 2026-11-27 · On whether the sandstone boulders should follow the wall's new rock: "Yes, match them". Done as T-307.
 - 2026-11-27 · On which kind of rock next: "Sandstone wall". Done as T-306: see "For the owner".
 - 2026-11-27 · On which kind of rock to work on first beside its photograph: "Basalt columns". Done as T-305: see "For the owner".
