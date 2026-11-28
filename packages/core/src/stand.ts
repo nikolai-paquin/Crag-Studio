@@ -98,15 +98,18 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       const dx = heightAt(land, x - 2 * cell, z) - heightAt(land, x + 2 * cell, z), dz = heightAt(land, x, z - 2 * cell) - heightAt(land, x, z + 2 * cell), l = hyp(dx, dz);
       return l < 1e-6 ? null : [dx / l, dz / l];
     };
+    const reachBack = Math.min(D, 3);
     const reach = Math.ceil(Math.max(1.5 * D, 0.7 * W) / (cell / 2));
     interface Station { x: number; z: number; dx: number; dz: number; h: number }
     const placed: Station[] = [], most = options.most ?? 400, rows: Station[][] = [], vary = Math.min(1, Math.max(0, options.vary ?? 0));
     // A place is covered when a piece already stands near it along the face and, up or down the slope, both nearer
-    // than half a piece's depth and less than 0.4 of its height above or below. Rows are begun at the
+    // than half a piece's depth (counting no more than 3 m of it: a deeper piece shows no more face than a
+    // shallower one, and rows spaced by its whole depth left bare ground between them) and less than 0.4 of its
+    // height above or below. Rows are begun at the
     // highest place not covered, so on a steep face they come 0.4 of a height apart and each row's foot is hidden
     // behind the top of the row below: the face is rock from top to bottom. On a gentler slope the depth rule
     // bites first and the rows step down it as ledges. (Once begun, a row gives way only to a piece very near it.)
-    const covered = (x: number, z: number, h: number, near = 1) => placed.some((p) => { const ox = x - p.x, oz = z - p.z; return Math.abs(-ox * p.dz + oz * p.dx) < 0.6 * near * W && Math.abs(ox * p.dx + oz * p.dz) < 0.5 * near * D && Math.abs(h - p.h) < 0.4 * near * H; });
+    const covered = (x: number, z: number, h: number, near = 1) => placed.some((p) => { const ox = x - p.x, oz = z - p.z; return Math.abs(-ox * p.dz + oz * p.dx) < 0.6 * near * W && Math.abs(ox * p.dx + oz * p.dz) < 0.5 * near * reachBack && Math.abs(h - p.h) < 0.4 * near * H; });
     const cells: number[] = [];
     for (let j = 2; j < s - 2; j++) for (let i = 2; i < s - 2; i++) if (land.cliff[j * s + i] >= 128 && inReach(i * cell - half, j * cell - half)) cells.push(j * s + i);
     cells.sort((a, b) => land.cliff[b] - land.cliff[a] || land.height[b] - land.height[a] || a - b);

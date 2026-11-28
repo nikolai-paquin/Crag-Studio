@@ -91,9 +91,11 @@ A cliff recipe with `variants` above 1 gives several pieces, all cut from one ro
 - **Walls** (`wall-a`, `wall-b`, ...), cut side by side along the formation. In that order each joins the next exactly; in any other order two walls meet at a joint. A wall's ends are joint faces, made to stand against a neighbour.
 - **A cap**, cut next along from the last wall (so it joins that wall exactly). It is a wall for the rim of a face: its brow is rounder, and its top falls away behind the brow by 0.3 of its height, so that stood a little lower than a wall its back goes under the ground behind and the rim runs into the land.
 - **A nose**, cut from further along, whose two ends turn back into the hill. It ends a row or stands by itself.
+Columnar rock (basalt) has the same kit: its cap's columns end lower the further back they stand, and its corner's colonnade goes round.
+
 - **A corner**, a half-round buttress: its face goes round a half-ellipse in plan and its body is deeper than a wall's. It stands where a face bends outward, whichever way the bend goes.
 
-Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. For steep ground give a kit a deeper `bury` (the canyon kit has 1.5 m), so that no foot is left hanging where the slope falls away in front of it. A deeper foot costs bytes: at 2 m two of that kit's pieces went over the GLB budget.
+Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. A kit's face wants little `relief` (0.35 to 0.5): a face that stands far forward and back shows on a slope as separate teeth with ground between. For steep ground give a kit a deeper `bury` (the canyon kit has 1.5 m), so that no foot is left hanging where the slope falls away in front of it. A deeper foot costs bytes: at 2 m two of that kit's pieces went over the GLB budget.
 
 ## Kinds of rock
 
@@ -102,9 +104,9 @@ There is no "kind of rock" field: a kind is a set of values, and the recipes in 
 | Kind | What makes it | Examples |
 |---|---|---|
 | Sandstone | The defaults are a bedded sandstone: level beds, two joint sets, bands and stains, warm colours. A massive desert sandstone wall has beds and joints metres apart, so a piece is a few great panels with broad scars; a deep red; `stain` 1; `loss` 0 in a kit, since a fallen block that size leaves a gap through the row. | `canyon-wall`, `canyon-kit`; the boulders `cobble`, `block`, `sandstone-boulder`, `great-block` and `house-block` are bedded sandstone in the wall's colours |
-| Granite | Thick beds standing in for sheeting, wide joints near square, `round` 1, no `recess`, no `bands`, `speckle`. | `granite-boulder`, `granite-wall` |
-| Basalt | `columns`: the rock is a honeycomb of columns. A cliff is a colonnade: most columns run its whole height, some along the front are broken off low, a few have lost their tops. A boulder is a knob stepping up to its middle. Dark, `lichen`, a little pitted. | `basalt-wall` (10 m), `basalt-knob` (an outcrop 4.6 m across: smaller, its lowest level of detail could not keep its shape), `basalt-piece` (a fallen length of column, an ordinary block, for the talus) |
-| Slate | Thin beds (0.28 m, standing for packets of cleavage) at a `dip` of 72 degrees, `recess` high so the plates stand unevenly, little rounding, `sheen`, blue-grey. | `slate-wall` |
-| Limestone | Thick beds and wide joints, fewer than half of them present (`persist` 0.45: with most of them present the clefts rule the face into a grid), `solution`, `pits`, pale grey. | `limestone-block`, `limestone-wall` |
+| Granite | Thick beds standing in for sheeting, wide joints that lean and are mostly absent, `round` 1, no `recess`, no `bands`, `speckle`. | `granite-boulder`, `granite-kit` |
+| Basalt | `columns`: the rock is a honeycomb of columns. A cliff is a colonnade: most columns run its whole height, some along the front are broken off low, a few have lost their tops. A boulder is a knob stepping up to its middle. Dark, `lichen`, a little pitted. | `basalt-kit` (10 m), `basalt-knob` (an outcrop 4.6 m across: smaller, its lowest level of detail could not keep its shape), `basalt-piece` (a fallen length of column, an ordinary block, for the talus) |
+| Slate | Thin beds (0.28 m, standing for packets of cleavage) at a `dip` of 72 degrees, `recess` high so the plates stand unevenly, little rounding, `sheen`, blue-grey. | `slate-kit` |
+| Limestone | Thick beds and wide joints, fewer than half of them present (`persist` 0.45: with most of them present the clefts rule the face into a grid), `solution`, `pits`, pale grey. | `limestone-block`, `limestone-kit` |
 
 Boulders run from `pebble` (8 cm) through `cobble`, `sandstone-boulder`, `great-block` to `house-block` (11 m); the size class, and so the budgets, follows the largest dimension.

@@ -15,7 +15,7 @@ Each line says what it would take:
 |---|---|
 | Kinds of piece | `boulder` (5 cm to 12 m), `cliff` (a wall piece; with `variants`, a kit of walls, cap, nose and corner) |
 | Kinds of rock | Sandstone (bedded and massive), granite, basalt (columnar), slate, limestone |
-| Recipes (21) | Boulders: pebble, cobble, block, sandstone boulder, great block, house block, granite boulder, limestone block, basalt knob, basalt piece. Walls: canyon wall, canyon kit (six pieces), granite, basalt, slate and limestone walls |
+| Recipes (21) | Boulders: pebble, cobble, block, sandstone boulder, great block, house block, granite boulder, limestone block, basalt knob, basalt piece. Cliffs: canyon wall; kits (walls, cap, nose, corner) in sandstone, granite, basalt, slate and limestone |
 | Standing | Rows of cliff pieces along a face from foot to rim, caps on the rim, corners at outward bends, talus at the foot, a foot blend |
 | Surface | Bands, stains, speckle, sheen, pits, a first lichen |
 
@@ -25,7 +25,7 @@ Each line says what it would take:
 
 | Shape | For | Needs |
 |---|---|---|
-| A kit for each kind of rock (granite, basalt, slate, limestone are single walls today) | Any cliff not of sandstone | recipe |
+| ~~A kit for each kind of rock~~ (made 2026-11-27) | Any cliff not of sandstone | done |
 | Tall face: pieces made to stack in tiers with the beds running through | Faces over 12 m, canyon walls, mountain walls | stand, a little code |
 | Overhang and undercut wall | Shelters, the foot of soft-bedded cliffs, river-cut banks | code |
 | Inward corner of its own (today two walls crossing) | Alcoves, the heads of side canyons | code |
@@ -172,7 +172,7 @@ Covers that go on any rock, most of them planned for M5: moss, a fuller lichen, 
 
 ## 5. A suggested order
 
-1. **Finish what M3 began:** kits for granite, basalt, slate and limestone; stone sets and river-rounded stones. Mostly recipes; it makes every existing rock usable on a land.
+1. **Finish what M3 began:** ~~kits for granite, basalt, slate and limestone~~ (done); stone sets and river-rounded stones; a slate boulder. Mostly recipes; it makes every existing rock usable on a land.
 2. **M4 as planned:** outcrops and caves.
 3. **Tall faces and overhangs:** the two things most cliffs in a game need that Crag cannot do.
 4. **Water:** gorge walls, banks, waterfall steps, the water line.

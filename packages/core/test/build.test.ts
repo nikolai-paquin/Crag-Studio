@@ -156,6 +156,17 @@ describe('kinds of rock', () => {
       else { expect(at(0.95) - at(0.4)).toBeLessThan(0.22 * base.form.height); expect(at(0.5)).toBeGreaterThan(0.7 * base.form.height); expect(at(0.02)).toBeLessThan(0.6 * base.form.height); }
     }
   });
+  it('gives columnar rock a kit too: every piece closed, the cap lower at its back, the corner going round', () => {
+    const kit = { ...cliff, id: 'columns', form: { ...cliff.form, variants: 2 }, fabric: { ...cliff.fabric, columns: 0.8, beds: 1.2 } } as Recipe;
+    const of = (piece: string) => { const rock = build(kit, { quality: 'preview', piece }); expect(closed(rock.pieces[0].levels[0]).ok, piece).toBe(true); return rock.pieces[0].levels[0].positions; };
+    const highest = (p: Float32Array, z0: number, z1: number) => { let y = -Infinity; for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i]) < 3 && p[i + 2] >= z0 && p[i + 2] <= z1) y = Math.max(y, p[i + 1]); return y; };
+    const wall = of('wall-a'), cap = of('cap'), corner = of('corner');
+    of('wall-b'); of('nose');
+    expect(highest(wall, -2.8, -2.2) - highest(cap, -2.8, -2.2)).toBeGreaterThan(0.4);
+    let back = 0;
+    for (let i = 2; i < corner.length; i += 3) back = Math.min(back, corner[i]);
+    expect(back).toBeLessThan(-4.5);
+  });
   it('changes with column width and variation, and is unlike the same recipe without columns', () => {
     const r = (columns: number, columnVary = 0.5) => ({ ...boulder, fabric: { ...boulder.fabric, columns, columnVary } }) as Recipe;
     const prints = [r(0), r(0.3), r(0.5), r(0.5, 0.9)].map((x) => fingerprint(build(x, { quality: 'preview' })));

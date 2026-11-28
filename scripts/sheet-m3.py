@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
 # The M3 review sheet: each rock beside a reference photograph. Run from the repo's root after the pictures are
-# drawn (scripts/look.mjs into loop/shots/m3 and loop/shots/kit, scripts/slope.mjs into loop/shots/slope and
-# loop/shots/m3). Needs Pillow. Writes loop/shots/review-m3.png.
+# drawn (scripts/look.mjs into loop/shots/m3, and with "kit" into loop/shots/kit; scripts/slope.mjs into
+# loop/shots/slope for the canyon kit and loop/shots/kit/<kit> for the others). Needs Pillow. Writes loop/shots/review-m3.png.
 from PIL import Image, ImageDraw
 import json
 prov = {p['path']: p for p in json.load(open('PROVENANCE.json'))}
 rows = [('loop/shots/m3/canyon-wall', 'sandstone-wall-1', 'Canyon wall (sandstone, 14 m by 12 m): one massive face'),
-        ('WIDE:loop/shots/kit/canyon-kit_kit_15.png', 'sandstone-wall-2', 'The canyon kit in a row (three walls and the cap joined, then the nose), in the same sandstone'),
-        ('WIDE:loop/shots/slope/slope_-95_3_11.png', 'sandstone-wall-3', 'The canyon kit stood on the test slope by stand(), with sandstone boulders at its foot'),
-        ('loop/shots/m3/sandstone-boulder', 'sandstone-blocks', 'Sandstone boulder (2.2 m), in the wall\'s rock'),
-        ('loop/shots/m3/house-block', 'sandstone-blocks', 'House block (11 m), in the wall\'s rock'),
-        ('loop/shots/m3/granite-wall', 'granite-outcrop', 'Granite wall, reworked: no grid of joints'),
+        ('WIDE:loop/shots/kit/canyon-kit_kit_15.png', 'sandstone-wall-2', 'Canyon kit (sandstone) in a row: three walls and the cap joined, then the nose'),
+        ('WIDE:loop/shots/slope/slope_-95_3_11.png', 'sandstone-wall-3', 'Canyon kit stood on the test slope by stand(), with sandstone boulders at its foot'),
+        ('loop/shots/m3/sandstone-boulder', 'sandstone-blocks', 'Sandstone boulder (2.2 m)'),
+        ('loop/shots/m3/house-block', 'sandstone-blocks', 'House block (11 m)'),
+        ('WIDE:loop/shots/kit/granite-kit_kit_15.png', 'granite-outcrop', 'Granite kit in a row: two walls and the cap joined, then the nose; the corner at the right'),
+        ('WIDE:loop/shots/kit/granite-kit/slope_-95_3_11.png', 'granite-tor', 'Granite kit stood on the test slope, with granite boulders at its foot'),
         ('loop/shots/m3/granite-boulder', 'granite-boulders', 'Granite boulder (2.6 m)'),
-        ('loop/shots/m3/basalt-wall', 'basalt-columns-1', 'Basalt wall (10 m): a colonnade of columns 0.65 m wide'),
-        ('WIDE:loop/shots/m3/slope_-95_3_11.png', 'basalt-columns-2', 'The basalt wall stood on the test slope, with fallen pieces at its foot (the ground is the test slope\'s own colour)'),
+        ('WIDE:loop/shots/kit/basalt-kit_kit_15.png', 'basalt-columns-1', 'Basalt kit in a row: a colonnade of columns 0.72 m wide'),
+        ('WIDE:loop/shots/kit/basalt-kit/slope_-95_3_11.png', 'basalt-columns-2', 'Basalt kit stood on the test slope, with fallen pieces at its foot'),
         ('loop/shots/m3/basalt-knob', 'basalt-columns-3', 'Basalt knob (4.6 m)'),
         ('loop/shots/m3/basalt-piece', 'talus', 'Basalt piece (1.5 m): a fallen length of column, for the talus'),
-        ('loop/shots/m3/slate-wall', 'slate-quarry', 'Slate wall'),
-        ('loop/shots/m3/limestone-wall', 'limestone-cliff', 'Limestone wall, reworked: no grid of clefts; runnels in patches'),
+        ('WIDE:loop/shots/kit/slate-kit_kit_15.png', 'slate-quarry', 'Slate kit in a row'),
+        ('WIDE:loop/shots/kit/slate-kit/slope_-95_3_11.png', 'slate-sample', 'Slate kit stood on the test slope (no fallen stones: there is no slate boulder yet)'),
+        ('WIDE:loop/shots/kit/limestone-kit_kit_15.png', 'limestone-cliff', 'Limestone kit in a row'),
+        ('WIDE:loop/shots/kit/limestone-kit/slope_-95_3_11.png', 'limestone-pavement', 'Limestone kit stood on the test slope, with limestone blocks at its foot'),
         ('loop/shots/m3/limestone-block', 'limestone-runnels', 'Limestone block (3 m)'),
         ('loop/shots/m3/pebble', 'pebbles', 'Pebble (8 cm)')]
 W = 1440; tw = W // 3; th = 330

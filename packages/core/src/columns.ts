@@ -38,7 +38,11 @@ export interface Columns {
 
 const RISE = 0.8660254037844386; // a honeycomb's rows are this far apart, in column widths (half the square root of three)
 
-export function createColumns(r: Recipe, seed: number, window: { at: number; turned: boolean } = { at: 0, turned: true }): Columns {
+export function createColumns(r: Recipe, seed: number, window: { at: number; turned: boolean; role?: 'wall' | 'cap' | 'nose' | 'corner' } = { at: 0, turned: true }): Columns {
+  // (the pieces of a kit, as mass.ts shapes them: a corner's front goes round a half-ellipse and its body is deeper; a
+  // cap's columns end lower the further back they stand, so its back goes under the ground it is stood in)
+  const rounded = r.kind === 'cliff' && window.role === 'corner' ? Math.min(r.form.width / 2, 1.5 * r.form.depth) : 0, sunk = r.kind === 'cliff' && window.role === 'cap' ? 0.3 * r.form.height : 0;
+  const back = r.kind === 'cliff' ? Math.max(r.form.depth, rounded ? rounded + 1.5 : 0) : 0;
   const { form, fabric } = r, cliff = r.kind === 'cliff', X0 = cliff ? window.at : 0, S = fabric.columns ?? 0.5, vary = fabric.columnVary ?? 0.5, cross = fabric.beds;
   // The columns' axis: upright, tilted by the dip about the strike, as the beds of other rocks are. Two directions
   // square to it and to each other complete the columns' own frame.
@@ -63,14 +67,16 @@ export function createColumns(r: Recipe, seed: number, window: { at: number; tur
     let t = -Infinity;
     if (cliff) {
       const fromMid = x - X0, past = Math.abs(fromMid) - (hx - Math.min(0.22 * form.width, form.depth)), e = past > 0 ? past / Math.min(0.22 * form.width, form.depth) : 0;
-      const front = frontOutline(s4, relief * 0.55 * 2, x) - (window.turned ? 0.8 * form.depth * e * e : 0), behind = (front - z) / S;
-      if (Math.abs(fromMid) <= hx + 0.5 * S && z >= -form.depth && behind > 0 && !(behind < 3 && unit3(i, j, 3, s2) < 0.08)) {
+      const u2 = (fromMid * fromMid) / (hx * hx), turnBack = rounded ? rounded * (u2 < 1 ? 1 - Math.sqrt(1 - u2) : 1 + 4 * (u2 - 1)) : window.turned ? 0.8 * form.depth * e * e : 0;
+      const front = frontOutline(s4, relief * 0.55 * 2, x) - turnBack, behind = (front - z) / S;
+      if (Math.abs(fromMid) <= hx + 0.5 * S && z >= -back && behind > 0 && !(behind < 3 && unit3(i, j, 3, s2) < 0.08)) {
         // (most columns run the face's whole height and end within a little of each other, as a colonnade's do;
         // of those along the front, two in five are broken off low, as stubs at its foot; and one in six anywhere
         // has lost its top)
         const lot = unit3(i, j, 4, s2), stub = behind < 1.7 && lot < 0.4, topless = !stub && lot > 0.82;
         const share = stub ? 0.1 + 0.45 * unit3(i, j, 8, s2) : topless ? 0.72 + 0.22 * unit3(i, j, 8, s2) : 1 - 0.1 * relief * unit3(i, j, 5, s2);
-        t = top * share - 0.12 * relief * top * (0.5 + 0.5 * vnoise(x / 2.6, z / 2.2, 0.7, s3));
+        const deepIn = (behind * S) / form.depth;
+        t = top * share - 0.12 * relief * top * (0.5 + 0.5 * vnoise(x / 2.6, z / 2.2, 0.7, s3)) - (stub ? 0 : sunk * (deepIn < 1.3 ? deepIn * deepIn : 1.69));
       }
     } else {
       const q = (x / hx) * (x / hx) + (z / hz) * (z / hz);
@@ -82,7 +88,7 @@ export function createColumns(r: Recipe, seed: number, window: { at: number; tur
   // The box that holds every standing column, found by trying every place of the honeycomb that could matter.
   const min: V = [Infinity, base, Infinity], max: V = [-Infinity, -Infinity, -Infinity], lean = Math.abs(axis[0]) + Math.abs(axis[2]);
   let kept = 0;
-  const span = Math.ceil((Math.max(form.width, form.depth) * 1.2 + 2 * form.height * lean) / (S * RISE)) + 4;
+  const span = Math.ceil((Math.max(form.width, form.depth, 2 * back) * 1.2 + 2 * form.height * lean) / (S * RISE)) + 4;
   const cu = (a1[0] * X0), cv = (a2[0] * X0), j0 = Math.round(cv / (S * RISE)), i0 = Math.round(cu / S - 0.5 * j0);
   for (let j = j0 - span; j <= j0 + span; j++) for (let i = i0 - span - Math.ceil((j - j0) / 2); i <= i0 + span - Math.floor((j - j0) / 2); i++) {
     const t = topOf(i, j);

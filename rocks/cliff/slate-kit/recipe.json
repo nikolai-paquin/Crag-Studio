@@ -1,0 +1,6 @@
+{ "version": 1, "id": "slate-kit", "name": "Slate kit", "kind": "cliff", "seed": 41,
+  "form": { "relief": 0.5, "variants": 2, "bury": 1 },
+  "fabric": { "beds": 0.24, "bedVary": 0.9, "dip": 72, "strike": 25, "jointA": 1.4, "jointB": 1.8, "lean": 3, "wander": 0.3, "persist": 0.7 },
+  "break": { "loss": 0.1, "depth": 1, "rough": 0.05 },
+  "weather": { "round": 0.4, "open": 0.2, "recess": 0.35 },
+  "surface": { "colour": "#5c6470", "colourDark": "#343a44", "tintVary": 0.1, "bands": 0.1, "stain": 0.15, "sheen": 0.8 } }

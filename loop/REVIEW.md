@@ -7,12 +7,25 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **The M3 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
-- **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; kits (walls, cap, nose, corner) for the new kinds, which are single wall pieces for now; boulders of slate.
+- **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; boulders of slate (the slate kit stands on a slope with no fallen stones at its foot).
+- **The kits on a slope** (first entry below): limestone, granite and sandstone leave bare ground under the cap row. Say if I should work on that in `stand()` next.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-27 · **After "Kits for every rock" (T-309): granite, basalt, slate and limestone are kits now. The gate passes (1,835 checks, strict, read before writing this). The M3 gate stays open.**
+
+  **What was built.** The four single walls are gone; in their place `granite-kit`, `basalt-kit`, `slate-kit` and `limestone-kit`, each two walls, a cap, a nose and a corner (sandstone's kit keeps its three walls). Twenty-seven cliff pieces in all, each a closed solid held to the budgets by itself.
+  - *Columnar rock has a cap and a corner* (`packages/core/src/columns.ts`): the corner's colonnade follows a rounded front, and the cap's columns sink behind its brow.
+  - *Rows on a slope are spaced by at most 3 m of a piece's depth* (`packages/core/src/stand.ts`). The kits of massive rock are 4.5 m deep, and by their full depth the rows stood too far apart.
+  **What the pictures show** (`loop/shots/review-m3.png`; the kit pictures are in `loop/shots/kit/`):
+  - *In a row*, all four kits make one continuous wall, with no gap between pieces.
+  - *On the test slope*, basalt and slate cover the face. Limestone does not cover it fully: its caps stand along the rim as separate islands with bare ground between them and the row below, and there are several gaps to the right of the second row. Granite and sandstone show the same under the cap row, less of it.
+  - The slate slope has no fallen stones at its foot: there is no slate boulder to use.
+  **A failure on the way, and its fix.** The first full gate run failed one check with 1,834 passing: the limestone kit's second wall, at its lowest level, moved its bounding box 2.00% of its diagonal against a limit of 2%. I changed the recipe, not the limit: `rough` 0.4 to 0.35, which measures 1.01% on that piece and at most 0.53% on the other four. The limestone pictures were redrawn after it.
+  **Numbers:** the tightest GLBs are the slate corner, 3,544 KB of 3,584, and the basalt corner, 3,521 KB; both are close. The slowest build is the limestone corner, 18.7 s of 25. A full gate run now takes over an hour (37 pieces).
 
 - 2026-11-27 · **After your note on the limestone wall's "weird grid effect" (T-308), and the list you asked for. The gate passes (1,131 checks, read before writing this). The M3 gate stays open.**
 
@@ -301,6 +314,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-27 · On what to make next from the list: "Kits for every rock". Done as T-309: see "For the owner".
 - 2026-11-27 · With a picture of the limestone wall: "On the limestone wall and any other walls that have this weird grid effect or pattern remove that because it does not look natural at all. After you fix that go ahead and make a list of other rock type we have to make. Both shapes, types of rock, and use cases. For building a large open world game that has cliffs, caves, castle walls, rivers, mountains, dried up riverbeds, etc." Done as T-308 and `docs/ROCK-LIST.md`.
 - 2026-11-27 · On whether the sandstone boulders should follow the wall's new rock: "Yes, match them". Done as T-307.
 - 2026-11-27 · On which kind of rock next: "Sandstone wall". Done as T-306: see "For the owner".

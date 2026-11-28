@@ -1,6 +1,0 @@
-{ "version": 1, "id": "slate-wall", "name": "Slate wall", "kind": "cliff", "seed": 41,
-  "form": { "relief": 0.5 },
-  "fabric": { "beds": 0.28, "bedVary": 0.9, "dip": 72, "strike": 25, "jointA": 1.4, "jointB": 1.8, "lean": 3, "wander": 0.3, "persist": 0.5 },
-  "break": { "loss": 0.5, "depth": 3, "rough": 0.1 },
-  "weather": { "round": 0.15, "open": 0.3, "recess": 0.8 },
-  "surface": { "colour": "#5c6470", "colourDark": "#343a44", "tintVary": 0.15, "bands": 0.3, "stain": 0.3, "sheen": 0.8 } }

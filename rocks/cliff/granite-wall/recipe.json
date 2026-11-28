@@ -1,6 +1,0 @@
-{ "version": 1, "id": "granite-wall", "name": "Granite wall", "kind": "cliff", "seed": 17,
-  "form": { "depth": 4.5 },
-  "fabric": { "beds": 3, "bedVary": 0.8, "dip": 8, "jointA": 3.6, "jointB": 2.4, "jointAngle": 72, "lean": 9, "wander": 1, "persist": 0.45 },
-  "break": { "loss": 0.08, "rough": 0.3 },
-  "weather": { "round": 1, "open": 0.4, "recess": 0 },
-  "surface": { "colour": "#a89c94", "colourDark": "#6f635d", "tintVary": 0.1, "bands": 0, "stain": 0.4, "speckle": 0.6 } }

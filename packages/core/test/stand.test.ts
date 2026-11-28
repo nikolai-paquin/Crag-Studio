@@ -38,11 +38,11 @@ describe('stand', () => {
       expect(w.y).toBeLessThanOrEqual(heightAt(land, w.x, w.z) + 1e-6);
       expect(w.scale).toEqual([1, 1, 1]);
     }
-    // (no two nearer each other than: 0.6 of a width along the face, or half a depth up the slope,
+    // (no two nearer each other than: 0.6 of a width along the face, or half a depth up the slope (no more than 3 m of it counted),
     // or 0.4 of a height in the ground's height; along a row they are 0.9 of a width apart)
     for (let a = 0; a < walls.length; a++) for (let b = a + 1; b < walls.length; b++) {
       const rise = Math.abs(heightAt(land, walls[a].x, walls[a].z) - heightAt(land, walls[b].x, walls[b].z));
-      expect(Math.abs(walls[a].z - walls[b].z) >= 0.6 * 9 - 1e-6 || Math.abs(walls[a].x - walls[b].x) >= 0.5 * 3.5 - 1e-6 || rise >= 0.4 * 7 - 1e-6).toBe(true);
+      expect(Math.abs(walls[a].z - walls[b].z) >= 0.6 * 9 - 1e-6 || Math.abs(walls[a].x - walls[b].x) >= 0.5 * 3 - 1e-6 || rise >= 0.4 * 7 - 1e-6).toBe(true);
     }
     // (and the slope is covered from top to bottom: rows at five heights or more down its 31 m)
     expect(new Set(walls.map((w) => w.row)).size).toBeGreaterThanOrEqual(5);

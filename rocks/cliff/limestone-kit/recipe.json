@@ -1,6 +1,6 @@
-{ "version": 1, "id": "limestone-wall", "name": "Limestone wall", "kind": "cliff", "seed": 23,
-  "form": { "depth": 4.5 },
+{ "version": 1, "id": "limestone-kit", "name": "Limestone kit", "kind": "cliff", "seed": 23,
+  "form": { "depth": 4.5, "variants": 2, "bury": 1.5, "relief": 0.35 },
   "fabric": { "beds": 2.6, "bedVary": 0.9, "dip": 3, "jointA": 3.4, "jointB": 2.2, "jointAngle": 76, "lean": 6, "wander": 1, "persist": 0.45 },
-  "break": { "loss": 0.1, "rough": 0.4 },
+  "break": { "loss": 0, "rough": 0.35 },
   "weather": { "round": 0.8, "open": 0.4, "recess": 0.25, "solution": 0.7 },
   "surface": { "colour": "#b9b4a8", "colourDark": "#7d7a70", "tintVary": 0.2, "bands": 0.15, "stain": 0.7, "pits": 0.5 } }

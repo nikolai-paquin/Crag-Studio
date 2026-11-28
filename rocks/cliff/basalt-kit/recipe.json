@@ -1,0 +1,6 @@
+{ "version": 1, "id": "basalt-kit", "name": "Basalt kit", "kind": "cliff", "seed": 13,
+  "form": { "height": 10, "relief": 0.5, "variants": 2, "bury": 1.5 },
+  "fabric": { "beds": 2.6, "dip": 3, "strike": 30, "wander": 0.6, "columns": 0.72, "columnVary": 0.7 },
+  "break": { "rough": 0.04 },
+  "weather": { "open": 0.3 },
+  "surface": { "colour": "#57524c", "colourDark": "#2f2c2a", "tintVary": 0.15, "bands": 0, "stain": 0.3, "pits": 0.05, "lichen": 0.4 } }
