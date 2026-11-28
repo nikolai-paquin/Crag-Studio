@@ -90,7 +90,11 @@ describe('stand', () => {
     const perRow = new Map<number, number>();
     for (const c of caps) perRow.set(c.row!, (perRow.get(c.row!) ?? 0) + 1);
     expect(Math.max(...perRow.values())).toBeGreaterThan(0.85 * caps.length);
-    for (const s of caps) expect(s.y + 0.9 * 7).toBeLessThanOrEqual(heightAt(land, s.x - 3.5 * 0.8, s.z) + 1e-3);
+    // (a cap on the rim is stood up to 1.5 m further out than the place its height was worked out for, so that more
+    // of its face shows; its buried part, 0.5 m here, still reaches the ground 1.5 m in front of where it stands)
+    for (const s of caps) expect(s.y + 0.9 * 7).toBeLessThanOrEqual(heightAt(land, s.x - 3.5 * 0.8 - 1.5, s.z) + 1e-3);
+    for (const s of caps) expect(s.y - 0.5 + 0.1).toBeLessThanOrEqual(heightAt(land, s.x + 1.5, s.z) + 1e-3);
+    expect(caps.filter((s) => heightAt(land, s.x, s.z) <= s.y + 0.4 * 7 + 0.7).length).toBeGreaterThan(0.5 * caps.length);
   });
   it('makes no two pieces stand quite alike when asked, without moving any or changing its height', () => {
     const kit: StandPiece[] = [{ id: 'a', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'b', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }, { id: 'c', kind: 'cliff', width: 9, height: 7, depth: 3.5, role: 'wall' }];

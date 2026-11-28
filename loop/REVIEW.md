@@ -8,12 +8,27 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; boulders of slate (the slate kit stands on a slope with no fallen stones at its foot).
-- **The rim of a kit on a slope** (first entry below): gaps remain between some caps, from the cap pieces' own ends falling away. Closing them is a change to the cap's shape, not to `stand()`; say if I should.
+- **Slate on a slope** (first entry below): ground shows between its plates across the whole face, and did before; I had wrongly written that it covers. Say if I should work on it next.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-28 · **After "Yes, reshape caps" (T-311): the rim of a face is nearly closed. The gate passes (1,835 checks, strict, read before writing this). The M3 gate stays open.**
+
+  **My diagnosis was only partly right.** I told you the gaps on the rim came from the caps' ends falling away. Reshaping the cap alone barely changed the rim's picture. The larger cause, found by measuring the rim row: its pieces stood so high on the slope that only 2.6 to 4.0 m of each showed at its origin, the ground climbing 1.6 m for each metre behind; whatever of a piece is set back a metre or two (a corner's rounded ends, a nose) was under the ground.
+  **What changed, two things:**
+  - *The cap's shape* (`packages/core/src/mass.ts`). A block is kept when its middle lies in the piece's window, which with wide, leaning joints left about a third of the limestone cap's width as a low slab. A cap now also keeps the blocks that reach into its window from either side, so its top runs its whole width. Only caps of bedded and jointed rock changed their bytes (sandstone, granite, limestone, slate); the basalt cap is made another way and did not.
+  - *Where rim pieces stand* (`packages/core/src/stand.ts`). A piece on the rim is stood further out, down the slope, at the same height, until 0.6 of its height shows: by at most 1.5 m, and never so far that its buried part would not reach the ground in front. On limestone each rim piece now shows 4.2 to 4.6 m.
+  **What the pictures show** (`loop/shots/review-m3.png`, the slope rows):
+  - Limestone and granite: the rim is a nearly continuous line of rock, with a few small gaps left; a few small windows of ground remain mid-face, mostly on the right.
+  - Sandstone: one notch in the middle of the rim, as before.
+  - Basalt: covered, as before.
+  - **Slate: ground shows between its plates across the whole face.** I wrote in the last two entries that slate covers the slope. It does not, and the picture from before this change shows the same; I had not looked closely enough. Nothing here changed it, beyond the rim being a little fuller.
+  - The ragged line where the lowest row meets the ground is as before.
+  **Numbers:** the reshaped caps are 3,034 to 3,203 KB of 3,584. The sandstone cap took 23.8 s of 25 in the gate's run while other work was on the machine; timed alone straight after it builds in 9.9 s.
+  **The gate.** The run that accepts the caps' new fingerprints stopped part way through its browser checks (the browser was closed under it; four fingerprints had been written by then). The strict run after it was whole and passed; no screenshot baseline changed.
 
 - 2026-11-28 · **After "Yes, close gaps" (T-310): deep kits no longer stand mostly under the slope. The gate passes (1,835 checks, strict, on a quiet machine, read before writing this). The M3 gate stays open.**
 
@@ -326,6 +341,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-28 · On the gaps left along the rim: "Yes, reshape caps". Done as T-311: see "For the owner".
 - 2026-11-28 · On closing the bare ground under the cap row: "Yes, close gaps". Done as T-310: see "For the owner".
 - 2026-11-27 · On what to make next from the list: "Kits for every rock". Done as T-309: see "For the owner".
 - 2026-11-27 · With a picture of the limestone wall: "On the limestone wall and any other walls that have this weird grid effect or pattern remove that because it does not look natural at all. After you fix that go ahead and make a list of other rock type we have to make. Both shapes, types of rock, and use cases. For building a large open world game that has cliffs, caves, castle walls, rivers, mountains, dried up riverbeds, etc." Done as T-308 and `docs/ROCK-LIST.md`.

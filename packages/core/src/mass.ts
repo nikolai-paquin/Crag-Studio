@@ -175,11 +175,16 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
   const floor = y0 - 0.85 * fam[0].s;
   let best = -1, bestD = Infinity;
   const frontOf = (x: number, y: number) => (face ? frontAt(face, x, y) : 0);
+  // (a block is kept when its middle lies in the piece's window. With wide, leaning joints that leaves a piece's ends
+  // stepped: at one end the top block is the neighbour's. In a formation the neighbour fills the step; but a cap
+  // stands on a rim beside other caps with only its top showing, and the step is a gap in the rim. So a cap also
+  // keeps the blocks that reach into its window from either side, and its top runs its whole width.)
+  const wider = cliff && window.role === 'cap' ? 0.5 * fam[1].s : 0;
   for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 0; i < n0; i++) {
     const p = at(mid(0, i), mid(1, j), mid(2, k));
     let d: number;
     if (cliff) {
-      const inside = Math.abs(p[0] - X0) <= hx && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= z1;
+      const inside = Math.abs(p[0] - X0) <= hx + wider && p[1] >= floor && p[1] <= y1 && p[2] >= z0 && p[2] <= z1;
       // (the middle block is the one nearest the foot of the face's middle)
       d = inside ? 0.2 + 0.01 * hyp(p[0] - X0, p[1] - 0.3 * y1, p[2] + 0.3 * form.depth) / form.width : 2;
     } else {

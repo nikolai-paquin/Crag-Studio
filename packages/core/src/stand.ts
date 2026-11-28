@@ -190,8 +190,23 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
         const low = Math.min(...need.slice(from, i + 1));
         if (i === row.length || Math.max(...need.slice(from, i + 1)) - low > 1.2) { const level = Math.min(...need.slice(from, i)); for (let k = from; k < i; k++) y[k] = level; from = i; }
       }
-      row.forEach((p, i) => {
-        const piece = chosen[i];
+      // A piece on the rim stands high on the face, where the ground climbs steeply behind it: little of its front
+      // shows, and whatever of it is set back (a corner's rounded ends, a nose) is under the ground, leaving gaps
+      // along the rim. So it is stood further out, down the slope, at the same height, until 0.6 of its height
+      // shows at its origin: by no more than half the depth counted above, and never so far that its buried part
+      // would no longer reach the ground in front of it. It then stands out over the row below as a brow does.
+      const outward = row.map((p, i) => {
+        if (!cap || !rim[i]) return 0;
+        let o = 0;
+        for (let next = 0.25; next <= 0.5 * reachBack + 1e-9; next += 0.25) {
+          if (heightAt(land, p.x + p.dx * o, p.z + p.dz * o) <= y[i] + 0.4 * H) break;
+          if (y[i] > heightAt(land, p.x + p.dx * (next + 0.5 * reachBack), p.z + p.dz * (next + 0.5 * reachBack)) + bury - 0.1) break;
+          o = next;
+        }
+        return o;
+      });
+      row.forEach((at, i) => {
+        const piece = chosen[i], p = outward[i] ? { ...at, x: at.x + at.dx * outward[i], z: at.z + at.dz * outward[i] } : at;
         // (with `vary`, no two stand quite alike: each is turned a few degrees, and made a little wider or narrower
         // and a little deeper. Never taller or shorter, which would put its beds out of line with its neighbours'.)
         const turned = vary * (unit3(r, i, 5, 0x51ab7) - 0.5) * 0.21, wide = 1 + vary * (unit3(r, i, 6, 0x51ab7) - 0.5) * 0.16, deepen = 1 + vary * unit3(r, i, 7, 0x51ab7) * 0.12;
