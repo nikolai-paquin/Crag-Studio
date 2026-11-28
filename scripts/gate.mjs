@@ -31,6 +31,7 @@ const BUDGET = {
   shotDiffShare: 0.015,
   outline: [1, 0.97, 0.94, 0.88], // the least a level may keep of level 0's outline
   boundsShare: 0.02,
+  coverPercent: 1, // the most of a face that may show as bare ground, above the foot, through a kit stood on the test slope (set by the owner on 2026-11-28)
   size: {
     stone: { triangles: [1200, 400, 120, 40], map: 512, glb: 0.4 * MB, buildMs: 6000 },
     boulder: { triangles: [4000, 1200, 350, 80], map: 1024, glb: 1.2 * MB, buildMs: 6000 },
@@ -170,6 +171,16 @@ for (const { kind, id, file } of chosen) {
   }
 }
 if (update) { mkdirSync(dirname(fingerprintFile), { recursive: true }); writeFileSync(fingerprintFile, `${JSON.stringify(fingerprints, null, 2)}\n`); }
+
+// A kit stood on the test slope covers it: scripts/cover.mjs stands each kit as stand() would and counts how much of
+// the face shows as bare ground from in front. (The lowest row's ragged meeting with the ground is reported, not held to the limit.)
+for (const { id, file } of chosen) {
+  const input = JSON.parse(readFileSync(file, 'utf8'));
+  if (core.validate(input).length || input.kind !== 'cliff' || core.kitOf(core.normalise(input)).length < 2) continue;
+  const run = spawnSync(process.execPath, [join(root, 'scripts/cover.mjs'), id], { cwd: root, encoding: 'utf8' }), found = /over ([\d.]+)% of the face, ([\d.]+)% above the foot/.exec(run.stdout ?? '');
+  if (run.status !== 0 || !found) { fail(`${id}: stood on the test slope`, (run.stderr || run.stdout || '').trim().split('\n').pop()); continue; }
+  check(Number(found[2]) <= BUDGET.coverPercent, `${id}: stood on the test slope, it covers the face`, `ground shows over ${found[2]}% of the face above the foot, at most ${BUDGET.coverPercent}%; ${found[1]}% with the foot`);
+}
 
 // 5. The studio in a browser: each rock drawn, compared with its baseline; the script API; the browser's own build.
 if (shots && chosen.length) {

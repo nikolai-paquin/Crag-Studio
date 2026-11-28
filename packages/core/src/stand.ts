@@ -39,7 +39,10 @@ export interface StandPiece { id: string; kind: 'boulder' | 'cliff'; width: numb
    * corner, for an outward bend (a wall if not given). */
   role?: 'wall' | 'cap' | 'nose' | 'corner';
   /** A cliff piece only: how far it reaches below its ground line, metres (0.5 if not given). */
-  bury?: number }
+  bury?: number;
+  /** A cliff piece only: how far its rock reaches in front of its origin, metres (the built piece's greatest z). If
+   * not given, it is taken to reach half its depth, counting no more than 3 m of depth. */
+  front?: number }
 
 /** One piece stood: where its origin goes (x east, y up, z south), its turn about the upright (radians, by which
  * its own +z comes to face `turn` round from south toward east), and its scale along its own three axes. */
@@ -99,6 +102,7 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       return l < 1e-6 ? null : [dx / l, dz / l];
     };
     const reachBack = Math.min(D, 3);
+    const jut = cliffs.some((p) => p.front === undefined) ? 0.5 * reachBack : Math.max(0, ...cliffs.map((p) => p.front!)) * 1.12 + 0.25;
     const reach = Math.ceil(Math.max(1.5 * D, 0.7 * W) / (cell / 2));
     interface Station { x: number; z: number; dx: number; dz: number; h: number }
     const placed: Station[] = [], most = options.most ?? 400, rows: Station[][] = [], vary = Math.min(1, Math.max(0, options.vary ?? 0));
@@ -124,16 +128,29 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       for (const way of [1, -1]) {
         for (let at = first; placed.length < most;) {
           // (a piece's own +x, turned as it stands, runs along (dz, -dx))
-          const px = at.x + way * at.dz * step, pz = at.z - way * at.dx * step;
-          let best = Infinity, bestO = 0;
-          for (let k = -reach; k <= reach; k++) {
-            const o = (k * cell) / 2;
-            if (shareAt(px + at.dx * o, pz + at.dz * o) < 128) continue;
-            const off = Math.abs(heightAt(land, px + at.dx * o, pz + at.dz * o) - level);
-            if (off < best) { best = off; bestO = o; }
+          // Where the face turns between one piece and the next, their fronts meet at a corner further from each
+          // than half the way between them: two pieces a full step apart and turned 40 degrees from each other do
+          // not reach it, and the ground shows there. So the step is shortened until the two are no further
+          // apart than a step times the cosine of half the angle between their faces (three tries at most).
+          let nx = 0, nz = 0, best = Infinity, f: [number, number] | null = null, h = 0;
+          for (let attempt = 0, reachOn = step; attempt < 4; attempt++) {
+            const px = at.x + way * at.dz * reachOn, pz = at.z - way * at.dx * reachOn;
+            let bestO = 0;
+            best = Infinity;
+            for (let k = -reach; k <= reach; k++) {
+              const o = (k * cell) / 2;
+              if (shareAt(px + at.dx * o, pz + at.dz * o) < 128) continue;
+              const off = Math.abs(heightAt(land, px + at.dx * o, pz + at.dz * o) - level);
+              if (off < best) { best = off; bestO = o; }
+            }
+            nx = px + at.dx * bestO; nz = pz + at.dz * bestO;
+            f = best <= 0.45 * H && inReach(nx, nz) ? fallAt(nx, nz) : null;
+            h = heightAt(land, nx, nz);
+            if (!f) break;
+            const cosine = f[0] * at.dx + f[1] * at.dz, apart = hyp(nx - at.x, nz - at.z), allowed = step * Math.sqrt(Math.max(0.25, (1 + cosine) / 2));
+            if (apart <= allowed + 0.05) break;
+            reachOn *= (0.97 * allowed) / apart;
           }
-          const nx = px + at.dx * bestO, nz = pz + at.dz * bestO, f = best <= 0.45 * H && inReach(nx, nz) ? fallAt(nx, nz) : null;
-          const h = heightAt(land, nx, nz);
           if (!f || f[0] * at.dx + f[1] * at.dz < 0.3 || covered(nx, nz, h, 0.5)) break;
           at = { x: nx, z: nz, dx: f[0], dz: f[1], h };
           placed.push(at);
@@ -153,20 +170,25 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       // run through from piece to piece; where the ground steps by more, so does the row.
       // (and no higher than its own buried part can reach the ground half a depth in front of it, where its face
       // comes down: a piece's foot is never left hanging over a steep slope. A kit for steep ground wants a deep foot.)
-      // Which piece stands at each place. A row's two ends are noses. Where the face bends outward by 35 degrees or
-      // more from the piece before to the piece after, a corner. Along the rim of a face, a cap. Otherwise the walls take turns, in the kit's order.
+      // Which piece stands at each place. A row's two ends are noses. Where the face bends outward by 60 degrees or
+      // more from the piece before to the piece after, a corner (see below). Along the rim of a face, a cap. Otherwise the walls take turns, in the kit's order.
       // (the rim of a face: places with no piece standing above them within two depths up the slope)
       // (a place counts as rim, or as foot, only with a neighbour in the row that does too: one place by itself,
       // as at a row's end that overshoots the row above or below, would step out of line with its neighbours)
       const together = (flags: boolean[]) => flags.map((f, i) => f && (flags.length === 1 || (i > 0 && flags[i - 1]) || (i < flags.length - 1 && flags[i + 1])));
       const rim = together(row.map((p) => !placed.some((q) => { const ox = q.x - p.x, oz = q.z - p.z, up = -(ox * p.dx + oz * p.dz); return q.h > p.h + 1 && up > 0 && up < 2 * D && Math.abs(-ox * p.dz + oz * p.dx) < 0.6 * W; })));
       let last = -1;
+      const cornerAt = new Set<number>();
       const chosen = row.map((p, i) => {
         if (nose && (i === 0 || i === row.length - 1)) return nose;
         if (cornerPiece && i > 0 && i < row.length - 1) {
           const a = row[i - 1], b = row[i + 1], cosine = a.dx * b.dx + a.dz * b.dz;
           // (outward: the faces either side look apart, the later one more toward the row's own onward direction)
-          if (cosine < 0.82 && (b.dx - a.dx) * p.dz - (b.dz - a.dz) * p.dx > 0) return cornerPiece;
+          // (only at a sharp bend, 60 degrees or more between the faces either side, and never beside another
+          // corner. A corner's face goes round a half-ellipse, far back at its ends: at a gentle bend, or two of
+          // them together, that leaves a deep notch in the row, and on a steep face the notch is bare ground.
+          // A gentle bend is taken by walls, each turned a little from the last, their ends overlapping.)
+          if (cosine < 0.5 && (b.dx - a.dx) * p.dz - (b.dz - a.dz) * p.dx > 0 && !cornerAt.has(i - 1)) { cornerAt.add(i); return cornerPiece; }
         }
         if (cap && rim[i]) return cap;
         // (the walls take turns; with `vary`, by lot instead, never the same one twice running)
@@ -184,7 +206,29 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       // ("depth" here counts no more than 3 m of it, as for the rows' spacing: a piece's face stands at its own origin
       // whatever its depth, the rest of a deep piece being behind it, and sinking a deep piece by its whole depth put
       // most of its face under a steep slope)
-      const need = row.map((p, i) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * reachBack * (lowest[i] ? 0.9 : 0.5), p.z + p.dz * reachBack * (lowest[i] ? 0.9 : 0.5)) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - (cap && rim[i] ? 0.9 : 0.67) * H));
+      // A piece at the foot of a face stands where the lowest cliff sample is, which may be a metre or two up the
+      // steep ground: the strip of slope below its face then shows, more of it where the row runs higher, as a
+      // ragged line of bare ground along the foot. So it is stood further out, down the slope, to where the steep
+      // ground ends (the ground half a metre on is no longer more than half a metre lower: under 45 degrees), by
+      // 4 m at most. Where a cliff stands above a long slope there is no such place near, and it stays.
+      row.forEach((p, i) => {
+        if (!lowest[i]) return;
+        let o = 0;
+        while (o < 4 && heightAt(land, p.x + p.dx * o, p.z + p.dz * o) - heightAt(land, p.x + p.dx * (o + 0.5), p.z + p.dz * (o + 0.5)) > 0.5) o += 0.25;
+        if (o > 0 && o < 4 && inReach(p.x + p.dx * o, p.z + p.dz * o)) row[i] = { ...p, x: p.x + p.dx * o, z: p.z + p.dz * o };
+      });
+      // (how far in front of its origin a piece's buried part must reach the ground: as far as its rock reaches, with
+      // the eighth it may be deepened by `vary` and a quarter of a metre to spare. A piece that juts out little
+      // need not be sunk as far as one that juts out much; sunk as if it did, it showed too little face to reach
+      // the foot of the row above. At the foot of a face, 0.9 of the depth counted, if that is more.)
+      // (one reach for the whole kit, its pieces' greatest: neighbours sunk by different amounts would step up and
+      // down along a row, and their beds would not run through)
+      const juts = row.map(() => jut);
+      const ahead = row.map((_, i) => (lowest[i] ? Math.max(0.9 * reachBack, juts[i]) : juts[i]));
+      const need = row.map((p, i) => Math.min(heightAt(land, p.x, p.z), heightAt(land, p.x + p.dx * ahead[i], p.z + p.dz * ahead[i]) + bury - 0.1, heightAt(land, p.x - p.dx * D * 0.8, p.z - p.dz * D * 0.8) - (cap && rim[i] ? 0.9 : 0.67) * H,
+        // (and no piece's top stands more than a tenth of its height above the highest ground within three depths
+        // behind it: just under a rim, a wall's top comes level with the caps', not above them)
+        Math.max(heightAt(land, p.x - p.dx * D, p.z - p.dz * D), heightAt(land, p.x - p.dx * 2 * D, p.z - p.dz * 2 * D), heightAt(land, p.x - p.dx * 3 * D, p.z - p.dz * 3 * D)) - 0.9 * H));
       const y = need.slice();
       for (let i = 0, from = 0; i <= row.length; i++) {
         const low = Math.min(...need.slice(from, i + 1));
@@ -200,7 +244,8 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
         let o = 0;
         for (let next = 0.25; next <= 0.5 * reachBack + 1e-9; next += 0.25) {
           if (heightAt(land, p.x + p.dx * o, p.z + p.dz * o) <= y[i] + 0.4 * H) break;
-          if (y[i] > heightAt(land, p.x + p.dx * (next + 0.5 * reachBack), p.z + p.dz * (next + 0.5 * reachBack)) + bury - 0.1) break;
+          if (y[i] > heightAt(land, p.x + p.dx * (next + juts[i]), p.z + p.dz * (next + juts[i])) + bury - 0.1) break;
+          if (!inReach(p.x + p.dx * next, p.z + p.dz * next)) break;
           o = next;
         }
         return o;

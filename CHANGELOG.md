@@ -10,6 +10,9 @@
 - Kits (walls, cap, nose, corner) for granite, basalt, slate and limestone, in place of their single walls; columnar rock has a cap and a corner; rows are spaced by no more than 3 m of a piece's depth.
 - Standing: a piece is sunk by at most 3 m of its depth, so the faces of deep kits show on a steep slope.
 - A cap keeps the blocks that reach into its window, so its top runs its whole width; pieces on the rim of a face stand up to 1.5 m further out.
+- Standing: `front` (how far a kit's pieces reach in front of their origins) sets how deep they are sunk; a corner only at a bend of 60 degrees or more and never beside another; a shorter step where the face turns; pieces at the foot of a face stood out to where the steep ground ends; no top more than a tenth of a height above the ground behind.
+- `scripts/cover.mjs`: how much of the test slope shows as bare ground through a kit; in the gate, at most 1% above the foot.
+- A slate slab, for the slate kit's talus.
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)

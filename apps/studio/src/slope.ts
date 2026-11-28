@@ -25,6 +25,7 @@ const buildPiece = ({ source, part }: (typeof parts)[number]) => new Promise<Roc
 
 const GROUND = '#8a6046';
 // The land: 160 m a side at a metre a sample. The face's top edge wanders east and west along its length.
+// (scripts/cover.mjs makes the same land to measure how well a kit covers it: keep the two the same)
 const size = 161, extent = 160, half = extent / 2, tall = 14, steep = Number(params.get('steep')) || 58, run = tall / Math.tan((steep * Math.PI) / 180);
 const land: Land = { size, extent, height: new Float32Array(size * size), cliff: new Uint8Array(size * size), rocks: new Float32Array(0) };
 for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -41,7 +42,7 @@ async function main() {
   const rocks = await Promise.all(parts.map(buildPiece));
   const pieces: StandPiece[] = rocks.map((r, i) => {
     const b = r.pieces[0].bounds, { source, part } = parts[i];
-    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, role: kitOf(source).length > 1 ? part.role : 'wall' }
+    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, front: b.max[2], role: kitOf(source).length > 1 ? part.role : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
   const stood = stand(land, pieces, { talus: params.has('talus') ? Number(params.get('talus')) : 0.6, vary: params.has('vary') ? Number(params.get('vary')) : 1 });

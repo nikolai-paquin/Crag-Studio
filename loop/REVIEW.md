@@ -4,16 +4,40 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## Decisions waiting on the owner
 
-- **The M3 review** (first entry below). The gate is open; nothing more is built until you write under "From the owner".
+- **The M3 review is closed**, as I read your "After that is completed go ahead and do M4" (2026-11-28). You did not say "close M3" in so many words: tell me if I have read it wrongly. M4 is begun on `loop/m4`.
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; boulders of slate (the slate kit stands on a slope with no fallen stones at its foot).
-- **Slate on a slope** (first entry below): ground shows between its plates across the whole face, and did before; I had wrongly written that it covers. Say if I should work on it next.
+- **The fallen slate slabs come out mostly ground-coloured** on the slope: they are thin, and the foot blend covers nearly their whole height. Say if the blend should stand off thin stones.
+- **Two gates on one machine.** Twice a run of this gate was cut off part way as a Foliage gate started in another session, and several more failed build times under that session's load. I do not know that the other session stops gate processes by name; it would explain it.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
 - **How many cliff pieces the bench should stand** (`stand()` stops at 400).
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-28 · **Five notes of yours in one change (T-312): slate covers the slope, the sandstone rim is closed, the windows are closed, the foot follows the ground, and there is a slate boulder. A measure of all this is now in the gate at your limit of 1%. The gate passes (1,896 checks, strict, exit 0, on a quiet machine, read before writing this).**
+
+  **Measured, not only pictured.** `scripts/cover.mjs` stands each kit on the test slope as `stand()` would and looks from in front at points all over the face: a point whose line of sight meets no piece shows as ground. The gate runs it for every kit and fails above 1% above the foot (your number, in `CLAUDE.md` with the other budgets).
+
+  | Kit | Ground showing above the foot | With the foot |
+  |---|---|---|
+  | Basalt | 0.0% | 0.2% (was 1.3%) |
+  | Sandstone | 0.1% | 0.8% (was 2.9%) |
+  | Granite | 0.3% | 0.3% (was 1.2%) |
+  | Limestone | 0.3% | 0.5% (was 2.7%) |
+  | Slate | 0.0% | 0.4% (was 4.7%) |
+
+  **What was wrong, and the rule that changed** (all in `packages/core/src/stand.ts`; no cliff piece's mesh or maps changed):
+  - *Slate ("Yes, fix slate").* Each slate piece stood half a metre deeper than it needed and is shorter than its nominal height, so 3.6 m of face showed where rows are 3.4 m apart. Every piece was sunk as if it jutted 1.5 m in front of its origin; slate juts 0.4 m. `stand()` can now be told how far a kit's pieces reach forward (`front`, the built piece's greatest z; the slope page and the bench pass it) and sinks them only as far as that needs. And no piece's top stands more than a tenth of its height above the highest ground behind it, so walls under a rim come level with the caps.
+  - *The sandstone rim ("Close the sandstone rim gap").* Two corners stood side by side at a bend of 35 degrees; a corner's face rounds back 5 m at its ends, so two together left a deep V of bare ground. A corner is now used only at a sharp bend (60 degrees or more between the pieces either side) and never beside another.
+  - *The windows on the right half ("Close the windows on the right half").* All at one inward bend, where neighbours turn 40 degrees from one to the next while standing 9.1 to 9.7 m apart: two 10 m pieces do not reach the corner between them. The walk along a row now takes a shorter step wherever the face turns.
+  - *The ragged foot ("Fix the ragged foot line").* The lowest row stood 0.9 to 2.6 m up the steep ground, and the strip of slope below each face showed. A foot piece is now stood out to where the steep ground ends (under 45 degrees), by 4 m at most; above a long slope it stays where it was.
+  **A slate boulder ("A slate boulder").** `rocks/boulder/slate-slab`: a flat many-sided plate 1.7 m across and 0.4 m thick in the kit's colours, 542 KB of 1,229. The slate slope has slabs at its foot now. **They come out mostly ground-coloured there**: they are thin, and the foot blend covers nearly their whole height.
+  **What the pictures show** (`loop/shots/review-m3.png`): all five faces are rock from side to side and from foot to rim. Thin slivers of ground remain along a few ledges on limestone and granite, and small bits of slope under a few foot pieces.
+  **What it cost.** Sandstone and basalt stand 106 pieces on this 125 m face (82 before); granite, limestone and slate 88 (90 before). `stand()` still stops at 400.
+  **Reference photographs for M4.** On your say I listed, then fetched scaled down, forty-four CC0 photographs of outcrops and caves from Wikimedia Commons (40.2 MB; sixty-one in `reference/` now). Twenty-two serve well. `docs/REFERENCE-CANDIDATES.md` says how each serves; `PROVENANCE.json` has each one's entry. Still without a good picture: a fin standing free, a rock shelter from in front, a whaleback from the side.
+  **The gate, honestly.** Between the last commit and this one I started the full gate seven times. Four I stopped myself because the next note of yours changed the same code; one failed a build time under another session's load; one was cut off part way with no error as a Foliage gate started; the last, on a quiet machine, passed whole.
 
 - 2026-11-28 · **After "Yes, reshape caps" (T-311): the rim of a face is nearly closed. The gate passes (1,835 checks, strict, read before writing this). The M3 gate stays open.**
 
@@ -341,6 +365,14 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-28 · "Start M4 once the gate passes". M4 begun on `loop/m4` after T-312 passed.
+- 2026-11-28 · On the reference photographs for outcrops and caves: "List reference photos for outcrops and caves", "Yes, scaled down", "List more for the missing ones", "Yes, scaled down". Forty-four fetched.
+- 2026-11-28 · "Do this, A slate boulder. [...] After that is completed go ahead and do M4". The slate slab is in T-312; I read the second sentence as closing the M3 review.
+- 2026-11-28 · "Fix the ragged foot line". Done in T-312.
+- 2026-11-28 · On the cover check: "Keep the script as a check", then "Yes, 1% limit". In the gate, T-312.
+- 2026-11-28 · "Close the windows on the right half". Done in T-312.
+- 2026-11-28 · "Close the sandstone rim gap". Done in T-312.
+- 2026-11-28 · On slate's cover of the slope: "Yes, fix slate". Done in T-312.
 - 2026-11-28 · On the gaps left along the rim: "Yes, reshape caps". Done as T-311: see "For the owner".
 - 2026-11-28 · On closing the bare ground under the cap row: "Yes, close gaps". Done as T-310: see "For the owner".
 - 2026-11-27 · On what to make next from the list: "Kits for every rock". Done as T-309: see "For the owner".

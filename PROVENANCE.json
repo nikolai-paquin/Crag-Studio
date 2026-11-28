@@ -172,7 +172,7 @@
  },
  {
   "path": "reference/basalt-columns-3.jpg",
-  "title": "File:Sloupcovitá odlučnost na Slánské hoře.jpg",
+  "title": "File:Sloupcovit\u00e1 odlu\u010dnost na Sl\u00e1nsk\u00e9 ho\u0159e.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Sloupcovit%C3%A1_odlu%C4%8Dnost_na_Sl%C3%A1nsk%C3%A9_ho%C5%99e.jpg",
   "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Sloupcovit%C3%A1_odlu%C4%8Dnost_na_Sl%C3%A1nsk%C3%A9_ho%C5%99e.jpg/1920px-Sloupcovit%C3%A1_odlu%C4%8Dnost_na_Sl%C3%A1nsk%C3%A9_ho%C5%99e.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "licence": "CC0 (as tagged on Wikimedia Commons)",
@@ -191,7 +191,7 @@
  },
  {
   "path": "reference/slate-quarry.jpg",
-  "title": "File:Dinorwic slate quarry.Carrière d'ardoise vers le pays de Galles.20170416 164019 (16).jpg",
+  "title": "File:Dinorwic slate quarry.Carri\u00e8re d'ardoise vers le pays de Galles.20170416 164019 (16).jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Dinorwic_slate_quarry.Carri%C3%A8re_d%27ardoise_vers_le_pays_de_Galles.20170416_164019_(16).jpg",
   "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Dinorwic_slate_quarry.Carri%C3%A8re_d%27ardoise_vers_le_pays_de_Galles.20170416_164019_%2816%29.jpg/1920px-Dinorwic_slate_quarry.Carri%C3%A8re_d%27ardoise_vers_le_pays_de_Galles.20170416_164019_%2816%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "licence": "CC0 (as tagged on Wikimedia Commons)",
@@ -267,7 +267,7 @@
  },
  {
   "path": "reference/limestone-runnels.jpg",
-  "title": "File:Karren am Dürrenstein.jpg",
+  "title": "File:Karren am D\u00fcrrenstein.jpg",
   "source": "https://commons.wikimedia.org/wiki/File:Karren_am_D%C3%BCrrenstein.jpg",
   "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Karren_am_D%C3%BCrrenstein.jpg/1920px-Karren_am_D%C3%BCrrenstein.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "licence": "CC0 (as tagged on Wikimedia Commons)",
@@ -321,5 +321,841 @@
   "bytes": 760427,
   "sha256": "edda763f26fb3ea454ea65da6e5099ea36b07b549e2622a43076f51481e6ddad",
   "date": "2026-11-27"
+ },
+ {
+  "path": "reference/outcrop-tor-1.jpg",
+  "title": "File:Roc Cornut - Campoussy - France.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Roc_Cornut_-_Campoussy_-_France.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Roc_Cornut_-_Campoussy_-_France.jpg/1920px-Roc_Cornut_-_Campoussy_-_France.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Alan Mattingly",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4608,
+   3456
+  ],
+  "bytes": 799305,
+  "sha256": "b9c5fa90e24df0189147d2ab08b31d2070c914f6e2bc1e84e536a2d5950b67ab",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-tor-2.jpg",
+  "title": "File:Railleu commune - tor en granite.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Railleu_commune_-_tor_en_granite.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Railleu_commune_-_tor_en_granite.jpg/1920px-Railleu_commune_-_tor_en_granite.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Alan Mattingly",
+  "pixels": [
+   1920,
+   1442
+  ],
+  "original": [
+   4624,
+   3472
+  ],
+  "bytes": 966469,
+  "sha256": "324d756623aa831ba0b72809fb162415e64fd4efe49754934c32812503f19b05",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-tor-3.jpg",
+  "title": "File:KhajagudaTorCloseup.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:KhajagudaTorCloseup.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/KhajagudaTorCloseup.jpg/1920px-KhajagudaTorCloseup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Ravivundavalli",
+  "pixels": [
+   1920,
+   1079
+  ],
+  "original": [
+   4000,
+   2248
+  ],
+  "bytes": 1028024,
+  "sha256": "0ae64eeba71fe1c9d5cda9acc13eeb8b6c8e11ca804a70c14b48524e8e73614e",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-knob.jpg",
+  "title": "File:Basin Stone (51107854786).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Basin_Stone_(51107854786).jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Basin_Stone_%2851107854786%29.jpg/1920px-Basin_Stone_%2851107854786%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Alex Liivet from Chester, United Kingdom",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   3648,
+   2736
+  ],
+  "bytes": 606529,
+  "sha256": "11477b401eb07baa8a9e8f687841fdbcbe21669617b43f1598793c1d8fcab075",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-sandstone-1.jpg",
+  "title": "File:Sandstone outcrop and desert plain near Harley Dome, Grand County, Utah.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sandstone_outcrop_and_desert_plain_near_Harley_Dome,_Grand_County,_Utah.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Sandstone_outcrop_and_desert_plain_near_Harley_Dome%2C_Grand_County%2C_Utah.jpg/1920px-Sandstone_outcrop_and_desert_plain_near_Harley_Dome%2C_Grand_County%2C_Utah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1920,
+   1438
+  ],
+  "original": [
+   4004,
+   2999
+  ],
+  "bytes": 1165094,
+  "sha256": "bd7bd0646e08382be2754cb30f8759ac75964e1dc9088969e23a4bf27124432e",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-sandstone-2.jpg",
+  "title": "File:Zuni Sandstone El Malpais.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Zuni_Sandstone_El_Malpais.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Zuni_Sandstone_El_Malpais.jpg/1920px-Zuni_Sandstone_El_Malpais.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Kent G. Budge",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1145890,
+  "sha256": "12323d3df069eead03feee6caf45cc006a3442ddd7e28ea79fbc4cf30d44108a",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-ledge.jpg",
+  "title": "File:Green shrub and rock ledges on the rim at Basin Overlook, Dead Horse Point State Park, Utah.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Green_shrub_and_rock_ledges_on_the_rim_at_Basin_Overlook,_Dead_Horse_Point_State_Park,_Utah.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Green_shrub_and_rock_ledges_on_the_rim_at_Basin_Overlook%2C_Dead_Horse_Point_State_Park%2C_Utah.jpg/1920px-Green_shrub_and_rock_ledges_on_the_rim_at_Basin_Overlook%2C_Dead_Horse_Point_State_Park%2C_Utah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1920,
+   1556
+  ],
+  "original": [
+   3700,
+   2999
+  ],
+  "bytes": 995593,
+  "sha256": "f265a7c60ec0b50be52a9fe76b2f4b1ce92485b24994cf915c899f79b28a4868",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-crag.jpg",
+  "title": "File:Limestone crag in Littondale.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Limestone_crag_in_Littondale.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Limestone_crag_in_Littondale.jpg/1920px-Limestone_crag_in_Littondale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "The joy of all things",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   3600,
+   2400
+  ],
+  "bytes": 751451,
+  "sha256": "092dbbfbe6ece8419deefc910a5801c8a1485bba15a407abe617a8ef0b7468bc",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-limestone.jpg",
+  "title": "File:Fluted limestone outcrop near Bass Camp (GeoDIL number - 1996).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fluted_limestone_outcrop_near_Bass_Camp_(GeoDIL_number_-_1996).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/7/72/Fluted_limestone_outcrop_near_Bass_Camp_%28GeoDIL_number_-_1996%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Joseph H. Hartman",
+  "pixels": [
+   1316,
+   864
+  ],
+  "original": [
+   1316,
+   864
+  ],
+  "bytes": 252239,
+  "sha256": "2ad1963ccec48595032f849bfbbd3ffdd5ca4d74c9c3f69ea1f0035615fa5075",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-fin.jpg",
+  "title": "File:Sandstone fins beyond grass and shrubs in Cache Valley, Arches National Park, Grand County, Utah.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sandstone_fins_beyond_grass_and_shrubs_in_Cache_Valley,_Arches_National_Park,_Grand_County,_Utah.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Sandstone_fins_beyond_grass_and_shrubs_in_Cache_Valley%2C_Arches_National_Park%2C_Grand_County%2C_Utah.jpg/1920px-Sandstone_fins_beyond_grass_and_shrubs_in_Cache_Valley%2C_Arches_National_Park%2C_Grand_County%2C_Utah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1920,
+   1438
+  ],
+  "original": [
+   4004,
+   2999
+  ],
+  "bytes": 1450944,
+  "sha256": "487dfc5fabcf61bc8311218a4df339f17bc7209c87204c5bed6975d0bc9ea767",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-hogback.jpg",
+  "title": "File:The Hogback - Flickr - aspidoscelis.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Hogback_-_Flickr_-_aspidoscelis.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/The_Hogback_-_Flickr_-_aspidoscelis.jpg/1920px-The_Hogback_-_Flickr_-_aspidoscelis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Patrick Alexander from Las Cruces, NM",
+  "pixels": [
+   1920,
+   960
+  ],
+  "original": [
+   8000,
+   4000
+  ],
+  "bytes": 933819,
+  "sha256": "265176108a4a8818a51f1d33b98f15b7b3818166a137191633bcf681f7aa27eb",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-tilted.jpg",
+  "title": "File:Steeply Inclined Strata (GeoDIL number - 1501).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Steeply_Inclined_Strata_(GeoDIL_number_-_1501).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Steeply_Inclined_Strata_%28GeoDIL_number_-_1501%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Joseph H. Hartman",
+  "pixels": [
+   1376,
+   896
+  ],
+  "original": [
+   1376,
+   896
+  ],
+  "bytes": 305218,
+  "sha256": "69c8fbd1573d0e249277c0add93a0348747bf21674d1b1285b6c75f5a01d23ce",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/outcrop-mountain.jpg",
+  "title": "File:Rock Outcrop in Kyrgyzstan.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rock_Outcrop_in_Kyrgyzstan.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Rock_Outcrop_in_Kyrgyzstan.jpg/1920px-Rock_Outcrop_in_Kyrgyzstan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Natalia Kollegova (https://pixabay.com/en/users/Natalia_Kollegova-5226803/)",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   5184,
+   3888
+  ],
+  "bytes": 834305,
+  "sha256": "b4e4034ae47e96de4b436654fe8f394c5f95efe5992fc75cdfae870b222445c2",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-mouth-1.jpg",
+  "title": "File:Planina Cave, entrance 06.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Planina_Cave,_entrance_06.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Planina_Cave%2C_entrance_06.jpg/1920px-Planina_Cave%2C_entrance_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Ajznponar",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1340432,
+  "sha256": "c4d12851f039f9ad088d8d38bf5248e0c4512444de3bc80aadcd0727d47eaf78",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-mouth-2.jpg",
+  "title": "File:Vstup do jeskyn\u011b Lurgrotte.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Vstup_do_jeskyn%C4%9B_Lurgrotte.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Vstup_do_jeskyn%C4%9B_Lurgrotte.jpg/1920px-Vstup_do_jeskyn%C4%9B_Lurgrotte.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Ladabohac",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1545579,
+  "sha256": "468d32a5081c04aa4d28f4f87066b135bf15dbb4363b9dc30ca0eeef535259c2",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-passage-1.jpg",
+  "title": "File:Secret Caverns Passage - June 2024.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Secret_Caverns_Passage_-_June_2024.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Secret_Caverns_Passage_-_June_2024.jpg/1920px-Secret_Caverns_Passage_-_June_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "FossilDS",
+  "pixels": [
+   1920,
+   2550
+  ],
+  "original": [
+   3072,
+   4080
+  ],
+  "bytes": 1649318,
+  "sha256": "108eb9f8558154aeb46902ae6b72b4581411719d19c9c5ee7466fe2eca62fd51",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-passage-2.jpg",
+  "title": "File:Grotte du Reinbach 020 DSCN9244.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Grotte_du_Reinbach_020_DSCN9244.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Grotte_du_Reinbach_020_DSCN9244.jpg/1920px-Grotte_du_Reinbach_020_DSCN9244.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Smatu",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4608,
+   3456
+  ],
+  "bytes": 879190,
+  "sha256": "984ddd62a1bc911f4fad4a51514e7bfef1167c2c2a4cdfc3946a7ffe7c1e4b0d",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-passage-3.jpg",
+  "title": "File:Akiyoshid\u014d interior Aug 24 1059am.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Akiyoshid%C5%8D_interior_Aug_24_1059am.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Akiyoshid%C5%8D_interior_Aug_24_1059am.jpg/1920px-Akiyoshid%C5%8D_interior_Aug_24_1059am.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Photos of Japan",
+  "pixels": [
+   1920,
+   904
+  ],
+  "original": [
+   6315,
+   2974
+  ],
+  "bytes": 487635,
+  "sha256": "26f84c2af5a4fb265e8f3beda17d31f1a5ff0e32e61067c4e908853b680388d6",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-chamber.jpg",
+  "title": "File:Arwah Cave.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Arwah_Cave.jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/6/67/Arwah_Cave.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Wann Majaw",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   1920,
+   1280
+  ],
+  "bytes": 500997,
+  "sha256": "fb657beefa3766b44c8f933e6a0b5b1b400e21ffcf89874409e4493c8742a34b",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/rock-shelter-1.jpg",
+  "title": "File:Rock shelter Triglavca 01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rock_shelter_Triglavca_01.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Rock_shelter_Triglavca_01.jpg/1920px-Rock_shelter_Triglavca_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Ajznponar",
+  "pixels": [
+   1920,
+   1437
+  ],
+  "original": [
+   4640,
+   3472
+  ],
+  "bytes": 1389122,
+  "sha256": "c1f51d7c42d74191ace01c46b677e066853f6d2eaeca74e4006945b6eae198e5",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/rock-shelter-2.jpg",
+  "title": "File:Podpec, rock shelter near the defense tower 01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Podpec,_rock_shelter_near_the_defense_tower_01.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Podpec%2C_rock_shelter_near_the_defense_tower_01.jpg/1920px-Podpec%2C_rock_shelter_near_the_defense_tower_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Ajznponar",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1226934,
+  "sha256": "01c473a9a5408138a3af2ca7a0ccada1357f0bf5ec2ce72e8b4062c2deee3957",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/lava-tube-1.jpg",
+  "title": "File:2013.10.31.115234 Lava tube Volcanoes National Park Hawaii.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2013.10.31.115234_Lava_tube_Volcanoes_National_Park_Hawaii.jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/5/54/2013.10.31.115234_Lava_tube_Volcanoes_National_Park_Hawaii.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Hermann Luyken",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   1920,
+   1280
+  ],
+  "bytes": 1295822,
+  "sha256": "2a2e5691675245e7f6ba1556c240d04445f359f8b08113dac498868774f63011",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/lava-tube-2.jpg",
+  "title": "File:Rangitoto Island lava cave 1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rangitoto_Island_lava_cave_1.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Rangitoto_Island_lava_cave_1.jpg/1920px-Rangitoto_Island_lava_cave_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Mx. Granger",
+  "pixels": [
+   1920,
+   2560
+  ],
+  "original": [
+   3000,
+   4000
+  ],
+  "bytes": 485893,
+  "sha256": "321aace24dfe3a69c966e65b36e1de1c2cace168608f155701a3929ce7bcd3f5",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/dripstone.jpg",
+  "title": "File:Stalactites and stalagmites in Nikau Cave.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Stalactites_and_stalagmites_in_Nikau_Cave.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Stalactites_and_stalagmites_in_Nikau_Cave.jpg/1920px-Stalactites_and_stalagmites_in_Nikau_Cave.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Johnragla",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1026900,
+  "sha256": "68a4d16dc26fd452a0aad817d223c5140ab1701e08d3ff0a3a5e4020781c14f2",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/sea-cave.jpg",
+  "title": "File:Apostle Island Sea Cave in Winter.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Apostle_Island_Sea_Cave_in_Winter.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Apostle_Island_Sea_Cave_in_Winter.jpg/1920px-Apostle_Island_Sea_Cave_in_Winter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Jeff the quiet",
+  "pixels": [
+   1920,
+   1462
+  ],
+  "original": [
+   3504,
+   2668
+  ],
+  "bytes": 513567,
+  "sha256": "490fd1bd3922e671463ffdfaa36dec1e264b2081839d5e0472f851f2f6ce8929",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/cave-breakdown.jpg",
+  "title": "File:Rockfall inside a sea cave on Ilha do Cabo Frio, Arraial do Cabo, Brazil.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rockfall_inside_a_sea_cave_on_Ilha_do_Cabo_Frio,_Arraial_do_Cabo,_Brazil.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Rockfall_inside_a_sea_cave_on_Ilha_do_Cabo_Frio%2C_Arraial_do_Cabo%2C_Brazil.jpg/1920px-Rockfall_inside_a_sea_cave_on_Ilha_do_Cabo_Frio%2C_Arraial_do_Cabo%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Wilfredor",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   8256,
+   5504
+  ],
+  "bytes": 1022090,
+  "sha256": "c1104a33ab37f890d684c8ecc2d9b47a7b2f4ef32b5e252f7fc6befe7362423a",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/fin-hogback-1.jpg",
+  "title": "File:Espinaso Ridge.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Espinaso_Ridge.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Espinaso_Ridge.jpg/1920px-Espinaso_Ridge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Kent G. Budge",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   4000,
+   3000
+  ],
+  "bytes": 1126123,
+  "sha256": "12edf63c185cdc22af4300f4813b87131ba681686d34396a50be1f4a7e4c6236",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/fin-hogback-2.jpg",
+  "title": "File:Red Fleet (GeoDIL number - 1490).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Fleet_(GeoDIL_number_-_1490).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Red_Fleet_%28GeoDIL_number_-_1490%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Joseph H. Hartman",
+  "pixels": [
+   1380,
+   888
+  ],
+  "original": [
+   1380,
+   888
+  ],
+  "bytes": 286508,
+  "sha256": "8d03e9e9e297c6acb29d39a3ee356f2f804b07a8788f4ff51278c163268bf64f",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/fin-flatirons.jpg",
+  "title": "File:Flatirons Nearshell Wyoming (GeoDIL number - 2565).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flatirons_Nearshell_Wyoming_(GeoDIL_number_-_2565).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Flatirons_Nearshell_Wyoming_%28GeoDIL_number_-_2565%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Dexter Perkins",
+  "pixels": [
+   1806,
+   1201
+  ],
+  "original": [
+   1806,
+   1201
+  ],
+  "bytes": 455921,
+  "sha256": "e4eb49ebdf1bfab88f00effecfeb217674a6c46c5a6bf6b94257b37f793e0112",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/fin-hogback-3.jpg",
+  "title": "File:Murrieta Hogbacks viewed from Northeast Murrieta.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Murrieta_Hogbacks_viewed_from_Northeast_Murrieta.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Murrieta_Hogbacks_viewed_from_Northeast_Murrieta.jpg/1920px-Murrieta_Hogbacks_viewed_from_Northeast_Murrieta.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1920,
+   1392
+  ],
+  "original": [
+   5552,
+   4026
+  ],
+  "bytes": 873111,
+  "sha256": "c064268bbc67bb2e4088686b15f34e1bdfce08350c0d802c90338c889ebc5f6a",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/crag-limestone.jpg",
+  "title": "File:Karstified limestone cliffs near Lluc.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Karstified_limestone_cliffs_near_Lluc.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Karstified_limestone_cliffs_near_Lluc.jpg/1920px-Karstified_limestone_cliffs_near_Lluc.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "puffin11k",
+  "pixels": [
+   1920,
+   2560
+  ],
+  "original": [
+   1944,
+   2592
+  ],
+  "bytes": 1311479,
+  "sha256": "06fedc9656e1cd256a32c05c587446e37c7097689495945cebaf51778062ec51",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/crag-forest.jpg",
+  "title": "File:Tharandter Wald Taennichtgrund Diebeskammer 04.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tharandter_Wald_Taennichtgrund_Diebeskammer_04.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Tharandter_Wald_Taennichtgrund_Diebeskammer_04.jpg/1920px-Tharandter_Wald_Taennichtgrund_Diebeskammer_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "J.-H. Jan\u00dfen",
+  "pixels": [
+   1920,
+   2880
+  ],
+  "original": [
+   3648,
+   5472
+  ],
+  "bytes": 1496565,
+  "sha256": "db3758f38ccd284cfb619e835cdad31534f7af9b9223f9dd63c64de493743f21",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/shelter-overhang-1.jpg",
+  "title": "File:Capitol Reef Rock Overhang.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Capitol_Reef_Rock_Overhang.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Capitol_Reef_Rock_Overhang.jpg/1920px-Capitol_Reef_Rock_Overhang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Julianibarra",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   5184,
+   3456
+  ],
+  "bytes": 690056,
+  "sha256": "0ed1141db390c5f02354a18c76a9fce2613bab3bedd36c02714b7e06a5d22fed",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/shelter-overhang-2.jpg",
+  "title": "File:Conifers and a rock overhang beside Cascade Creek, Cascade Canyon, Grand Teton National Park.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Conifers_and_a_rock_overhang_beside_Cascade_Creek,_Cascade_Canyon,_Grand_Teton_National_Park.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Conifers_and_a_rock_overhang_beside_Cascade_Creek%2C_Cascade_Canyon%2C_Grand_Teton_National_Park.jpg/1920px-Conifers_and_a_rock_overhang_beside_Cascade_Creek%2C_Cascade_Canyon%2C_Grand_Teton_National_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1920,
+   1920
+  ],
+  "original": [
+   3024,
+   3024
+  ],
+  "bytes": 1580361,
+  "sha256": "1eb9a54c962879f902ece083cdf8b23c826edc733d3e496b9c51ef7613de4f17",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/shelter-cave.jpg",
+  "title": "File:Boomplaas Cave.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Boomplaas_Cave.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Boomplaas_Cave.jpg/1920px-Boomplaas_Cave.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Bakkesc",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   5184,
+   3456
+  ],
+  "bytes": 519595,
+  "sha256": "aaf5825033ce73433d062c21d37b2320a7c39ec7d2f5345f93e1525c11a0a9b6",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/shelter-cavern.jpg",
+  "title": "File:Chert Banding in the Redwall Limestone (GeoDIL number - 1406).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Chert_Banding_in_the_Redwall_Limestone_(GeoDIL_number_-_1406).jpg",
+  "fetched": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Chert_Banding_in_the_Redwall_Limestone_%28GeoDIL_number_-_1406%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Joseph H. Hartman",
+  "pixels": [
+   1728,
+   2116
+  ],
+  "original": [
+   1728,
+   2116
+  ],
+  "bytes": 639950,
+  "sha256": "c5943d56d254e17bc139be0ba99868343dfb731d7b5d654c88cfcec55ecafec0",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/pavement-polished.jpg",
+  "title": "File:Gletscherschliff mit Grohmannh\u00fctte.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gletscherschliff_mit_Grohmannh%C3%BCtte.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Gletscherschliff_mit_Grohmannh%C3%BCtte.jpg/1920px-Gletscherschliff_mit_Grohmannh%C3%BCtte.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Hermann Hammer (User:Haneburger)",
+  "pixels": [
+   1920,
+   2628
+  ],
+  "original": [
+   2729,
+   3735
+  ],
+  "bytes": 1712247,
+  "sha256": "d54e7a47b0e977dc80e56d6c149afff109e5bc5a10d74473efe2cf13b22fa27e",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/pavement-whaleback.jpg",
+  "title": "File:Murmansk Zelonyi Mys 2022-05.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Murmansk_Zelonyi_Mys_2022-05.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Murmansk_Zelonyi_Mys_2022-05.jpg/1920px-Murmansk_Zelonyi_Mys_2022-05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Svetlov Artem",
+  "pixels": [
+   1920,
+   1285
+  ],
+  "original": [
+   3872,
+   2592
+  ],
+  "bytes": 802182,
+  "sha256": "9b5b5a5cbca408a2b9f7290efab12477edc0b32f7693628125377a206b4d10ce",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/pavement-limestone.jpg",
+  "title": "File:Orton Scar Limestone Pavement.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Orton_Scar_Limestone_Pavement.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Orton_Scar_Limestone_Pavement.jpg/1920px-Orton_Scar_Limestone_Pavement.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Northernhenge",
+  "pixels": [
+   1920,
+   1080
+  ],
+  "original": [
+   4000,
+   2250
+  ],
+  "bytes": 1198256,
+  "sha256": "8076c194ebc701251a0fee85a358f628de828fc7c4409927c998b2582af1ef64",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/pavement-karren.jpg",
+  "title": "File:Karren am D\u00fcrrenstein.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Karren_am_D%C3%BCrrenstein.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Karren_am_D%C3%BCrrenstein.jpg/1920px-Karren_am_D%C3%BCrrenstein.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Hermann Hammer (User:Haneburger)",
+  "pixels": [
+   1920,
+   2868
+  ],
+  "original": [
+   2592,
+   3872
+  ],
+  "bytes": 1582314,
+  "sha256": "770626d3b261773f6f81ebc53b71c4682930eca045e9d7f2575623a77987d0f1",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/pavement-slickrock.jpg",
+  "title": "File:Layered red slickrock and desert shrubs in Sevenmile Canyon, Grand County, Utah.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Layered_red_slickrock_and_desert_shrubs_in_Sevenmile_Canyon,_Grand_County,_Utah.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Layered_red_slickrock_and_desert_shrubs_in_Sevenmile_Canyon%2C_Grand_County%2C_Utah.jpg/1920px-Layered_red_slickrock_and_desert_shrubs_in_Sevenmile_Canyon%2C_Grand_County%2C_Utah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Z3lvs",
+  "pixels": [
+   1920,
+   1438
+  ],
+  "original": [
+   4004,
+   2999
+  ],
+  "bytes": 1207412,
+  "sha256": "b14cada76b4d71dc039e8d26afde37b3f7a0a8eed1271a081f58b6bdfc462edc",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/sea-cave-1.jpg",
+  "title": "File:Sea caves on Lake Superior.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sea_caves_on_Lake_Superior.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Sea_caves_on_Lake_Superior.jpg/1920px-Sea_caves_on_Lake_Superior.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Alanthebox",
+  "pixels": [
+   1920,
+   1080
+  ],
+  "original": [
+   4976,
+   2800
+  ],
+  "bytes": 367563,
+  "sha256": "8504f6f51e356ff03025313c6454a69008ef83a56c07c6734904c4b906764d8f",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/sea-cave-2.jpg",
+  "title": "File:Pegeia, Cyprus, sea caves.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pegeia,_Cyprus,_sea_caves.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Pegeia%2C_Cyprus%2C_sea_caves.jpg/1920px-Pegeia%2C_Cyprus%2C_sea_caves.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Gerda Arendt",
+  "pixels": [
+   1920,
+   1440
+  ],
+  "original": [
+   3632,
+   2724
+  ],
+  "bytes": 840428,
+  "sha256": "40f7da1b26343a4c01fb4d99c0718a378402a47808624c25207c9c35980e6a5b",
+  "date": "2026-11-28"
+ },
+ {
+  "path": "reference/sea-cave-3.jpg",
+  "title": "File:Sea-facing opening inside Gruta da Sacristia, Maric\u00e1, Brazil.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sea-facing_opening_inside_Gruta_da_Sacristia,_Maric%C3%A1,_Brazil.jpg",
+  "fetched": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Sea-facing_opening_inside_Gruta_da_Sacristia%2C_Maric%C3%A1%2C_Brazil.jpg/1920px-Sea-facing_opening_inside_Gruta_da_Sacristia%2C_Maric%C3%A1%2C_Brazil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "licence": "CC0 (as tagged on Wikimedia Commons)",
+  "author": "Wilfredor",
+  "pixels": [
+   1920,
+   1280
+  ],
+  "original": [
+   8256,
+   5504
+  ],
+  "bytes": 835510,
+  "sha256": "65debddac689c70907e7935fbf26d419b68759e038965379eba7ce8299c20e7e",
+  "date": "2026-11-28"
  }
 ]

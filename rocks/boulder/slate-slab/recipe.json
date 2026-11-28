@@ -1,0 +1,6 @@
+{ "version": 1, "id": "slate-slab", "name": "Slate slab", "kind": "boulder", "seed": 43,
+  "form": { "width": 1.7, "height": 0.4, "depth": 1.1, "bury": 0.06 },
+  "fabric": { "beds": 0.09, "bedVary": 0.8, "dip": 4, "strike": 25, "jointA": 1.4, "jointB": 1.8, "jointAngle": 62, "lean": 8, "persist": 0.7 },
+  "break": { "rough": 0.05, "chips": 12, "chipDepth": 0.5 },
+  "weather": { "round": 0.3, "open": 0.2, "recess": 0.35 },
+  "surface": { "colour": "#5c6470", "colourDark": "#343a44", "tintVary": 0.1, "bands": 0.1, "stain": 0.15, "sheen": 0.8 } }
