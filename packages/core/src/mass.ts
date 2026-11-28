@@ -128,7 +128,7 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
   ];
   // (a boulder's joints are slid so that a block's middle sits on the piece's middle: a boulder narrower than its
   // joint spacing is then one whole block, not the meeting of four)
-  if (r.kind === 'boulder') for (const f of [fam[1], fam[2]]) { const k = indexOf(f, 0); f.off = (planeAt(f, k) + planeAt(f, k + 1)) / 2; }
+  if (r.kind !== 'cliff') for (const f of [fam[1], fam[2]]) { const k = indexOf(f, 0); f.off = (planeAt(f, k) + planeAt(f, k + 1)) / 2; }
   const inv = inverseRows(fam[0].n, fam[1].n, fam[2].n);
   if (!inv) throw new Error('The beds and joints lie in one plane; change the dip or the joint angle.');
   const at = (ta: number, tb: number, tc: number): V => { const a = ta - fam[0].off, b = tb - fam[1].off, c = tc - fam[2].off; return [inv[0][0] * a + inv[0][1] * b + inv[0][2] * c, inv[1][0] * a + inv[1][1] * b + inv[1][2] * c, inv[2][0] * a + inv[2][1] * b + inv[2][2] * c]; };
@@ -194,6 +194,13 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
       // prism that runs on under the ground, far enough that the lowest bed kept ends at or below `bury`)
       const y = p[1] >= cy ? (p[1] - cy) / hy : p[1] >= floor ? 0 : 2;
       d = x * x * x * x + y * y * y * y + z * z * z * z;
+      if (r.kind === 'outcrop') {
+        // An outcrop is a stack that narrows upward: round in plan, as wide as asked at the ground and narrower by
+        // `taper` at its top, each block let in or left out a little by lot so the outline is not a cone's.
+        // Below the ground it is as wide as at the ground, and runs down to `bury`.
+        const up = p[1] <= 0 ? 0 : p[1] / y1, wide = 1 - (form.taper ?? 0.55) * up, lot = 0.8 + 0.45 * unit3(i + lo[0], j + lo[1], k + lo[2], (seed ^ 0x5bd1e995) | 0);
+        d = p[1] < floor || p[1] > y1 || wide <= 0 ? 2 : ((x * x + z * z) / (wide * wide)) * lot;
+      }
     }
     centreY[id(i, j, k)] = p[1];
     centreZ[id(i, j, k)] = p[2];
@@ -241,6 +248,13 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
       if (unit3(gi + lo[0], gj + lo[1], gk + lo[2], (seed ^ Math.imul(pass + 1, 0x6b43a9b5)) | 0) < r.break.loss * 0.6) falls.add(g);
     }
     if (falls.size) for (let c = 0; c < count; c++) if (within(c) && falls.has(rootOf(c))) keep[c] = 0;
+  }
+
+  // An outcrop is rock in place: every block above the ground stands on one below it. (Where the outline or the
+  // loss took a block from under another, the upper one goes too: nothing is left hanging over the ground.)
+  if (r.kind === 'outcrop') for (let k = 0; k < n2; k++) for (let j = 0; j < n1; j++) for (let i = 1; i < n0; i++) {
+    const c = id(i, j, k);
+    if (keep[c] && centreY[c] > 0 && !keep[id(i - 1, j, k)] && c !== best) keep[c] = 0;
   }
 
   // A boulder's buried blocks stay only under rock that stands above the ground: where everything above has fallen,
@@ -409,6 +423,11 @@ export interface FieldOptions {
   /** How much wider than `gap` the steep joints are, where water has widened them into clefts, metres (the partings
    * between beds stay at `gap`). */
   cleft?: number;
+  /** How far the surface of weathered blocks is worn back unevenly, metres at most (0, the usual, not at all). */
+  corestone?: number;
+  /** How far each block is made a rounded stone of its own, joined smoothly to its neighbours, 0 (plain blocks, the
+   * usual) to 1. */
+  stones?: number;
   /** A cliff's face only: the depth of the runnels water has cut down it, metres (0 or absent: none). They are
    * finer than the mesh can hold, so only the field the maps are baked from is given them. */
   runnels?: number;
@@ -444,7 +463,9 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
   const top = reachOf(m), r = Math.min(o.round, maxRound(m)), g = Math.min(o.gap, 0.25 * top), gs = Math.min(o.gap + (o.cleft ?? 0), 0.25 * top), deep = Math.min(0.5 * top, 4 * gs), recess = Math.min(o.recess, maxRecess(m));
   const tilt = 0.5 * o.rough, scarA = SCAR[0] * scarSize(m), scarB = SCAR[1] * scarSize(m);
   // (the field is true only so far from the surface, so the broken faces may move the surface out no further)
-  const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, o.reach ?? 0, 0.1 * top, 1.2 * tilt * (scarA + scarB))), out = -0.85 * M;
+  const stones = Math.min(1, Math.max(0, o.stones ?? 0)), inset = 0.15 * reachOf(m), join = 0.35 * reachOf(m);
+  const core = Math.min(o.corestone ?? 0, maxRound(m)), seedC = (m.seed ^ 0x3c6ef372) | 0, seedS = (m.seed ^ 0x510e527f) | 0, swellWave = 1 / (0.7 * Math.min(f1.s, f2.s));
+  const M = Math.min(top, Math.max(1.15 * (recess + r), 1.2 * deep, 1.15 * core, o.reach ?? 0, 0.1 * top, 1.2 * tilt * (scarA + scarB))), out = -0.85 * M;
   const patchWave = 1 / (2.5 * scarA), seedA = (m.seed ^ 0x2b7e1516) | 0, scarsA = createScars((m.seed ^ 0x1b873593) | 0), scarsB = createScars((m.seed ^ 0x7ed55d16) | 0), seedK = (m.seed ^ 0x45d9f3b3) | 0, crackWave = 1 / (0.35 * Math.min(f1.s, f2.s));
   const chips = m.chips, fillet = Math.max(r, 0.004), drift = new Float64Array(3), base = m.base;
   let held = false;
@@ -477,8 +498,8 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
   };
   const field = ((x: number, y: number, z: number) => {
     if (!held) wanderAt(m, x, y, z, drift);
-    if (!near(0, f0, p0, l0, d0, f0.n[0] * x + f0.n[1] * y + f0.n[2] * z + drift[0] + f0.off) || !near(1, f1, p1, l1, d1, f1.n[0] * x + f1.n[1] * y + f1.n[2] * z + drift[1] + f1.off)
-      || !near(2, f2, p2, l2, d2, f2.n[0] * x + f2.n[1] * y + f2.n[2] * z + drift[2] + f2.off)) return M;
+    const t0 = f0.n[0] * x + f0.n[1] * y + f0.n[2] * z + drift[0] + f0.off, t1 = f1.n[0] * x + f1.n[1] * y + f1.n[2] * z + drift[1] + f1.off, t2 = f2.n[0] * x + f2.n[1] * y + f2.n[2] * z + drift[2] + f2.off;
+    if (!near(0, f0, p0, l0, d0, t0) || !near(1, f1, p1, l1, d1, t1) || !near(2, f2, p2, l2, d2, t2)) return M;
     const I0 = idx[0], I1 = idx[1], I2 = idx[2], D0 = dist[0], D1 = dist[1], D2 = dist[2];
     const oi = I0[0], oj = I1[0], ok = I2[0];
     const own = oi >= 0 && oj >= 0 && ok >= 0 && oi < d0 && oj < d1 && ok < d2 ? keep[oi + d0 * (oj + d1 * ok)] : 0;
@@ -515,6 +536,45 @@ export function createField(m: Mass, o: FieldOptions & { reach?: number }): Held
         if (rounded > v) v = rounded;
       }
     } else v = Math.sqrt(other);
+    if (stones > 0) {
+      // Corestones (spheroidal weathering: water working in along the joints rounds each block from its corners and
+      // edges inward until it is a rounded stone standing among its neighbours. M. Beardall, M. Farley,
+      // D. Ouderkirk and others, "Goblins by spheroidal weathering", Eurographics Workshop on Natural Phenomena,
+      // 2007). Each block kept becomes one rounded stone: an ellipsoid about the block's middle, a little larger
+      // than the block (each by its own lot), so that it stands out of the block's faces at their middles and
+      // falls well short of its edges and corners. Neighbouring stones run into each other; where their surfaces
+      // meet they are joined by a rounded hollow, not a crease (the smooth joining of implicit blocks: A. Paris,
+      // A. Peytavie, E. Guérin, J.-M. Dischler and E. Galin, "Modeling rocky scenery using implicit blocks", The
+      // Visual Computer, 2020). The gaps the stones leave deep inside, where four or eight blocks meet, are filled
+      // by the blocks themselves, rounded and drawn in a little from their faces, so the rock is solid within and
+      // no hole runs in between two stones. (Drawn in further, they left pits and a tunnel at the piece's foot.)
+      // The field is the same reckoned from inside the rock or from outside it: every stone that can reach the
+      // point is one of the 27 blocks round it. `stones` blends from the plain blocks (0) to the stones (1).
+      const ci = I0[0], cj = I1[0], ck = I2[0];
+      let round = v + inset;
+      for (let a = -1; a <= 1; a++) { const i = ci + a; if (i < 0 || i >= d0) continue; const c0 = 0.5 * (p0[i + EDGE] + p0[i + EDGE + 1]), h0 = 0.5 * (p0[i + EDGE + 1] - p0[i + EDGE]);
+        for (let b = -1; b <= 1; b++) { const j = cj + b; if (j < 0 || j >= d1) continue; const c1 = 0.5 * (p1[j + EDGE] + p1[j + EDGE + 1]), h1 = 0.5 * (p1[j + EDGE + 1] - p1[j + EDGE]);
+          for (let c = -1; c <= 1; c++) { const k = ck + c; if (k < 0 || k >= d2 || !keep[i + d0 * (j + d1 * k)]) continue;
+            const c2 = 0.5 * (p2[k + EDGE] + p2[k + EDGE + 1]), h2 = 0.5 * (p2[k + EDGE + 1] - p2[k + EDGE]);
+            const size = 1.12 + 0.22 * unit3(i + l0, j + l1, k + l2, seedC), u0 = (t0 - c0) / (size * h0), u1 = (t1 - c1) / (size * h1), u2 = (t2 - c2) / (size * h2);
+            const least = h0 < h1 ? (h0 < h2 ? h0 : h2) : h1 < h2 ? h1 : h2, d = (Math.sqrt(u0 * u0 + u1 * u1 + u2 * u2) - 1) * size * least;
+            // (joined to what is there already by a rounded hollow as wide as `join`)
+            const gapTo = d > round ? d - round : round - d;
+            round = (d < round ? d : round) - (gapTo < join ? ((join - gapTo) * (join - gapTo)) / (4 * join) : 0);
+          } } }
+      v += stones * (round - v);
+    }
+    if (core > 0) {
+      // No face of a weathered block is flat: the surface is worn back unevenly, slowly, over rather less than a
+      // block's width, by up to half of `core`, least where it now stands highest. It is one smooth field over all
+      // the rock, tied to no block's edges.
+      // It only ever wears rock away. Outside a block this field measures how far the block's own flat faces are,
+      // not its rounded surface; a term that moved the surface outward therefore left a thin shell of rock standing
+      // at those faces round every rounded edge (a plate on top of the piece, flakes at its corners).
+      // (Also tried and dropped: shaping each block by itself. Whatever is reckoned block by block changes abruptly
+      // from one block to the next, and the mesh tears there.)
+      v += 0.5 * core * (0.5 + vnoise(x * swellWave, y * swellWave * 1.3, z * swellWave, seedS));
+    }
     if (recess > 0) v += recess * (1 - hard[oi + EDGE]);
     // (a crack: a notch along the joint, at most as wide as `gap` at the surface and closing by `deep`)
     // (The partings between beds and the steep joints are told apart: only the steep joints are widened where water

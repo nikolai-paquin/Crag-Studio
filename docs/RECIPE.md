@@ -14,7 +14,7 @@ A rock is one small JSON file, `rocks/<kind>/<id>/recipe.json`, under 2 KB. The 
 | `version` | 1 |
 | `id` | Lower-case words joined by hyphens; the folder's name. |
 | `name` | What the studio shows. |
-| `kind` | `boulder` or `cliff`. The other kinds (`outcrop`, `cave`) arrive with their milestones. |
+| `kind` | `boulder`, `cliff` or `outcrop`. The last kind (`cave`) arrives with its milestone. |
 | `seed` | A whole number from 0 to 4294967295. Every random choice comes from it. |
 
 Each layer draws its random numbers from its own branch of the seed, so changing one layer does not reshuffle the others.
@@ -34,6 +34,14 @@ Fields are added when the milestone that makes them do something arrives. The fu
 | `relief` | cliff only, 0 to 1 (0.7) | How much the face stands forward and back: broad swells, pillars between joints that stand forward or back of their neighbours, and tops at different heights. |
 
 A boulder's largest dimension sets its size class, which sets the budgets: under 1 m a **stone**, under 4 m a **boulder**, otherwise a **block**. A cliff piece is always budgeted as a **cliff**.
+
+An **outcrop** is rock in place standing out of the ground (a knob, a tor): a stack of blocks, round in plan, every block above the ground standing on one below it. It has a boulder's fields, with a deeper `bury` (to 4 m, so that it can stand on a slope) and one of its own:
+
+| Field | Range (default) | What it does |
+|---|---|---|
+| `taper` | outcrop only, 0 to 1 (0.55) | How much narrower it is at its top than at the ground: 0 a straight-sided stack, 1 a point. Each block is let in or left out a little by lot, so the outline is not a cone's. |
+
+An outcrop is held to the budgets of a block (4 to 12 m) whatever its size.
 
 ## fabric: how the rock is built
 
@@ -70,6 +78,7 @@ A boulder's largest dimension sets its size class, which sets the budgets: under
 | `open` | 0 to 1 (0.3, 0.8) | How far the joints have opened into cracks. A crack opens and pinches shut along its length. Mostly baked into the maps. |
 | `recess` | 0 to 1 (0.2, 0.3) | How far the few soft beds stand back, leaving the harder ones as ledges. |
 | `solution` | 0 to 1 (0) | How far water has dissolved the rock, as it does limestone: the steep joints widened into clefts (up to a tenth of the joint spacing; the partings between beds are left as they are), and on a cliff's face runnels cut down it, in patches. The runnels are finer than the mesh and are in the maps only. |
+| `corestone` | 0 to 1 (0; outcrop 0.6) | How far each block has weathered into a rounded stone of its own, as granite's do in a tor: 0 leaves plain blocks, 1 makes every block a rounded stone joined to its neighbours by smooth hollows. As it rises the cracks along the joints and the step of the soft beds fade out, since a stone has neither. |
 
 ## surface
 

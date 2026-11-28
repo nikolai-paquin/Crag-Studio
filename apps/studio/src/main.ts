@@ -222,7 +222,7 @@ function select(id: string) {
 }
 
 // The list, grouped by kind, with a filter.
-const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders', cliff: 'Cliffs' };
+const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders', cliff: 'Cliffs', outcrop: 'Outcrops' };
 const items = new Map<string, HTMLButtonElement>();
 for (const kind of KINDS) {
   const mine = entries.filter((r) => r.kind === kind);

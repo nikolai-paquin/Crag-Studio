@@ -40,7 +40,7 @@ Each line says what it would take:
 
 | Shape | For | Needs |
 |---|---|---|
-| Knob, tor, crag | Hilltops, moorland | kind (`outcrop`) |
+| ~~Knob, tor~~ (made 2026-11-28); crag | Hilltops, moorland | the kind exists; a crag is a recipe |
 | Ledge outcrop: one bed standing out of a slope | Hillsides, forest | kind |
 | Fin, hogback, tilted slab | Dipping beds breaking the ground in lines | kind |
 | Bedrock pavement and whaleback | Glaciated ground, riverbeds, clifftops | kind |

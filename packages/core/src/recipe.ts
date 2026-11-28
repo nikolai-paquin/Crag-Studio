@@ -11,7 +11,7 @@
 // Fields are added as the milestone that makes them do something arrives; none is listed here that has no effect.
 
 export const RECIPE_VERSION = 1;
-export const KINDS = ['boulder', 'cliff'] as const;
+export const KINDS = ['boulder', 'cliff', 'outcrop'] as const;
 export type Kind = (typeof KINDS)[number];
 export const LAYERS = ['form', 'fabric', 'break', 'weather', 'surface'] as const;
 export type Layer = (typeof LAYERS)[number];
@@ -35,7 +35,9 @@ export interface Form { width: number; height: number; depth: number; bury: numb
   /** A cliff only: how many different wall pieces the recipe gives. With more than one it is a kit: the walls, whose
    * ends are joints made to stand against a neighbour, a cap for the rim of a face, a nose whose ends turn back into
    * the hill, and a corner for an outward bend. */
-  variants?: number }
+  variants?: number;
+  /** An outcrop only: how much narrower it is at its top than at the ground, 0 (a straight-sided stack) to 1 (a point). */
+  taper?: number }
 /** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
  * (their spacings, the angle between the sets, how irregular). Lengths in metres, angles in degrees. */
 export interface Fabric { beds: number; bedVary: number; dip: number; strike: number; jointA: number; jointB: number; jointAngle: number; jointVary: number;
@@ -58,7 +60,10 @@ export interface Break { loss: number; depth: number; rough: number; chips: numb
 export interface Weather { round: number; open: number; recess: number;
   /** How far the rock has been dissolved by water, as limestone is: joints widened into clefts, and on a cliff's
    * face runnels cut down it. */
-  solution?: number }
+  solution?: number;
+  /** How far each block has weathered into a rounded stone of its own, as granite's do in a tor: the joints between
+   * blocks open into rounded clefts, widest at the surface (spheroidal weathering). */
+  corestone?: number }
 /** The rock's two colours, how much beds and blocks differ in tint, how strong the fine bands along the beds are,
  * and how much dark staining runs down its steep faces. */
 export interface Surface { colour: string; colourDark: string; tintVary: number; bands: number; stain: number;
@@ -89,7 +94,17 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
     fabric: [num('beds', 0.05, 4, 0.5), num('bedVary', 0, 1, 0.5), num('dip', 0, 85, 8), num('strike', 0, 180, 20),
       num('jointA', 0.1, 6, 1.3), num('jointB', 0.1, 6, 1.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.5), num('wander', 0, 1, 0.6), num('persist', 0, 1, 0.3), num('lean', 0, 25, 6), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.15), int('depth', 1, 3, 1), num('rough', 0, 1, 0.4), int('chips', 0, 24, 12), num('chipDepth', 0, 1, 0.5)],
-    weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.3), num('recess', 0, 1, 0.2), num('solution', 0, 1, 0)],
+    weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.3), num('recess', 0, 1, 0.2), num('solution', 0, 1, 0), num('corestone', 0, 1, 0)],
+    surface: SURFACE,
+  },
+  // An outcrop: rock in place standing out of the ground (a knob, a tor), a stack of blocks narrower toward its top,
+  // rooted well below the ground line so that it can stand on a slope.
+  outcrop: {
+    form: [num('width', 1, 12, 7), num('height', 1, 12, 5), num('depth', 1, 12, 5), num('bury', 0, 4, 1.2), num('taper', 0, 1, 0.55)],
+    fabric: [num('beds', 0.05, 4, 1.2), num('bedVary', 0, 1, 0.3), num('dip', 0, 85, 3), num('strike', 0, 180, 20),
+      num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 2.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.3), num('wander', 0, 1, 0.5), num('persist', 0, 1, 0.75), num('lean', 0, 25, 5), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
+    break: [num('loss', 0, 1, 0.3), int('depth', 1, 3, 2), num('rough', 0, 1, 0.3), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
+    weather: [num('round', 0, 1, 0.9), num('open', 0, 1, 0.5), num('recess', 0, 1, 0.3), num('solution', 0, 1, 0), num('corestone', 0, 1, 0.6)],
     surface: SURFACE,
   },
   // A cliff piece: a length of wall with its face at z = 0 looking along +z, its back and foot in the ground.
@@ -98,7 +113,7 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
     fabric: [num('beds', 0.05, 4, 1.5), num('bedVary', 0, 1, 0.9), num('dip', 0, 85, 2), num('strike', 0, 180, 4),
       num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55), num('lean', 0, 25, 4), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.25), int('depth', 1, 3, 2), num('rough', 0, 1, 0.6), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
-    weather: [num('round', 0, 1, 0.7), num('open', 0, 1, 0.8), num('recess', 0, 1, 0.3), num('solution', 0, 1, 0)],
+    weather: [num('round', 0, 1, 0.7), num('open', 0, 1, 0.8), num('recess', 0, 1, 0.3), num('solution', 0, 1, 0), num('corestone', 0, 1, 0)],
     surface: SURFACE,
   },
 };
@@ -168,7 +183,7 @@ export function normalise(input: unknown): Recipe {
 
 /** The size class a piece is budgeted by, from its largest dimension in metres. */
 export type SizeClass = 'stone' | 'boulder' | 'block' | 'cliff';
-export const sizeClass = (r: Recipe): SizeClass => { if (r.kind === 'cliff') return 'cliff'; const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
+export const sizeClass = (r: Recipe): SizeClass => { if (r.kind === 'cliff') return 'cliff'; if (r.kind === 'outcrop') return 'block'; const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
 
 /** The owner's budgets (PLAN.md, section 5): triangles at each of the four levels, and the side of level 0's maps in
  * pixels. */

@@ -47,7 +47,8 @@ describe('build', () => {
       expect(rock.pieces[0].bounds.min[1]).toBeLessThanOrEqual(-r.bury + 1e-6);
     });
     it('keeps a share of its surface along its beds, joints and broken faces', () => {
-      expect(flatShare(levels[0], rock.facts.planes)).toBeGreaterThan(0.2);
+      // (but for rock weathered into corestones, which is rounded on purpose: the floor falls with `corestone`)
+      expect(flatShare(levels[0], rock.facts.planes)).toBeGreaterThanOrEqual(0.2 * (1 - (normalise(recipe).weather.corestone ?? 0)));
     });
     it('builds the same bytes every time, and a preview too', () => {
       expect(fingerprint(build(recipe))).toBe(fingerprint(rock));
@@ -189,4 +190,34 @@ describe('kinds of rock', () => {
     expect(closed(build(wet, { quality: 'preview' }).pieces[0].levels[0]).ok).toBe(true);
   });
 });
+});
+
+describe('an outcrop', () => {
+  const tor = recipes.find((r) => r.id === 'granite-tor')!;
+  const spanAbove = (r: Recipe, from: number) => { const P = build(r, { quality: 'preview' }).pieces[0].levels[0].positions; let lo = Infinity, hi = -Infinity; for (let i = 0; i < P.length; i += 3) if (P[i + 1] >= from) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); } return hi - lo; };
+  it('is a kind of its own, held to the block\'s budgets, one piece, the same bytes twice', () => {
+    expect(tor.kind).toBe('outcrop');
+    const rock = build(tor);
+    expect(rock.size).toBe('block');
+    expect(kitOf(normalise(tor)).map((k) => k.name)).toEqual(['piece']);
+    expect(fingerprint(build(tor))).toBe(fingerprint(rock));
+    // (rooted: it reaches below its ground line by at least its `bury`)
+    expect(rock.pieces[0].bounds.min[1]).toBeLessThanOrEqual(-tor.form.bury);
+  }, 120000);
+  it('narrows toward its top by its taper: a straight-sided stack is wider up there than a strongly tapered one', () => {
+    const half = 0.5 * tor.form.height;
+    expect(spanAbove({ ...tor, form: { ...tor.form, taper: 0 }, break: { ...tor.break, loss: 0 } }, half)).toBeGreaterThan(spanAbove({ ...tor, form: { ...tor.form, taper: 0.9 }, break: { ...tor.break, loss: 0 } }, half) + 1);
+  }, 120000);
+  it('weathers its blocks into rounded stones: far fewer flat faces than the same blocks left plain; without corestones nothing changes', () => {
+    const flat = (r: Recipe) => { const rock = build(r, { quality: 'preview' }); return flatShare(rock.pieces[0].levels[0], rock.facts.planes); };
+    const none = { ...tor, weather: { ...tor.weather, corestone: 0 } }, some = { ...tor, weather: { ...tor.weather, corestone: 1 } };
+    expect(flat(some)).toBeLessThan(0.5 * flat(none));
+    expect(closed(build(some, { quality: 'preview' }).pieces[0].levels[0]).ok).toBe(true);
+    // (a boulder's recipe says nothing of corestones: it builds as it did before the field existed)
+    const boulder = recipes.find((r) => r.id === 'granite-boulder')!;
+    expect(fingerprint(build({ ...boulder, weather: { ...boulder.weather, corestone: 0 } }, { quality: 'preview' }))).toBe(fingerprint(build(boulder, { quality: 'preview' })));
+    expect(fingerprint(build({ ...boulder, weather: { ...boulder.weather, corestone: 0.8 } }, { quality: 'preview' }))).not.toBe(fingerprint(build(boulder, { quality: 'preview' })));
+    expect(validate({ ...tor, weather: { ...tor.weather, corestone: 2 } })[0]).toMatch(/weather.corestone/);
+    expect(validate({ ...tor, form: { ...tor.form, taper: 2 } })[0]).toMatch(/form.taper/);
+  }, 240000);
 });

@@ -8,6 +8,8 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; boulders of slate (the slate kit stands on a slope with no fallen stones at its foot).
+- **The outcrops' roundness** (first entry below): at `corestone` 1 they are very smooth, smoother than their photographs. 0.6 to 0.8 keeps some of the blocks' shape. Yours to say.
+- **The gate's floor on flat faces** now falls with `corestone` (first entry below). It was my number; say if it should stay fixed.
 - **The fallen slate slabs come out mostly ground-coloured** on the slope: they are thin, and the foot blend covers nearly their whole height. Say if the blend should stand off thin stones.
 - **Two gates on one machine.** Twice a run of this gate was cut off part way as a Foliage gate started in another session, and several more failed build times under that session's load. I do not know that the other session stops gate processes by name; it would explain it.
 - **The ask for Terrain** (`docs/TERRAIN-ASK-RELIEF.md`) is still yours to run in the Terrain repo.
@@ -15,6 +17,20 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-28 · **M4 begun: an `outcrop` kind, with a granite tor and a sandstone knob (T-401), made rounder and without lines on your note. The gate passes (2,008 checks, strict, exit 0, on a quiet machine, read before writing this). M4 is not finished: this is its first piece.**
+
+  **What it is.** Rock in place standing out of the ground: a stack of blocks, round in plan, narrower toward its top by `taper`, every block above the ground standing on one below it, rooted up to 4 m below the ground line so that it can stand on a slope. It is held to the budgets of a block (4 to 12 m), as the plan says.
+  **How it got to what you see.** Your "Make the outcrops rounder, less blocky, and get rid of the lines they have" changed the method, not a setting.
+  - *First*, built with the boulder's code, a tor came out as a stack of square blocks: the "weathered brick" you turned down in M1.
+  - *Then* I rounded each block where it met its neighbours and cut clefts between them. Three ways of doing it left thin plates and flakes on the mesh. One cause lay under all three: outside a block, the field measures how far the block's flat faces are, not its rounded surface, so anything that moved the surface outward left a thin shell standing at those faces. That is written above the code so it is not tried again.
+  - *Now* (`weather.corestone`, 0 to 1) each kept block is a rounded stone of its own, a little larger than its block, joined to its neighbours by a smooth hollow and filled solid within; the cracks along joints and the step of the soft beds fade out as it rises. Cited above the code: Beardall and others, "Goblins by spheroidal weathering", 2007; Paris and others, "Modeling rocky scenery using implicit blocks", 2020.
+  **What the sheet shows** (`loop/shots/review-m4.png`, each beside two photographs):
+  - *Granite tor* (7 m): a pile of bulging rounded stones in two stepped stacks, with no lines, pits or flat faces. It is smoother and more evenly rounded than its photographs, which show a few distinct large boulders balanced on a base.
+  - *Sandstone knob* (6 m): a stack of rounded beds on a broad foot, with dark vertical streaks. Its photograph is thin plates overhanging a narrower stem; ours has no overhang.
+  **Numbers:** tor 2,115 KB of 3,072, built in 9.0 s of 25; knob 1,927 KB, 7.8 s. Lowest level alone 39.8 and 38.3 KB of 60. No existing rock changed its bytes: `corestone` is 0 for every boulder and cliff.
+  **A check of mine that I changed.** The gate's floor of 20% flat faces was set in M2 to catch rock gone lumpy by accident. A rounded outcrop is lumpy on purpose, so the floor now falls with `corestone`, to nothing at 1. As it happens both outcrops still measure 24% and 20%.
+  **Not done in M4:** standing outcrops from Terrain's rock list; ledge and fin pieces; the cave kind and its standing. They are queued on the board as T-402 to T-405.
 
 - 2026-11-28 · **Five notes of yours in one change (T-312): slate covers the slope, the sandstone rim is closed, the windows are closed, the foot follows the ground, and there is a slate boulder. A measure of all this is now in the gate at your limit of 1%. The gate passes (1,896 checks, strict, exit 0, on a quiet machine, read before writing this).**
 
@@ -365,6 +381,8 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-28 · On the rounder outcrops: "Great add them in now". Committed as T-401 once the gate passed.
+- 2026-11-28 · On the first outcrops: "Make the outcrops rounder, less blocky, and get rid of the lines they have". Done in T-401.
 - 2026-11-28 · "Start M4 once the gate passes". M4 begun on `loop/m4` after T-312 passed.
 - 2026-11-28 · On the reference photographs for outcrops and caves: "List reference photos for outcrops and caves", "Yes, scaled down", "List more for the missing ones", "Yes, scaled down". Forty-four fetched.
 - 2026-11-28 · "Do this, A slate boulder. [...] After that is completed go ahead and do M4". The slate slab is in T-312; I read the second sentence as closing the M3 review.

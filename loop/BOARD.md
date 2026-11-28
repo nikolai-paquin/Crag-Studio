@@ -1,22 +1,28 @@
 # Board
 
-**Gate:** open: M3 review (2026-11-27). The loop stops here until the owner writes under "From the owner" in `REVIEW.md`.
-**Milestone:** M3, kinds of rock, on branch `loop/m3`.
+**Gate:** closed. M3 was closed by the owner's "go ahead and do M4" (2026-11-28). The next gate is the M4 review, when outcrops and caves are both made.
+**Milestone:** M4, outcrops and cave walls, on branch `loop/m4`.
 
 Task line: `T-id · type/difficulty · what · files · acceptance`. Status is the section it sits in.
 
 ## Queue
 
-Nothing is queued until the M3 review. Carried over, none of it blocking:
+- T-402 · stand/normal · Stand outcrops from Terrain's rock list (records lying on `face`): faced along the slope, sunk into it · `packages/core/src/stand.ts` · unit test; a picture on the test slope
+- T-403 · fabric/hard · Ledge and fin pieces for the outcrop kind · `packages/core/src/mass.ts`, `recipe.ts` · closed at every level, within budget; beside `outcrop-ledge` and `fin-hogback-2`
+- T-404 · fabric/hard · A `cave` kind: mouth, tunnel, end · `packages/core/src` · closed, within the cliff-or-cave budget; beside the cave photographs
+- T-405 · stand/hard · Stand cave pieces from the formations in Terrain's `lines.json` · `packages/core/src/stand.ts` · unit test (in the canyon it waits on the Terrain asks)
+
+Carried over, none of it blocking:
 - Judging in Terrain's canyon, and the foot blend drawn there: waits on `docs/TERRAIN-ASK-RELIEF.md` being run in the Terrain repo.
 - `stand()`'s limit of 400 cliff pieces; the bench was not measured with more.
-- Left out of M3 (see REVIEW.md): granite's sheeting and spalling; kits for the new kinds of wall; a slate or granite pebble.
+- Granite's sheeting and spalling; stone sets and river-rounded stones (`docs/ROCK-LIST.md`).
 
 ## Done
 
 - T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
 - T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
 - T-303 · fabric/hard · Columnar rock: a body of its own · `packages/core/src/columns.ts`, `build.ts` · unit tests; closed at every level
+- T-401 · fabric/hard · An `outcrop` kind: a tapering stack of blocks, each weathered into a rounded stone (`corestone`); a granite tor and a sandstone knob · `packages/core/src/mass.ts`, `recipe.ts`, `build.ts`, `rocks/outcrop` · unit tests; closed at every level; within the block's budgets; beside four photographs
 - T-312 · stand/hard · Kits cover the test slope: a piece's forward reach, corners only at sharp bends, a shorter step where the face turns, foot pieces stood out to the foot; `scripts/cover.mjs` in the gate at 1%; a slate slab · `packages/core/src/stand.ts`, `scripts/cover.mjs`, `scripts/gate.mjs`, `rocks/boulder/slate-slab` · unit tests; cover 0.0% to 0.3% above the foot on all five kits
 - T-311 · fabric/normal · A cap's top runs its whole width; rim pieces stand further out so their faces show · `packages/core/src/mass.ts`, `stand.ts` · unit test; caps within budget; slopes redrawn
 - T-310 · stand/normal · Sinking counts at most 3 m of a piece's depth, so deep kits show their faces on a steep slope · `packages/core/src/stand.ts` · unit test; slopes redrawn for all five kits

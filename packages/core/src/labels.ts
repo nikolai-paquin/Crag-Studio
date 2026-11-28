@@ -27,6 +27,8 @@ const UI: Record<string, Ui> = {
   wander: { label: 'Wander', step: 0.01, help: 'How far the beds and joints wander from flat planes: 0 ruled straight, 1 wavering.' },
   persist: { label: 'Joint persistence', step: 0.01, help: 'How often a joint is really there between two blocks: 1 every joint runs through, lower and blocks join into larger pieces of many shapes.' },
   lean: { label: 'Joint lean', step: 1, unit: '°', help: 'How far the steep joints lean from upright, each set its own way: 0 gives upright, square-cut blocks.' },
+  corestone: { label: 'Corestones', step: 0.01, help: 'How far each block has weathered into a rounded stone of its own, as granite\'s do in a tor: 0 plain blocks, 1 rounded stones joined by smooth hollows, with no cracks between.' },
+  taper: { label: 'Taper', step: 0.01, help: 'How much narrower an outcrop is at its top than at the ground: 0 a straight-sided stack, 1 a point.' },
   solution: { label: 'Solution', step: 0.01, help: 'How far water has dissolved the rock, as it does limestone: joints widened into clefts, and runnels cut down a cliff\'s face.' },
   speckle: { label: 'Speckle', step: 0.01, help: 'How speckled with crystals the rock is, as granite is: dark and pale grains about a centimetre across.' },
   sheen: { label: 'Sheen', step: 0.01, help: 'How much smoother than plain stone the surface is, as slate\'s cleaved faces are.' },
