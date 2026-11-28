@@ -4,7 +4,7 @@
 // canyon bench is where they are judged on Terrain's land.
 //
 // Address (slope.html): ?cliff= and &boulder= which recipes (default canyon-kit and sandstone-boulder), &talus= 0 to 1, &vary= 0 to 1 (how much pieces differ as stood; default 1),
-// &steep= the face's angle in degrees (default 58), &foot=none to leave the ground off the rock's foot, &preview for quick builds without maps, &turn= &tilt= &zoom= the
+// &outcrop= outcrop recipes to stand on a few made-up rocks on the face (and &cliff=none to see them on the bare slope), &steep= the face's angle in degrees (default 58), &foot=none to leave the ground off the rock's foot, &preview for quick builds without maps, &turn= &tilt= &zoom= the
 // view, &light=, &shot to hold still and set window.__ready when drawn. Scripts drive it through window.cragSlope.
 import { kitOf, normalise, stand, validate, type Land, type Recipe, type Rock, type StandPiece } from '@crag/core';
 import { createFoot, createStage, standRock, LIGHTINGS, type Lighting } from '@crag/three';
@@ -15,7 +15,7 @@ const params = new URLSearchParams(location.search), shot = params.has('shot');
 const note = document.getElementById('note')!;
 const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const recipes = Object.values(files).filter((r) => !validate(r).length).map((r) => normalise(r));
-const chosen = [params.get('boulder') ?? 'sandstone-boulder', params.get('cliff') ?? 'canyon-kit'].map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
+const chosen = [params.get('boulder') ?? 'sandstone-boulder', params.get('cliff') ?? 'canyon-kit', ...(params.get('outcrop') ?? '').split(',').filter(Boolean)].map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => !!r);
 const parts = chosen.flatMap((source) => kitOf(source).map((part) => ({ source, part })));
 const buildPiece = ({ source, part }: (typeof parts)[number]) => new Promise<Rock>((resolve, reject) => {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -34,6 +34,13 @@ for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
   if (t > 0.08 && t < 0.92 && Math.abs(z) < half - 12) land.cliff[j * size + i] = 255;
 }
 
+// With &outcrop=, a few made-up rocks lie on the face as Terrain's rock list would give them (x, z, ground height,
+// width, turn, height over width, and 5 for "on a face"): masses 4 to 10 m across, part way up, along its length.
+if (params.get('outcrop')) {
+  const spots = [[-52, 0.45, 7], [-30, 0.6, 5], [-8, 0.4, 9], [14, 0.55, 6], [36, 0.35, 8], [56, 0.6, 4.5]];
+  land.rocks = new Float32Array(spots.flatMap(([z, t, across]) => { const x = 11 * Math.sin(z / 21) + 5 * Math.sin(z / 9 + 1) + t * run; return [x, z, tall * (1 - t), across, 0, 0.8, 5]; }));
+}
+
 async function main() {
   const light = (LIGHTINGS as readonly string[]).includes(params.get('light') ?? '') ? (params.get('light') as Lighting) : 'studio';
   const stage = createStage(document.getElementById('stage')!, { lighting: light, still: shot, zoom: Number(params.get('zoom')) || 2.6 });
@@ -42,6 +49,7 @@ async function main() {
   const rocks = await Promise.all(parts.map(buildPiece));
   const pieces: StandPiece[] = rocks.map((r, i) => {
     const b = r.pieces[0].bounds, { source, part } = parts[i];
+    if (r.kind === 'outcrop') return { id: r.pieces[0].name, kind: 'outcrop', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury };
     return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, front: b.max[2], role: kitOf(source).length > 1 ? part.role : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
@@ -66,7 +74,7 @@ async function main() {
   stage.setView({ turn: ((Number(params.get('turn')) || 62) * Math.PI) / 180, tilt: ((Number(params.get('tilt')) || 14) * Math.PI) / 180 });
   stage.setIdleTurn(false);
   const walls = stood.filter((s) => s.kind === 'cliff');
-  note.innerHTML = `<b>${walls.length}</b> cliff pieces in <b>${new Set(walls.map((w) => w.row)).size}</b> rows and <b>${stood.length - walls.length}</b> fallen stones on a made-up slope · drag to turn`;
+  note.innerHTML = `<b>${walls.length}</b> cliff pieces in <b>${new Set(walls.map((w) => w.row)).size}</b> rows <b>${stood.filter((s) => s.kind === 'outcrop').length}</b> outcrops and <b>${stood.filter((s) => s.kind === 'boulder').length}</b> fallen stones on a made-up slope · drag to turn`;
   (window as unknown as Record<string, unknown>).cragSlope = {
     stood: () => stood,
     /** Turn and tilt in degrees, zoom in times the fitted view; resolves after a frame is drawn. */

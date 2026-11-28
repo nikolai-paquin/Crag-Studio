@@ -169,4 +169,30 @@ describe('stand', () => {
     expect(widths[widths.length - 1]).toBeLessThan(2.5);
     for (const b of some.slice(2)) expect(b.y).toBeCloseTo(heightAt(land, b.x, b.z), 6);
   });
+  it('stands an outcrop on each rock that lies on a face: facing down the slope, near its size, sunk into the face', () => {
+    // (three rocks on the 50 degree slope: 7 m, 2 m and 20 m across; and one loose rock, which is no outcrop)
+    const rocky: Land = { ...land, rocks: new Float32Array([-6, 10, 0, 7, 0, 0.8, 5, 0, 40, 0, 2, 0, 0.8, 5, 6, 70, 0, 20, 0, 0.8, 5, 4, 100, 0, 7, 0, 0.8, 1]) };
+    const tor: StandPiece = { id: 't', kind: 'outcrop', width: 7, height: 5.5, depth: 5.5, bury: 3.5 }, knob: StandPiece = { id: 'k', kind: 'outcrop', width: 6, height: 5, depth: 5, bury: 1 };
+    const stood = stand(rocky, [tor]).filter((s) => s.kind === 'outcrop');
+    expect(stood.length).toBe(3);
+    expect(stood.map((s) => s.scale[0])).toEqual([1, 0.75, 1.25]);
+    for (const s of stood) {
+      // (down the slope is east: the piece's own +z turned to +x; one scale all three ways)
+      expect(s.turn).toBeCloseTo(Math.PI / 2, 3);
+      expect(s.scale[1]).toBe(s.scale[0]); expect(s.scale[2]).toBe(s.scale[0]);
+      // (no higher than its ground; its buried part reaches the ground at its front edge, 0.45 of its depth out)
+      expect(s.y).toBeLessThanOrEqual(heightAt(rocky, s.x, s.z) + 1e-6);
+      expect(s.y - 3.5 * s.scale[0] + 0.1).toBeLessThanOrEqual(heightAt(rocky, s.x + 0.45 * 5.5 * s.scale[0], s.z) + 1e-3);
+      // (and with a root this deep it stands right out of the face: its ground line at the ground it stands on)
+      expect(s.y).toBeCloseTo(heightAt(rocky, s.x, s.z), 6);
+    }
+    // (with no outcrop piece given, none is stood; with two, each rock always gets the same one, and both are used over many rocks)
+    expect(stand(rocky, pieces).some((s) => s.kind === 'outcrop')).toBe(false);
+    const many: Land = { ...land, rocks: new Float32Array(Array.from({ length: 40 }, (_, i) => [-6 + (i % 5) * 3, -150 + i * 7, 0, 6, 0, 0.8, 5]).flat()) };
+    const two = stand(many, [tor, knob]).filter((s) => s.kind === 'outcrop');
+    expect(two).toEqual(stand(many, [tor, knob]).filter((s) => s.kind === 'outcrop'));
+    expect(new Set(two.map((s) => s.piece)).size).toBe(2);
+    // (and only within the circle asked for)
+    expect(stand(rocky, [tor], { around: { x: 0, z: 40, radius: 12 } }).filter((s) => s.kind === 'outcrop').length).toBe(1);
+  });
 });

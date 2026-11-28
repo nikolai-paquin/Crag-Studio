@@ -15,7 +15,11 @@
 // A face's lowest pieces stand deeper, so no underside shows. Talus, when asked for, is boulders scattered at the foot
 // of a face. With `vary`, pieces differ a little as stood, so a row does not repeat.
 //
-// What this does not yet do: dedicated corner and cap pieces (a bend is two pieces crossing).
+// Outcrops. Each of Terrain's rocks that lies on a face (a mass 4 to 10 m across standing out of a steep dry face)
+// becomes an outcrop piece: facing down the slope, scaled to the rock's width but by no more than a quarter either
+// way (so its blocks keep their size), and sunk until its buried part reaches the ground at its front edge, so
+// that it stands out of the face with its back in the hill and nothing of its underside showing. An outcrop's
+// recipe gives it a deep root for this.
 
 import { hyp } from './kit';
 import { unit3 } from './noise';
@@ -34,11 +38,11 @@ export interface Land {
 }
 
 /** A piece that can be stood: its id and its size as built, metres. */
-export interface StandPiece { id: string; kind: 'boulder' | 'cliff'; width: number; height: number; depth: number;
+export interface StandPiece { id: string; kind: 'boulder' | 'cliff' | 'outcrop'; width: number; height: number; depth: number;
   /** A cliff piece of a kit: a wall, to stand in a row; a cap, a wall for the rim of a face; a nose, to end a row; a
    * corner, for an outward bend (a wall if not given). */
   role?: 'wall' | 'cap' | 'nose' | 'corner';
-  /** A cliff piece only: how far it reaches below its ground line, metres (0.5 if not given). */
+  /** A cliff or outcrop piece: how far it reaches below its ground line, metres (0.5 if not given). */
   bury?: number;
   /** A cliff piece only: how far its rock reaches in front of its origin, metres (the built piece's greatest z). If
    * not given, it is taken to reach half its depth, counting no more than 3 m of depth. */
@@ -46,7 +50,7 @@ export interface StandPiece { id: string; kind: 'boulder' | 'cliff'; width: numb
 
 /** One piece stood: where its origin goes (x east, y up, z south), its turn about the upright (radians, by which
  * its own +z comes to face `turn` round from south toward east), and its scale along its own three axes. */
-export interface Standing { piece: string; kind: 'boulder' | 'cliff'; x: number; y: number; z: number; turn: number; scale: [number, number, number];
+export interface Standing { piece: string; kind: 'boulder' | 'cliff' | 'outcrop'; x: number; y: number; z: number; turn: number; scale: [number, number, number];
   /** A cliff piece only: which row of pieces along a face it stands in. Listed in order along the row. */
   row?: number }
 
@@ -86,6 +90,25 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       if (on === 5 || across < least || !inReach(x, z)) continue;
       const k = across / boulder.width, tall = Math.min(1.15, Math.max(0.85, land.rocks[r + 5] / shape));
       out.push({ piece: boulder.id, kind: 'boulder', x, y: heightAt(land, x, z), z, turn: land.rocks[r + 4], scale: [k, k * tall, k] });
+    }
+  }
+  const outcrops = pieces.filter((p) => p.kind === 'outcrop');
+  if (outcrops.length) {
+    for (let r = 0, n = 0; r + 6 < land.rocks.length; r += 7, n++) {
+      const x = land.rocks[r], z = land.rocks[r + 1], across = land.rocks[r + 3];
+      if (land.rocks[r + 6] !== 5 || !inReach(x, z)) continue;
+      // (which outcrop, where there are several: by the rock's place in the list, so it never changes)
+      const piece = outcrops[Math.floor(unit3(n, 1, 2, 0x0c7e11) * outcrops.length) % outcrops.length];
+      // (the way the ground falls, from the heights two samples either side; on level ground, the rock's own turn)
+      const dx = heightAt(land, x - 2 * cell, z) - heightAt(land, x + 2 * cell, z), dz = heightAt(land, x, z - 2 * cell) - heightAt(land, x, z + 2 * cell), l = hyp(dx, dz);
+      const fx = l < 1e-6 ? Math.sin(land.rocks[r + 4]) : dx / l, fz = l < 1e-6 ? Math.cos(land.rocks[r + 4]) : dz / l;
+      const k = Math.min(1.25, Math.max(0.75, across / piece.width)), front = 0.45 * piece.depth * k, bury = (piece.bury ?? 0.5) * k;
+      // (no higher than the ground it stands on, nor than its buried part can reach the ground at its front edge.
+      // On a steep face that asks for a deep root: an outcrop's recipe wants a `bury` of about half its depth times
+      // the slope. With a shallow one the piece must be sunk until only the front tip of its round foot shows low
+      // down, and it looks like a teardrop pinned to the face.)
+      const y = Math.min(heightAt(land, x, z), heightAt(land, x + fx * front, z + fz * front) + bury - 0.1);
+      out.push({ piece: piece.id, kind: 'outcrop', x, y, z, turn: Math.atan2(fx, fz), scale: [k, k, k] });
     }
   }
   if (walls.length) {

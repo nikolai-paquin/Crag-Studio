@@ -1,6 +1,6 @@
 { "version": 1, "id": "sandstone-knob", "name": "Sandstone knob", "kind": "outcrop", "seed": 12,
-  "form": { "width": 6, "height": 5, "depth": 5, "bury": 1, "taper": 0.4 },
+  "form": { "width": 6, "height": 5, "depth": 5, "bury": 3.8, "taper": 0.4 },
   "fabric": { "beds": 1.3, "bedVary": 0.2, "dip": 2, "jointA": 2.3, "jointB": 2.6, "jointVary": 0.3, "persist": 0.35, "lean": 4, "wander": 0.6 },
   "break": { "loss": 0, "depth": 1, "rough": 0 },
-  "weather": { "round": 1, "open": 0, "recess": 0.05, "corestone": 1 },
+  "weather": { "round": 1, "open": 0, "recess": 0, "corestone": 0.8 },
   "surface": { "colour": "#a8563a", "colourDark": "#5a2e22", "tintVary": 0.1, "bands": 0.3, "stain": 0.8 } }

@@ -14,6 +14,7 @@
 - `scripts/cover.mjs`: how much of the test slope shows as bare ground through a kit; in the gate, at most 1% above the foot.
 - A slate slab, for the slate kit's talus.
 - A new kind, `outcrop`: rock in place standing out of the ground, a stack of blocks narrowing by `taper`. `weather.corestone` weathers each block into a rounded stone joined smoothly to its neighbours (any kind may use it). A granite tor and a sandstone knob.
+- Standing: an outcrop piece on each rock of the land's list that lies on a face. The slope page takes `&outcrop=`.
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)

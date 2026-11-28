@@ -18,6 +18,18 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## For the owner
 
+- 2026-11-28 · **After "Yes, stand them" (T-402): `stand()` stands an outcrop on each rock Terrain marks as lying on a face. The gate passes (2,008 checks, strict, exit 0, read before writing this). M4 is not finished.**
+
+  **What it does** (`packages/core/src/stand.ts`). Each rock in the list whose last number says "face" becomes an outcrop piece: facing down the slope, scaled to the rock's width but by no more than a quarter either way (so its stones keep their size), and sunk until its buried part reaches the ground at its front edge. With several outcrop recipes each rock always gets the same one. Loose rocks are boulders as before, and cliff standing is untouched (the cover check reads as it did).
+  **What it took to look right.** The first pictures showed each outcrop as a teardrop with a narrow stem, as if pinned to the face. That was geometry, not a fault in the rule: a round upright stack cut by a steep slope shows only the front tip of its foot low down. An outcrop on a steep face wants a deep root, which is what the kind's `bury` of up to 4 m is for. The tor is now rooted 3.5 m and the knob 3.8 m (they were 1.2 and 1).
+  **What the sheet shows** (`loop/shots/review-m4.png`, the lower three rows):
+  - *On the bare slope:* the tors stand out of the face as full-width stacks of rounded stones, like buttresses, seen from foot to top. The knobs do the same but still narrow toward their foot, and one has a small spur standing out of its side.
+  - *Among the granite kit:* the tors show as a few rounded lumps part buried in the wall, smoother than the angular pieces round them.
+  - These are six rocks I made up on the test slope. In Terrain's canyon outcrops will be hidden under its drawn relief as the cliff pieces are, until the ask in `docs/TERRAIN-ASK-RELIEF.md` is done.
+  **A recipe change on the way.** With its deeper root the knob's lowest level lost 5.7% of its volume, against a limit of 5%. I lowered its `corestone` from 1 to 0.8 (3.7%); the limit is as it was.
+  **Numbers:** tor 2,133 KB and knob 1,948 KB of 3,072; built in 9.1 and 9.4 s of 25.
+  **Still to do in M4:** ledge and fin pieces (T-403); the cave kind and its standing (T-404, T-405).
+
 - 2026-11-28 · **M4 begun: an `outcrop` kind, with a granite tor and a sandstone knob (T-401), made rounder and without lines on your note. The gate passes (2,008 checks, strict, exit 0, on a quiet machine, read before writing this). M4 is not finished: this is its first piece.**
 
   **What it is.** Rock in place standing out of the ground: a stack of blocks, round in plan, narrower toward its top by `taper`, every block above the ground standing on one below it, rooted up to 4 m below the ground line so that it can stand on a slope. It is held to the budgets of a block (4 to 12 m), as the plan says.
@@ -381,6 +393,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-28 · On standing outcrops next: "Yes, stand them". Done as T-402.
 - 2026-11-28 · On the rounder outcrops: "Great add them in now". Committed as T-401 once the gate passed.
 - 2026-11-28 · On the first outcrops: "Make the outcrops rounder, less blocky, and get rid of the lines they have". Done in T-401.
 - 2026-11-28 · "Start M4 once the gate passes". M4 begun on `loop/m4` after T-312 passed.

@@ -8,7 +8,10 @@ prov = {p['path']: p for p in json.load(open('PROVENANCE.json'))}
 rows = [('loop/shots/m4/granite-tor', 'outcrop-tor-1', 'Granite tor (7 m): an outcrop, blocks weathered into corestones'),
         ('loop/shots/m4/granite-tor', 'outcrop-tor-2', 'Granite tor again, beside a tor on a hillside'),
         ('loop/shots/m4/sandstone-knob', 'outcrop-knob', 'Sandstone knob (6 m): flat beds stacked'),
-        ('loop/shots/m4/sandstone-knob', 'outcrop-sandstone-2', 'Sandstone knob again, beside a sandstone knob')]
+        ('loop/shots/m4/sandstone-knob', 'outcrop-sandstone-2', 'Sandstone knob again, beside a sandstone knob'),
+        ('WIDE:loop/shots/m4/outcrops-alone/slope_-95_6_11.png', 'outcrop-tor-2', 'Outcrops stood by stand() on six made-up rocks on the bare test slope'),
+        ('WIDE:loop/shots/m4/outcrops-alone/slope_-150_12_11.png', 'outcrop-mountain', 'The same from the side'),
+        ('WIDE:loop/shots/m4/outcrops-in-kit/slope_-95_6_11.png', 'granite-outcrop', 'Granite tors stood among the granite kit')]
 W = 1440; tw = W // 3; th = 330
 sheet = Image.new('RGB', (W, 60 + len(rows) * (th + 34)), (8, 9, 10)); d = ImageDraw.Draw(sheet)
 d.text((16, 14), 'Crag review sheet, M4: outcrops. Left: a reference photograph (CC0, Wikimedia Commons). Middle and right: the piece by itself in the studio, from two sides, or stood.', fill=(247, 248, 248))
