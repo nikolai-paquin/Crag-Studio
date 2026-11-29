@@ -48,7 +48,7 @@ export interface Many {
 
 /** Makes a material leave out a share of its pixels by each copy's `aFade`: 1 and over draws all of it; under 1,
  * that share; below zero, the share a copy fading the other way leaves out. */
-function fading(material: THREE.Material) {
+export function fading(material: THREE.Material) {
   if (material.userData.cragFading) return;
   material.userData.cragFading = true;
   const before = material.onBeforeCompile, key = material.customProgramCacheKey;

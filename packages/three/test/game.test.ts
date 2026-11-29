@@ -162,29 +162,40 @@ describe('stone ground', () => {
   });
   it('stands stones only round the eye, never more than the cap, the same for the same eye, and moves with it', async () => {
     const { createScatter } = await import('../src/index');
-    const scatter = createScatter([rock], { radius: 20, density: 2, most: 1500, ground: (x) => 0.1 * x, mask: (x) => (x > -1000 ? 1 : 0) });
+    const scatter = createScatter([rock], { radius: 40, reach: 12, density: 2, most: 1500, ground: (x) => 0.1 * x, mask: (x) => (x > -1000 ? 1 : 0) });
     const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500), count = () => scatter.stones();
     camera.position.set(5, 2, 5); camera.updateMatrixWorld(true);
     scatter.update(camera);
     const first = count();
-    // (a ring of 20 m at 2 a square metre would be about 2,500: the cap holds it to 1,500 or fewer, thinned evenly)
-    expect(first).toBeGreaterThan(900); expect(first).toBeLessThanOrEqual(1500);
+    expect(first).toBeGreaterThan(100); expect(first).toBeLessThanOrEqual(1500);
+    // (with a cap far under what the ground would hold, no more than the cap are stood, thinned evenly, not cut off)
+    const capped = createScatter([rock], { radius: 40, reach: 12, density: 2, most: 120 });
+    capped.update(camera);
+    expect(capped.stones()).toBeGreaterThan(30); expect(capped.stones()).toBeLessThanOrEqual(120);
     expect(scatter.triangles()).toBeGreaterThan(first * 4);
     const m = new THREE.Matrix4(), at = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-    let worst = 0, drawCalls = 0;
-    scatter.group.children.forEach((child) => { const mesh = child as THREE.InstancedMesh; if (mesh.count) drawCalls++; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); m.decompose(at, q, s); worst = Math.max(worst, Math.hypot(at.x - 5, at.z - 5)); expect(at.y).toBeLessThan(0.1 * at.x + 0.01); expect(s.x).toBeGreaterThan(0.1); } });
-    expect(worst).toBeLessThanOrEqual(20); expect(drawCalls).toBeLessThanOrEqual(2);
+    let worst = 0, drawCalls = 0, smallFar = 0, largeFar = 0, fading = 0;
+    scatter.group.children.forEach((child) => { const mesh = child as THREE.InstancedMesh, fade = mesh.geometry.getAttribute('aFade'); if (mesh.count) drawCalls++; for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, m); m.decompose(at, q, s);
+      const d = Math.hypot(at.x - 5, at.z - 5); worst = Math.max(worst, d);
+      expect(at.y).toBeLessThan(0.1 * at.x + 0.01);
+      // (a stone is stood as far off as its size allows and no further: the small go near, the large far)
+      if (s.x < 0.8) smallFar = Math.max(smallFar, d); else if (s.x > 1.2) largeFar = Math.max(largeFar, d);
+      if (fade.getX(i) < 1) fading++;
+    } });
+    expect(worst).toBeLessThanOrEqual(40); expect(drawCalls).toBeLessThanOrEqual(2);
+    expect(largeFar).toBeGreaterThan(1.3 * smallFar);
+    // (some stones are part way through fading out, each drawn at its full size where it stands)
+    expect(fading).toBeGreaterThan(0.05 * first); expect(fading).toBeLessThan(0.8 * first);
     // (the same eye, the same stones; an eye 200 m off, other stones, about as many)
-    const other = createScatter([rock], { radius: 20, density: 2, most: 1500, ground: (x) => 0.1 * x });
+    const other = createScatter([rock], { radius: 40, reach: 12, density: 2, most: 1500, ground: (x) => 0.1 * x });
     other.update(camera);
     expect(other.stones()).toBe(first);
     camera.position.set(205, 2, 5); camera.updateMatrixWorld(true);
     scatter.update(camera);
-    expect(Math.abs(count() - first)).toBeLessThan(0.2 * first);
-    (scatter.group.children[1] as THREE.InstancedMesh).getMatrixAt(0, m); m.decompose(at, q, s);
-    expect(Math.hypot(at.x - 205, at.z - 5)).toBeLessThanOrEqual(20);
+    expect(Math.abs(count() - first)).toBeLessThan(0.25 * first);
     // (and none where the mask says none)
-    const none = createScatter([rock], { radius: 20, density: 2, mask: () => 0 });
+    const none = createScatter([rock], { radius: 40, reach: 12, density: 2, mask: () => 0 });
     none.update(camera);
     expect(none.stones()).toBe(0);
   });

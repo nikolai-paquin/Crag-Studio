@@ -33,16 +33,16 @@ const roll = (x: number, z: number) => 0.5 * Math.sin(x / 31) * Math.cos(z / 27)
 const SCENES: Record<string, Scene> = {
   gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { least: 0.012, most: 0.045, span: 2.8, pattern: 'tracks', relief: 0.05 }, scatter: [], height: () => 0, sky: '#c9d3da' },
   rake: { name: 'Raked gravel', ground: () => recipe('gravel-stones'), bake: { least: 0.008, most: 0.022, span: 1.4, pattern: 'rake', relief: 0.03 },
-    scatter: [{ stones: () => recipe('granite-boulder'), options: { density: 0.004, radius: 70, levels: [1, 2], near: 25, sink: 0.2, shadows: true, least: 0.5, largest: 1.1 } }], height: () => 0, sky: '#d9dde6' },
+    scatter: [{ stones: () => recipe('granite-boulder'), options: { density: 0.004, levels: [1, 3], near: 14, sink: 0.2, shadows: true, least: 0.5, largest: 1.1 } }], height: () => 0, sky: '#d9dde6' },
   river: { name: 'Dry riverbed', ground: () => recipe('river-cobbles'), bake: { least: 0.05, most: 0.3, span: 4.8 },
-    scatter: [{ stones: () => recipe('river-cobbles'), options: { density: 2.2, radius: 26, most: 6000 } }, { stones: () => recipe('river-boulders'), options: { density: 0.05, radius: 70, levels: [1, 2], near: 22, shadows: true, least: 0.4, largest: 1.2, seed: 7 } }],
+    scatter: [{ stones: () => recipe('river-cobbles'), options: { density: 2.2, most: 9000 } }, { stones: () => recipe('river-boulders'), options: { density: 0.05, levels: [2, 3], near: 22, shadows: true, least: 0.4, largest: 1.2, seed: 7 } }],
     height: (x, z) => 0.3 * roll(x, z), sky: '#bfd3e6' },
   beach: { name: 'Shingle beach', ground: () => recipe('shingle'), bake: { least: 0.02, most: 0.09, span: 1.8 },
-    scatter: [{ stones: () => recipe('beach-boulders'), options: { density: 0.03, radius: 60, levels: [1, 2], near: 20, shadows: true, least: 0.4, largest: 1.3 } }, { stones: () => recipe('shingle'), options: { density: 5, radius: 9, most: 5000, least: 1, largest: 2.2 } }],
+    scatter: [{ stones: () => recipe('beach-boulders'), options: { density: 0.03, levels: [2, 3], near: 22, shadows: true, least: 0.4, largest: 1.3 } }, { stones: () => recipe('shingle'), options: { density: 5, most: 6000, least: 1, largest: 2.2 } }],
     height: (x) => 0.06 * x + 0.15 * Math.sin(x / 9), sky: '#bcd6ea', water: 0 },
   scree: { name: 'Scree slope', ground: () => inRock('scree-stones', 'limestone-block'), bake: { least: 0.06, most: 0.5, span: 7 },
-    scatter: [{ stones: () => inRock('scree-stones', 'limestone-block'), options: { density: 1.4, radius: 30, most: 6000, least: 0.7, largest: 2.4, size: (x) => 1 + Math.max(0, -x) / 60 } },
-      { stones: () => recipe('limestone-block'), options: { density: 0.012, radius: 80, levels: [1, 2], near: 25, shadows: true, least: 0.3, largest: 1, sink: 0.3, size: (x) => 0.6 + Math.max(0, -x) / 50, seed: 3 } }],
+    scatter: [{ stones: () => inRock('scree-stones', 'limestone-block'), options: { density: 1.4, most: 9000, least: 0.7, largest: 2.4, size: (x) => 1 + Math.max(0, -x) / 60 } },
+      { stones: () => recipe('limestone-block'), options: { density: 0.012, levels: [2, 3], near: 22, shadows: true, least: 0.3, largest: 1, sink: 0.3, size: (x) => 0.6 + Math.max(0, -x) / 50, seed: 3 } }],
     height: (x, z) => 0.55 * x + 0.4 * roll(x, z), sky: '#c5cfd8' },
 };
 
