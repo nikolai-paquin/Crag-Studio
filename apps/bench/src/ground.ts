@@ -38,7 +38,7 @@ const lotRelief = (x: number, z: number) => 0.07 * Math.sin(x / 3.1) * Math.cos(
 const lobeRelief = (x: number, z: number) => 0.6 * Math.sin(z / 7 + 0.5 * Math.sin(x / 9)) * Math.cos(x / 13) + 0.25 * Math.sin(z / 2.3 + x / 5) + 0.15 * Math.sin(x / 1.7) * Math.sin(z / 2.1);
 const roll = (x: number, z: number) => 0.5 * Math.sin(x / 31) * Math.cos(z / 27) + 0.25 * Math.sin((x + z) / 13);
 const SCENES: Record<string, Scene> = {
-  gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { least: 0.006, most: 0.022, span: 1.6, pattern: 'tracks', relief: 0.035, swell: 0.012 }, scatter: [], height: lotRelief, sky: '#c9d3da' },
+  gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { least: 0.006, most: 0.022, span: 1.6, swell: 0.012 }, scatter: [], height: lotRelief, sky: '#c9d3da' },
   rake: { name: 'Raked gravel', ground: () => recipe('gravel-stones'), bake: { size: 2048, least: 0.004, most: 0.011, span: 1.32, pattern: 'rake', relief: 0.045, pitch: 0.11, swell: 0 },
     scatter: [{ stones: () => recipe('granite-boulder'), options: { density: 0.004, levels: [1, 3], near: 14, sink: 0.2, shadows: true, least: 0.5, largest: 1.1 } }], height: () => 0, sky: '#d9dde6' },
   river: { name: 'Dry riverbed', ground: () => recipe('river-cobbles'), bake: { size: 2048, least: 0.04, most: 0.3, span: 4.8, swell: 0.14 },
