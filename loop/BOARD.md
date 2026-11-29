@@ -1,14 +1,13 @@
 # Board
 
 **Gate:** closed. M3 was closed by the owner's "go ahead and do M4" (2026-11-28). The next gate is the M4 review, when outcrops and caves are both made.
-**Milestone:** M4, outcrops and cave walls, on branch `loop/m4`.
+**Milestone:** the owner's whole list of 2026-11-29, on branch `loop/more` (off `loop/game`). A review gate is open: everything made that night waits on the owner's eye.
 
 Task line: `T-id · type/difficulty · what · files · acceptance`. Status is the section it sits in.
 
 ## Queue
 
-- T-403 · fabric/hard · Ledge and fin pieces for the outcrop kind · `packages/core/src/mass.ts`, `recipe.ts` · closed at every level, within budget; beside `outcrop-ledge` and `fin-hogback-2`
-- T-405 · stand/hard · Stand cave pieces from the formations in Terrain's `lines.json` · `packages/core/src/stand.ts` · unit test (in the canyon it waits on the Terrain asks)
+- Nothing queued. What is left of the owner's list is under "Not done" in `docs/ROCK-LIST.md`.
 
 Carried over, none of it blocking:
 - Judging in Terrain's canyon, and the foot blend drawn there: waits on `docs/TERRAIN-ASK-RELIEF.md` being run in the Terrain repo.
@@ -17,6 +16,12 @@ Carried over, none of it blocking:
 
 ## Done
 
+- T-606 · feature/normal · Game items 3 to 6: a collision shape and average colour in every GLB; `standLine()` with tiers, `standCave()`; `createColumnField()`; a sea stack and column pieces · `packages/core/src/hull.ts`, `stand.ts`, `packages/three/src/columns.ts`, `packages/export/src/kit.ts` · unit tests
+- T-605 · chore/normal · 96 recipes tuned to the budgets by script; a volume check in the gate; `docs/ROCK-LIST.md` says which recipe answers which need · `rocks/`, `scripts/gate.mjs` · gate
+- T-604 · surface/normal · Covers (moss, snow, wet, varnish, salt, soot, water line), veins and ore, pebbles, folding, cross-bedding, ropes, flint · `packages/core/src/surface.ts`, `build.ts` · gate (old fingerprints unchanged)
+- T-603 · feature/normal · Sets of stones: `variants` on a boulder or a landform · `packages/core/src/recipe.ts`, `build.ts` · unit test
+- T-602 · fabric/hard · A `masonry` kind: a kit of wall, corner, tower, battlement, slit, gate; ruin, steps, paving, bridge, plinth · `packages/core/src/masonry.ts` · unit tests; closed at every level
+- T-601 · fabric/hard · A `landform` kind of nineteen shapes (this also does T-403's ledge and fin, as landforms, and T-405's caves stood, as `standCave()`) · `packages/core/src/shape.ts` · unit tests; closed at every level
 - T-501 · feature/hard · Built rock in a game, steps 1 and 2, basalt kit: `loadRock()` reads the exporter's GLB, `standMany()` draws many copies with one draw call a level, a line bench of 100 walls; a `detail` option, the studio's Game ready and Export buttons · `packages/three/src/load.ts`, `many.ts`, `packages/core/src/build.ts`, `packages/export/src/kit.ts`, `apps/bench/line.html`, `apps/studio` · unit tests; `scripts/line.mjs` prints draw calls and frame time; 65 pieces closed at 50% detail
 - T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
 - T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
