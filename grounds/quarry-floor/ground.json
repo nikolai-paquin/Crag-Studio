@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "quarry-floor",
+  "name": "Quarry floor",
+  "stones": "scree-stones",
+  "rock": "quartzite-crag",
+  "bake": {
+    "size": 2048,
+    "least": 0.02,
+    "most": 0.22,
+    "span": 3.6,
+    "swell": 0.1,
+    "cover": 0.92
+  },
+  "material": {
+    "depth": 1,
+    "relief": 1.5
+  },
+  "scatter": [
+    {
+      "stones": "scree-stones",
+      "options": {
+        "density": 1.5,
+        "most": 8000,
+        "least": 0.4,
+        "largest": 1.6
+      },
+      "rock": "quartzite-crag"
+    },
+    {
+      "stones": "marble-block",
+      "options": {
+        "density": 0.006,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.3,
+        "largest": 0.8,
+        "seed": 3
+      }
+    }
+  ],
+  "land": {
+    "shape": "lot"
+  },
+  "sky": "#d2d8de"
+}

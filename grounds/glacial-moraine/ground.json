@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "glacial-moraine",
+  "name": "Glacial moraine",
+  "stones": "river-cobbles",
+  "rock": "gneiss-crag",
+  "bake": {
+    "size": 2048,
+    "least": 0.03,
+    "most": 0.4,
+    "span": 5.5,
+    "swell": 0.22,
+    "cover": 0.88
+  },
+  "scatter": [
+    {
+      "stones": "scree-stones",
+      "options": {
+        "density": 1.2,
+        "most": 8000,
+        "least": 0.5,
+        "largest": 1.8
+      },
+      "rock": "granite-boulder"
+    },
+    {
+      "stones": "moraine-boulders",
+      "options": {
+        "density": 0.06,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.4,
+        "largest": 1.6,
+        "seed": 6
+      }
+    }
+  ],
+  "land": {
+    "shape": "lobes",
+    "slope": 0.1,
+    "roll": 1
+  },
+  "sky": "#c9d4de"
+}

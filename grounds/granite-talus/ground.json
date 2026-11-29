@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "granite-talus",
+  "name": "Granite talus",
+  "stones": "scree-stones",
+  "rock": "granite-boulder",
+  "bake": {
+    "size": 2048,
+    "least": 0.06,
+    "most": 0.6,
+    "span": 6.5,
+    "swell": 0.3,
+    "cover": 0.9
+  },
+  "scatter": [
+    {
+      "stones": "scree-stones",
+      "rock": "granite-boulder",
+      "options": {
+        "density": 1.2,
+        "most": 9000,
+        "least": 1,
+        "largest": 3
+      },
+      "larger": {
+        "by": 50,
+        "base": 1
+      }
+    },
+    {
+      "stones": "granite-boulder",
+      "options": {
+        "density": 0.02,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.4,
+        "largest": 1.3,
+        "sink": 0.3,
+        "seed": 8
+      },
+      "larger": {
+        "by": 45,
+        "base": 0.7
+      }
+    }
+  ],
+  "land": {
+    "shape": "lobes",
+    "slope": 0.6,
+    "roll": 0.4
+  },
+  "sky": "#c3cdd8"
+}

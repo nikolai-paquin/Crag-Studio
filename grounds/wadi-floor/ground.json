@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "wadi-floor",
+  "name": "Wadi floor",
+  "stones": "river-cobbles",
+  "rock": "sandstone-boulder",
+  "bake": {
+    "size": 2048,
+    "least": 0.03,
+    "most": 0.24,
+    "span": 4.2,
+    "swell": 0.12,
+    "cover": 0.85
+  },
+  "scatter": [
+    {
+      "stones": "river-cobbles",
+      "options": {
+        "density": 1.2,
+        "most": 8000,
+        "least": 0.6,
+        "largest": 1.4
+      },
+      "rock": "sandstone-boulder"
+    },
+    {
+      "stones": "river-boulders",
+      "options": {
+        "density": 0.03,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.4,
+        "largest": 1.4,
+        "seed": 9
+      },
+      "rock": "sandstone-boulder"
+    }
+  ],
+  "land": {
+    "shape": "bars",
+    "roll": 0.3
+  },
+  "sky": "#e2d6c2"
+}

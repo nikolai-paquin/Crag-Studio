@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "marble-chippings",
+  "name": "Marble chippings",
+  "stones": "scree-stones",
+  "rock": "marble-block",
+  "bake": {
+    "size": 2048,
+    "least": 0.006,
+    "most": 0.02,
+    "span": 1.32,
+    "pattern": "rake",
+    "relief": 0.04,
+    "pitch": 0.12,
+    "swell": 0
+  },
+  "material": {
+    "depth": 1.1,
+    "relief": 1.5
+  },
+  "scatter": [
+    {
+      "stones": "slate-slab",
+      "options": {
+        "density": 0.003,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.6,
+        "largest": 1.2,
+        "seed": 5
+      },
+      "sink": 0.25
+    }
+  ],
+  "land": {
+    "shape": "flat"
+  },
+  "sky": "#dfe3ea"
+}

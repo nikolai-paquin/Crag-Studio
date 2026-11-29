@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "desert-pavement",
+  "name": "Desert pavement",
+  "stones": "desert-pavement-stones",
+  "bake": {
+    "size": 2048,
+    "least": 0.015,
+    "most": 0.09,
+    "span": 2.4,
+    "swell": 0.02,
+    "cover": 0.97
+  },
+  "material": {
+    "depth": 1,
+    "relief": 1.5
+  },
+  "scatter": [
+    {
+      "stones": "desert-pavement-stones",
+      "options": {
+        "density": 3,
+        "most": 8000,
+        "least": 0.5,
+        "largest": 1.6,
+        "sink": 0.4
+      }
+    },
+    {
+      "stones": "sandstone-boulder",
+      "options": {
+        "density": 0.004,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.3,
+        "largest": 0.9,
+        "seed": 4
+      }
+    }
+  ],
+  "land": {
+    "shape": "lot"
+  },
+  "sky": "#e6dcc8"
+}

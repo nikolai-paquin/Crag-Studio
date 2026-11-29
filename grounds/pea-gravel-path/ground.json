@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "pea-gravel-path",
+  "name": "Pea gravel",
+  "stones": "gravel-stones",
+  "rock": "oolite",
+  "bake": {
+    "size": 2048,
+    "least": 0.005,
+    "most": 0.014,
+    "span": 1.2,
+    "swell": 0.02,
+    "cover": 0.96
+  },
+  "material": {
+    "depth": 1.2,
+    "relief": 1.5
+  },
+  "scatter": [],
+  "land": {
+    "shape": "lot"
+  },
+  "sky": "#d6dde2"
+}

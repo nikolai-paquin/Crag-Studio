@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "cobble-beach",
+  "name": "Cobble beach",
+  "stones": "river-cobbles",
+  "rock": "basalt-piece",
+  "bake": {
+    "size": 2048,
+    "least": 0.04,
+    "most": 0.26,
+    "span": 4.4,
+    "swell": 0.16
+  },
+  "scatter": [
+    {
+      "stones": "river-cobbles",
+      "options": {
+        "density": 2,
+        "most": 9000,
+        "least": 0.6,
+        "largest": 1.4
+      },
+      "rock": "basalt-piece"
+    },
+    {
+      "stones": "beach-boulders",
+      "options": {
+        "density": 0.04,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.4,
+        "largest": 1.4,
+        "seed": 5
+      }
+    }
+  ],
+  "land": {
+    "shape": "beach",
+    "slope": 0.07
+  },
+  "sky": "#b9d2e6",
+  "water": 0
+}

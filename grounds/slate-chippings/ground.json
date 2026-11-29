@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "slate-chippings",
+  "name": "Slate chippings",
+  "stones": "slate-shards",
+  "bake": {
+    "size": 2048,
+    "least": 0.012,
+    "most": 0.07,
+    "span": 2,
+    "swell": 0.03,
+    "cover": 0.96
+  },
+  "material": {
+    "depth": 1.1,
+    "relief": 1.6
+  },
+  "scatter": [
+    {
+      "stones": "slate-shards",
+      "options": {
+        "density": 4,
+        "most": 7000,
+        "least": 0.15,
+        "largest": 0.5,
+        "sink": 0.3,
+        "reach": 220
+      }
+    }
+  ],
+  "land": {
+    "shape": "lot"
+  },
+  "sky": "#cfd6dc"
+}
