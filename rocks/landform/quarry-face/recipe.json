@@ -3,7 +3,7 @@
   "id": "quarry-face",
   "name": "Quarry face",
   "kind": "landform",
-  "seed": 76,
+  "seed": 376,
   "form": {
     "shape": "face",
     "width": 12,

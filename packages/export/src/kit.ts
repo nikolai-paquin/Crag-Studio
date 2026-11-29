@@ -8,7 +8,8 @@ const JOINS = 'Walls stand in a row along x, each a width from the last, faces a
  * few dozen corners, in millimetres' precision) and its average colour (sRGB, 0 to 255), for whatever is drawn in
  * its place far off. Written into the piece's GLB and into kit.json. */
 export function gameFacts(piece: Piece) {
-  const three = (v: number) => +v.toFixed(3), c = collide(piece), maps = piece.levels[piece.levels.length - 1].maps;
+  // (the nought added turns a minus nought into a plain one, which is what a JSON file gives back)
+  const three = (v: number) => +v.toFixed(3) + 0, c = collide(piece), maps = piece.levels[piece.levels.length - 1].maps;
   let colour: number[] | undefined;
   if (maps) { const sum = [0, 0, 0], n = maps.colour.length / 4; for (let i = 0; i < maps.colour.length; i += 4) { sum[0] += maps.colour[i]; sum[1] += maps.colour[i + 1]; sum[2] += maps.colour[i + 2]; } colour = sum.map((v) => Math.round(v / n)); }
   return { collision: { box: { min: c.box.min.map(three), max: c.box.max.map(three) }, hull: { positions: Array.from(c.hull.positions, three), indices: Array.from(c.hull.indices) } }, ...(colour ? { colour } : {}) };

@@ -3,18 +3,18 @@
   "id": "geode",
   "name": "Geode",
   "kind": "landform",
-  "seed": 88,
+  "seed": 188,
   "form": {
     "shape": "geode",
     "width": 1.1,
     "height": 1,
     "depth": 1.1,
     "bury": 0.05,
-    "hole": 0.25
+    "hole": 0
   },
   "fabric": {},
   "break": {
-    "rough": 0.3
+    "rough": 0.1
   },
   "weather": {},
   "surface": {

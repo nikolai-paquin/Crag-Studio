@@ -17,7 +17,7 @@
     "jointB": 0.7
   },
   "break": {
-    "rough": 0.8
+    "rough": 0.3
   },
   "weather": {
     "round": 0.1

@@ -12,14 +12,14 @@
     "bury": 0.3
   },
   "fabric": {
-    "beds": 0.24,
+    "beds": 0.3,
     "bedVary": 1,
-    "jointA": 0.4,
+    "jointA": 0.5,
     "jointVary": 1
   },
   "break": {
-    "loss": 0.08,
-    "rough": 0.45
+    "loss": 0.051,
+    "rough": 0.108
   },
   "weather": {
     "round": 0.7,
@@ -28,9 +28,9 @@
   "surface": {
     "colour": "#a89c94",
     "colourDark": "#6f635d",
-    "tintVary": 0.4,
+    "tintVary": 0.225,
     "bands": 0,
     "stain": 0.4,
-    "speckle": 0.4
+    "speckle": 0.225
   }
 }

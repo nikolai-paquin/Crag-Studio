@@ -3,14 +3,14 @@
   "id": "boulder-jam",
   "name": "Boulder jam",
   "kind": "landform",
-  "seed": 30,
+  "seed": 330,
   "form": {
     "shape": "cluster",
     "width": 7,
     "height": 2.4,
     "depth": 3,
     "bury": 0.3,
-    "group": 7
+    "group": 5
   },
   "fabric": {
     "beds": 1.5,

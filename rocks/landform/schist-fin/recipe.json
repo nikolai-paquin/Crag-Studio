@@ -3,7 +3,7 @@
   "id": "schist-fin",
   "name": "Schist fin",
   "kind": "landform",
-  "seed": 97,
+  "seed": 397,
   "form": {
     "shape": "fin",
     "width": 9,
@@ -14,7 +14,7 @@
     "taper": 0.6
   },
   "fabric": {
-    "beds": 0.1,
+    "beds": 0.2,
     "bedVary": 0.9,
     "dip": 58,
     "strike": 0,
@@ -22,18 +22,18 @@
     "jointB": 1.6
   },
   "break": {
-    "loss": 0.4,
-    "rough": 0.3
+    "loss": 0.256,
+    "rough": 0.108
   },
   "weather": {
     "round": 0.2,
     "open": 0.6,
-    "recess": 0.8
+    "recess": 0.4
   },
   "surface": {
     "colour": "#6f7376",
     "colourDark": "#3d4144",
-    "tintVary": 0.15,
+    "tintVary": 0.084,
     "bands": 0.7,
     "stain": 0.2,
     "sheen": 0.6,

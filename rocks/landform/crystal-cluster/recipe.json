@@ -1,16 +1,16 @@
 {
   "version": 1,
   "id": "crystal-cluster",
-  "name": "Crystal cluster",
+  "name": "Giant crystal cluster",
   "kind": "landform",
   "seed": 87,
   "form": {
     "shape": "crystals",
-    "width": 1.2,
-    "height": 1.5,
-    "depth": 1.2,
-    "bury": 0.15,
-    "group": 8
+    "width": 3.2,
+    "height": 4.4,
+    "depth": 3.2,
+    "bury": 0.4,
+    "group": 5
   },
   "fabric": {},
   "break": {

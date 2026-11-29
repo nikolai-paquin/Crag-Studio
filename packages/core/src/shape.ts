@@ -119,7 +119,8 @@ export function createShape(r: Recipe, seed: number): Shape {
   };
   // (the piece of rock a block belongs to: itself, or the block before it where the joint between them is missing)
   const one = (fam: number, i: number, k: number, other: number) => (there(fam, i, k, other) ? i : i - 1);
-  const scar = Math.max(0.05, Math.min(0.8 * tight, 0.5 * rmin)), tilt = GROWN.includes(shape) ? 0 : 0.5 * rough, scarsA = createScars(s1), scarsB = createScars(s2);
+  // (the scars are no finer than the maps can hold without turning to noise: a thirtieth of the piece at the least)
+  const scar = Math.min(0.5 * rmin, Math.max(0.05, 0.035 * Math.max(W, H, D), 0.8 * tight)), tilt = GROWN.includes(shape) ? 0 : 0.5 * rough, scarsA = createScars(s1), scarsB = createScars(s2);
   // (a pavement's joints are its grikes: deep, but never through to its underside, so the clints stay one rock)
   const cleft = shape === 'pavement' ? Math.min(open * 5 * Math.min(0.1 * Math.min(JA, JB), 0.22), 0.6 * H) : open * Math.min(0.1 * Math.min(JA, JB), 0.22), parting = open * Math.min(0.06 * B, 0.05);
   const bowl = Math.max(0.12, Math.min(1.1, 0.3 * Math.min(rmin, H))) * (shape === 'pavement' ? 1.6 : 1);
@@ -168,7 +169,8 @@ export function createShape(r: Recipe, seed: number): Shape {
     }
     if (tilt > 0) {
       v += 0.8 * scar * (scarsA(x / scar, y / scar, z / scar, tilt) + 0.02 * tilt);
-      if (fine) v += 0.26 * scar * (scarsB(x / (0.26 * scar), y / (0.26 * scar), z / (0.26 * scar), tilt) + 0.02 * tilt);
+      // (the small scars come in patches: some of a face is freshly flaked and some worn smooth)
+      if (fine) { const patch = 1.4 * vnoise(x * 0.4 / scar, y * 0.4 / scar, z * 0.4 / scar, s3) - 0.1; if (patch > 0) v += (patch > 1 ? 1 : patch) * 0.3 * scar * (scarsB(x / (0.3 * scar), y / (0.3 * scar), z / (0.3 * scar), tilt) + 0.02 * tilt); }
     }
     return v;
   };

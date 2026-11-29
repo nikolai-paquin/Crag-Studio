@@ -144,6 +144,8 @@ for (const { kind, id, file } of chosen) {
     check(l.triangles <= budget.triangles[i], `${label} level ${i}: triangles`, `${l.triangles} of ${budget.triangles[i]}`);
     const outline = core.silhouette(levels[0], l), b = span(l), moved = Math.max(...b.lo.map((v, a) => Math.abs(v - box0.lo[a])), ...b.hi.map((v, a) => Math.abs(v - box0.hi[a]))) / diagonal;
     check(outline >= BUDGET.outline[i], `${label} level ${i}: keeps the outline`, `${outline.toFixed(3)}, at least ${BUDGET.outline[i]}`);
+    // (and its volume, within a twentieth of level 0's: a level may keep its outline from fourteen sides and still have lost a limb)
+    if (i > 0) { const v0 = core.closed(levels[0]).volume; check(Math.abs(c.volume - v0) / v0 < 0.05, `${label} level ${i}: keeps its volume`, `${(100 * Math.abs(c.volume - v0) / v0).toFixed(1)}% from level 0's, under 5%`); }
     check(moved <= BUDGET.boundsShare, `${label} level ${i}: keeps its bounding box`, `moved ${(moved * 100).toFixed(2)}% of its diagonal, at most ${BUDGET.boundsShare * 100}%`);
     const m = l.maps;
     check(!!m && m.size === core.mapSize(rock.size, i) && core.mapSize(rock.size, 0) === budget.map, `${label} level ${i}: map size`, m ? `${m.size} px` : 'no maps');

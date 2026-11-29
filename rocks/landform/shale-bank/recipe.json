@@ -13,25 +13,25 @@
     "undercut": 0.2
   },
   "fabric": {
-    "beds": 0.05,
+    "beds": 0.3,
     "bedVary": 0.9,
     "jointA": 0.6,
     "jointB": 0.8
   },
   "break": {
-    "loss": 0.8,
-    "rough": 0.3
+    "loss": 0.3,
+    "rough": 0.1
   },
   "weather": {
     "round": 0.2,
     "open": 0.6,
-    "recess": 1
+    "recess": 0.45
   },
   "surface": {
     "colour": "#5d564e",
     "colourDark": "#38332e",
-    "tintVary": 0.3,
-    "bands": 0.5,
+    "tintVary": 0.2,
+    "bands": 0.3,
     "stain": 0.3
   }
 }

@@ -23,9 +23,9 @@
     "chipDepth": 0.3
   },
   "weather": {
-    "round": 1,
+    "round": 0.9,
     "open": 0,
-    "corestone": 1
+    "corestone": 0.4
   },
   "surface": {
     "colour": "#a89c94",

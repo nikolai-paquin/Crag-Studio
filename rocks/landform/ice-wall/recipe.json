@@ -3,7 +3,7 @@
   "id": "ice-wall",
   "name": "Ice wall",
   "kind": "landform",
-  "seed": 110,
+  "seed": 210,
   "form": {
     "shape": "face",
     "width": 12,
@@ -21,8 +21,8 @@
     "jointB": 2.6
   },
   "break": {
-    "loss": 0.4,
-    "rough": 0.25
+    "loss": 0.205,
+    "rough": 0.054
   },
   "weather": {
     "round": 0.6,
@@ -33,10 +33,10 @@
   "surface": {
     "colour": "#cfe6f2",
     "colourDark": "#7fb4d6",
-    "tintVary": 0.25,
+    "tintVary": 0.106,
     "bands": 0.3,
     "stain": 0,
     "sheen": 1,
-    "snow": 0.5
+    "snow": 0.211
   }
 }

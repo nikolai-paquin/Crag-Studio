@@ -1,19 +1,19 @@
 {
   "version": 1,
   "id": "ridge-arete",
-  "name": "Ridge (ar\u00eate)",
+  "name": "Ridge (arête)",
   "kind": "landform",
-  "seed": 44,
+  "seed": 544,
   "form": {
     "shape": "fin",
     "width": 12,
     "height": 6,
-    "depth": 3.4,
+    "depth": 4,
     "bury": 1.2,
-    "taper": 0.75
+    "taper": 0.6
   },
   "fabric": {
-    "beds": 0.5,
+    "beds": 0.8,
     "bedVary": 0.8,
     "dip": 55,
     "strike": 10,
@@ -21,22 +21,22 @@
     "jointB": 1.8
   },
   "break": {
-    "loss": 0.6,
-    "rough": 0.6
+    "loss": 0.192,
+    "rough": 0.072
   },
   "weather": {
     "round": 0.15,
     "open": 0.8,
-    "recess": 0.5
+    "recess": 0.3
   },
   "surface": {
     "colour": "#9a9895",
     "colourDark": "#474543",
-    "tintVary": 0.1,
+    "tintVary": 0.056,
     "bands": 1,
     "stain": 0.2,
-    "fold": 1,
-    "speckle": 0.2,
-    "snow": 0.25
+    "fold": 0.5,
+    "speckle": 0.056,
+    "snow": 0.084
   }
 }

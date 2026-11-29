@@ -3,7 +3,7 @@
   "id": "shingle",
   "name": "Shingle",
   "kind": "boulder",
-  "seed": 66,
+  "seed": 266,
   "form": {
     "width": 0.11,
     "height": 0.05,
@@ -22,9 +22,9 @@
     "chipDepth": 0.2
   },
   "weather": {
-    "round": 1,
+    "round": 0.9,
     "open": 0,
-    "corestone": 1
+    "corestone": 0.4
   },
   "surface": {
     "colour": "#5c6470",

@@ -3,7 +3,7 @@
   "id": "cobbled-road",
   "name": "Cobbled road",
   "kind": "masonry",
-  "seed": 79,
+  "seed": 179,
   "form": {
     "shape": "paving",
     "width": 3,
@@ -12,26 +12,26 @@
     "bury": 0.1
   },
   "fabric": {
-    "beds": 0.13,
+    "beds": 0.2,
     "bedVary": 0.5,
-    "jointA": 0.15,
+    "jointA": 0.22,
     "jointVary": 0.6
   },
   "break": {
     "loss": 0,
-    "rough": 0.1
+    "rough": 0.022
   },
   "weather": {
     "round": 1,
-    "open": 0.9
+    "open": 0.6
   },
   "surface": {
     "colour": "#a89c94",
     "colourDark": "#6f635d",
-    "tintVary": 0.5,
+    "tintVary": 0.211,
     "bands": 0,
     "stain": 0.4,
-    "speckle": 0.4,
+    "speckle": 0.169,
     "sheen": 0.3
   }
 }

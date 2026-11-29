@@ -3,7 +3,7 @@
   "id": "badlands-hoodoos",
   "name": "Badlands hoodoo",
   "kind": "landform",
-  "seed": 106,
+  "seed": 306,
   "form": {
     "shape": "hoodoo",
     "width": 2.8,

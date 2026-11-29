@@ -46,7 +46,7 @@ export function createMasonry(r: Recipe, seed: number, piece: { name?: string; r
   const cH = r.fabric.beds, sL = r.fabric.jointA, vH = 0.6 * (r.fabric.bedVary ?? 0.2), vL = 0.6 * (r.fabric.jointVary ?? 0.4), open = r.weather.open ?? 0.5, round = r.weather.round ?? 0.3, rough = r.break.rough, loss = r.break.loss ?? 0;
   const s1 = (seed ^ 0x1b873593) | 0, s2 = (seed ^ 0x7ed55d16) | 0, s3 = (seed ^ 0x45d9f3b3) | 0, s4 = (seed ^ 0x2f8a6d15) | 0;
   // (the joint: half its width, and how far it is raked back; a dry wall's is wider and much deeper)
-  const gap = 0.006 + 0.012 * open, rake = 0.012 + 0.05 * open * open, hollow = Math.min(0.4 * D, 0.22), stand = 0.012 + 0.02 * rough, scar = Math.max(0.04, 0.5 * Math.min(cH, sL)), scars = createScars(s4), tilt = 0.35 * rough;
+  const gap = 0.006 + 0.012 * open, rake = 0.012 + 0.05 * open * open, hollow = Math.min(0.4 * D, 0.22), stand = 0.012 + 0.02 * rough, scar = Math.max(0.12, 0.03 * Math.max(W, H, D), 0.5 * Math.min(cH, sL)), scars = createScars(s4), tilt = 0.35 * rough;
   const courseAt = (k: number) => (k + (unit1(k, s1) - 0.5) * vH) * cH;
   const stoneAt = (k: number, i: number) => (i + (unit3(i, k, 0, s2) - 0.5) * vL + 0.5 * (k & 1) + 0.3 * (unit1(k, s3) - 0.5)) * sL;
   const paving = shape === 'paving', tower = shape === 'tower', corner = shape === 'corner', steps = shape === 'steps';
@@ -76,7 +76,7 @@ export function createMasonry(r: Recipe, seed: number, piece: { name?: string; r
     out[2] = side > top ? side : top;
   };
   const fr = new Float64Array(3);
-  const make = (fine: boolean): HeldField => {
+  const make = (_fine: boolean): HeldField => {
     const field = ((x: number, y: number, z: number) => {
       frame(x, y, z, fr);
       const s = fr[0], c = fr[1], e = fr[2];
@@ -96,7 +96,6 @@ export function createMasonry(r: Recipe, seed: number, piece: { name?: string; r
       if (absent) return (dj + 0.01 > e ? dj + 0.01 : e) * 0.8;
       // (its face: forward or back of its neighbours by a finger, a little dished or bellied, and broken)
       let face = e + stand * lot + (tilt > 0 ? 0.5 * scar * (scars(x / scar, y / scar, z / scar, tilt) + 0.02 * tilt) : 0);
-      if (fine) face += 0.004 * rough * vnoise(x * 31, y * 31, z * 31, s2);
       const edge = gap - dj, soft = 0.01 + 0.05 * round * Math.min(cH, sL);
       const g = face > edge ? face - edge : edge - face;
       let stone = (face > edge ? face : edge) + (g < soft ? ((soft - g) * (soft - g)) / (4 * soft) : 0);

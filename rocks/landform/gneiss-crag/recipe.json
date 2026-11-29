@@ -20,8 +20,8 @@
     "jointB": 2.6
   },
   "break": {
-    "loss": 0.4,
-    "rough": 0.4
+    "loss": 0.105,
+    "rough": 0.019
   },
   "weather": {
     "round": 0.6,
@@ -31,10 +31,10 @@
   "surface": {
     "colour": "#9a9895",
     "colourDark": "#474543",
-    "tintVary": 0.1,
+    "tintVary": 0.018,
     "bands": 1,
     "stain": 0.2,
     "fold": 1,
-    "speckle": 0.2
+    "speckle": 0.035
   }
 }

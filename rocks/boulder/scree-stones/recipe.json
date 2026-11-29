@@ -9,7 +9,7 @@
     "height": 0.3,
     "depth": 0.4,
     "bury": 0.04,
-    "variants": 4
+    "variants": 3
   },
   "fabric": {
     "beds": 0.4,
@@ -19,9 +19,9 @@
   },
   "break": {
     "loss": 0,
-    "rough": 0.5,
-    "chips": 12,
-    "chipDepth": 0.5
+    "rough": 0.35,
+    "chips": 8,
+    "chipDepth": 0.4
   },
   "weather": {
     "round": 0.1,

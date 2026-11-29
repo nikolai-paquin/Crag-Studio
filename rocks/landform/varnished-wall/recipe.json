@@ -3,7 +3,7 @@
   "id": "varnished-wall",
   "name": "Varnished wall",
   "kind": "landform",
-  "seed": 116,
+  "seed": 216,
   "form": {
     "shape": "face",
     "width": 12,

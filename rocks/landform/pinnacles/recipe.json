@@ -3,14 +3,14 @@
   "id": "pinnacles",
   "name": "Pinnacles",
   "kind": "landform",
-  "seed": 43,
+  "seed": 143,
   "form": {
     "shape": "spire",
-    "width": 8,
-    "height": 9,
+    "width": 7,
+    "height": 7.5,
     "depth": 6,
     "bury": 1,
-    "group": 3,
+    "group": 2,
     "taper": 0
   },
   "fabric": {
@@ -21,21 +21,21 @@
     "jointAngle": 76
   },
   "break": {
-    "loss": 0.3,
-    "rough": 0.4
+    "loss": 0.123,
+    "rough": 0.052
   },
   "weather": {
     "round": 0.5,
     "open": 0.5,
     "recess": 0.3,
-    "flutes": 0.3
+    "flutes": 0.15
   },
   "surface": {
     "colour": "#b9b4a8",
     "colourDark": "#7d7a70",
-    "tintVary": 0.2,
+    "tintVary": 0.063,
     "bands": 0.15,
     "stain": 0.6,
-    "pits": 0.4
+    "pits": 0.127
   }
 }

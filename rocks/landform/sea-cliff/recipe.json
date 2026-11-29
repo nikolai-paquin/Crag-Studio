@@ -20,8 +20,8 @@
     "jointAngle": 76
   },
   "break": {
-    "loss": 0.3,
-    "rough": 0.4
+    "loss": 0.192,
+    "rough": 0.144
   },
   "weather": {
     "round": 0.5,
@@ -31,7 +31,7 @@
   "surface": {
     "colour": "#f0eee6",
     "colourDark": "#c9c6ba",
-    "tintVary": 0.1,
+    "tintVary": 0.056,
     "bands": 0.1,
     "stain": 0.4,
     "flint": 0.7,

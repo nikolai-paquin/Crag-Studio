@@ -3,7 +3,7 @@
   "id": "rock-needle",
   "name": "Rock needle",
   "kind": "landform",
-  "seed": 42,
+  "seed": 142,
   "form": {
     "shape": "spire",
     "width": 2.6,

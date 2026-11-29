@@ -20,6 +20,62 @@ Each line says what it would take:
 | Surface | Bands, stains, speckle, sheen, pits, a first lichen |
 | For a game | Built rock loaded from GLB (`loadRock`), many copies in one draw call a level (`standMany`), lighter levels on request (`detail`, the studio's Game ready button) |
 
+## What was made on 2026-11-29, and what was not
+
+The owner asked for the whole list in one night. This says which recipe answers which line, so that each can be judged; the tables further down are the list as it stood before. "Made" means it builds as a closed solid at four levels; whether it looks right is the owner's call. Most are single pieces of a new kind, `landform` (a shape first, the rock's fabric cut into it), not kits.
+
+| Asked for | Recipe (in `rocks/`) |
+|---|---|
+| Overhang and undercut wall | `overhang-wall`, `undercut-wall`, `rock-shelter` |
+| Inward corner | `inward-corner` |
+| Ledge and bench | `bench-face`, `ledge-outcrop` |
+| Buttress, pillar, fin | `buttress`, `rock-pillar`, `hogback-fin` |
+| Natural arch | `natural-arch` |
+| Chimney and gully | `chimney-face`, `couloir-headwall` |
+| Talus cone as one piece | `talus-cone` |
+| Dry waterfall | `dry-waterfall` |
+| Column field for distant basalt | `createColumnField()` in `@crag/three` (not a recipe) |
+| Tall faces in tiers | `standLine(..., { tiers })` (rows stacked; the beds are not made to run through from row to row) |
+| Crag, ledge outcrop, fin and hogback, tilted slab, pavement, whaleback | `slate-crag`, `quartzite-crag`, `gneiss-crag`, `ledge-outcrop`, `hogback-fin`, `schist-fin`, `tilted-slab`, `limestone-pavement`, `whaleback` |
+| Stone sets | `scree-stones`, `gravel-stones`, `desert-pavement-stones` (four stones each) |
+| River-rounded boulders and cobbles | `river-boulders`, `river-cobbles` |
+| Slabs, flags, shards | `flagstones`, `slate-shards` |
+| Split boulder, balanced rock, boulder cluster, jam | `split-boulder`, `balanced-rock`, `boulder-cluster`, `boulder-jam` |
+| Column lengths and a standing column | `basalt-column-lengths`, `basalt-column`, `basalt-column-group` |
+| Larger caverns, sea cave | `great-cavern`, `sea-cave` (the cave kit's ten parts each) |
+| Flowstone and curtains | `flowstone`, `cave-curtain` |
+| Spire, needle, pinnacle | `granite-spire`, `rock-needle`, `pinnacles`, `tuff-cones` |
+| Ridge and arête; headwall and couloir | `ridge-arete`, `couloir-headwall` |
+| Ice-polished slab, erratic, moraine boulders, snow on ledges | `ice-polished-slab`, `erratic`, `moraine-boulders`, `snowy-crag` |
+| Gorge wall, cut bank, waterfall step | `gorge-wall`, `cut-bank`, `waterfall-step` |
+| Mid-stream boulders with a water line, gravel bar | `midstream-boulders`, `gravel-bar` |
+| Potholes and fluted bedrock | `potholed-bedrock`, `fluted-bedrock` |
+| Sea cliff with a notch, sea stack, wave-cut platform | `sea-cliff`, `sea-stack`, `wave-cut-platform` |
+| Tide-line rock, beach boulders, shingle | `tide-rock`, `beach-boulders`, `shingle` |
+| Ashlar wall kit | `ashlar-wall-kit` (wall, corner, tower, battlement, slit, gate) |
+| Rubble and dry-stone wall, plinth, ruin | `rubble-wall`, `dry-stone-wall`, `bedrock-plinth`, `castle-ruin` |
+| Quarry face, steps and paving, bridge arch | `quarry-face`, `stone-steps`, `flag-paving`, `cobbled-road`, `bridge-arch` |
+| Standing stone and cairn | `standing-stone`, `cairn` |
+| Ore veins, crystal cluster, geode | `ore-vein-wall`, `quartz-vein-boulder`, `crystal-cluster`, `geode` |
+| Quartzite, marble, dolomite, shale, scoria, chalk, schist, tuff | `quartzite-crag`, `marble-block`, `dolomite-ledges`, `shale-bank`, `scoria-heap`, `chalk-cliff`, `schist-fin`, `tuff-cones` |
+| Slickrock, conglomerate, gneiss, aa and pahoehoe, obsidian | `slickrock-dome`, `conglomerate-boulder`, `gneiss-crag`, `aa-lava`, `pahoehoe-lava`, `obsidian-block` |
+| Travertine, badlands and hoodoos, coral | `travertine-terrace`, `badlands-hoodoos`, `badlands-ridge`, `reef-rock` |
+| Glacier ice and packed snow | `glacier-serac`, `ice-wall`, `packed-snow` (recipes of the landform kind, in ice's colours; not a kind of their own) |
+| Covers | `surface.moss`, `snow`, `wet`, `waterline`, `varnish`, `salt`, `soot` on any rock; shown on `mossy-boulder`, `varnished-wall` and others |
+| A collision shape for each piece | In every GLB and `kit.json` (`docs/EXPORT.md`) |
+| Standing a kit along a line or mask | `standLine()` (a line; a mask is not done) |
+| Caves stood on a land | `standCave()` from a cave record; not tried in Terrain's canyon |
+
+Not done, or done only in part:
+
+- **Budgets for the new kinds were not set**, since they are the owner's. Every new piece is held to the existing numbers for its size (stone, boulder, block, cliff piece), and several were made plainer to fit them.
+- **A fuller lichen**: the lichen is as it was.
+- **Tide-line weed, a wet and a dry state as a switch, a bedrock plinth joined to a crag**: the covers are fields of a recipe, not states; the plinth is a battered wall, not a join between two kinds.
+- **Tall faces with the beds running through**: rows stack, but each row is the same pieces again.
+- **Standing from a mask; the new shapes stood on a land by `stand()`**: only cliffs kits, boulders and outcrops are stood by rule. A landform is placed by hand or by a game's own rule.
+- **Masonry's arch has no voussoirs**: the courses run straight through to the opening.
+- **Ice** is rock in ice's colours: it is not clear, and has no crevasses of its own.
+
 ## 1. Shapes still to make
 
 ### Cliffs and faces

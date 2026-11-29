@@ -3,7 +3,7 @@
   "id": "fluted-bedrock",
   "name": "Fluted bedrock",
   "kind": "landform",
-  "seed": 57,
+  "seed": 157,
   "form": {
     "shape": "dome",
     "width": 8,
@@ -24,7 +24,7 @@
     "round": 1,
     "open": 0.1,
     "recess": 0,
-    "flutes": 1,
+    "flutes": 0.6,
     "hollows": 0.3
   },
   "surface": {

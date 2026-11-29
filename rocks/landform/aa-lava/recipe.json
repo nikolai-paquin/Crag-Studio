@@ -15,7 +15,7 @@
     "beds": 0.3
   },
   "break": {
-    "rough": 1
+    "rough": 0.4
   },
   "weather": {
     "round": 0

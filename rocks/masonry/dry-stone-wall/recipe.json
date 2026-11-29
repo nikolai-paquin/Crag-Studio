@@ -6,25 +6,25 @@
   "seed": 73,
   "form": {
     "shape": "wall",
-    "width": 5,
+    "width": 3.8,
     "height": 1.3,
     "depth": 0.7,
     "bury": 0.15,
     "batter": 8
   },
   "fabric": {
-    "beds": 0.14,
+    "beds": 0.26,
     "bedVary": 1,
-    "jointA": 0.36,
+    "jointA": 0.6,
     "jointVary": 1
   },
   "break": {
     "loss": 0,
-    "rough": 0.6
+    "rough": 0.2
   },
   "weather": {
     "round": 0.5,
-    "open": 1
+    "open": 0.7
   },
   "surface": {
     "colour": "#b9b4a8",
@@ -33,7 +33,7 @@
     "bands": 0.15,
     "stain": 0.6,
     "pits": 0.4,
-    "lichen": 0.5,
-    "moss": 0.3
+    "lichen": 0.3,
+    "moss": 0.2
   }
 }

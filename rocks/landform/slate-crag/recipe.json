@@ -3,7 +3,7 @@
   "id": "slate-crag",
   "name": "Slate crag",
   "kind": "landform",
-  "seed": 13,
+  "seed": 413,
   "form": {
     "shape": "stack",
     "width": 6,
@@ -22,8 +22,8 @@
     "jointB": 1.8
   },
   "break": {
-    "loss": 0.35,
-    "rough": 0.2
+    "loss": 0.224,
+    "rough": 0.072
   },
   "weather": {
     "round": 0.2,
@@ -33,7 +33,7 @@
   "surface": {
     "colour": "#5c6470",
     "colourDark": "#343a44",
-    "tintVary": 0.1,
+    "tintVary": 0.056,
     "bands": 0.1,
     "stain": 0.15,
     "sheen": 0.8
