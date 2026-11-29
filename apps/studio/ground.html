@@ -5,42 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <title>Crag Studio: stone ground</title>
+    <meta name="description" content="Stone ground baked from a recipe's stones, laid over a land and walked." />
+    <link rel="stylesheet" href="/src/style.css" />
     <style>
-      html, body { height: 100%; margin: 0; background: #08090a; color: #f7f8f8; font: 13px/1.5 Inter, -apple-system, system-ui, sans-serif; }
-      #stage { position: absolute; inset: 0 300px 0 216px; }
-      #panel { position: absolute; inset: 0 0 0 auto; width: 300px; box-sizing: border-box; padding: 12px 14px 20px; background: #0d0e10; border-left: 1px solid rgba(255, 255, 255, 0.08); overflow: auto; }
-      #panel h1 { margin: 0 0 6px; font-size: 14px; font-weight: 500; }
-      #panel h2 { margin: 16px 0 6px; color: #8a8f98; font-size: 12px; font-weight: 500; }
-      #panel .row { display: grid; grid-template-columns: 104px 1fr 62px; align-items: center; gap: 8px; min-height: 26px; }
-      #panel .row label { color: #c9ccd1; }
-      #panel .row output { color: #8a8f98; text-align: right; font-variant-numeric: tabular-nums; }
-      #panel .row select { grid-column: 2 / 4; }
-      #panel input[type='range'] { width: 100%; accent-color: #cf7a5c; }
-      #panel select, #panel button { padding: 4px 8px; color: #f7f8f8; background: #17181b; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; font: inherit; }
-      #panel button { cursor: pointer; }
-      #panel button:hover, #panel button:focus-visible { background: #202226; outline: none; }
-      #panel .actions { display: flex; gap: 8px; margin-top: 18px; }
-      #side { position: absolute; inset: 0 auto 0 0; width: 216px; box-sizing: border-box; padding: 12px 8px; background: #0d0e10; border-right: 1px solid rgba(255, 255, 255, 0.08); overflow: auto; }
-      #side a.back { display: block; padding: 6px 8px; margin-bottom: 10px; color: #c9ccd1; text-decoration: none; border-radius: 6px; }
-      #side a.back:hover, #side a.back:focus-visible { background: rgba(255, 255, 255, 0.06); outline: none; }
-      #side p { margin: 12px 8px 4px; color: #8a8f98; font-size: 12px; font-weight: 500; }
-      #side button { display: block; width: 100%; padding: 6px 8px; margin: 1px 0; color: #c9ccd1; background: none; border: 0; border-radius: 6px; font: inherit; text-align: left; cursor: pointer; }
-      #side button:hover, #side button:focus-visible { background: rgba(255, 255, 255, 0.06); outline: none; }
-      #side button[aria-current='true'] { color: #f7f8f8; background: rgba(207, 122, 92, 0.16); }
-      #note { position: absolute; left: 228px; bottom: 10px; margin: 0; padding: 8px 12px; color: #c9ccd1; background: rgba(13, 14, 16, 0.82); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-variant-numeric: tabular-nums; max-width: calc(100% - 564px); }
-      #note b { color: #cf7a5c; font-weight: 500; }
-      #note table { border-collapse: collapse; margin: 4px 0; }
-      #note td, #note th { padding: 1px 14px 1px 0; text-align: left; font-weight: 400; }
-      #note th { color: #8a8f98; }
-      #note kbd { padding: 0 5px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; font: inherit; }
-      @media (max-width: 700px) { #side { width: 100%; height: auto; inset: 0 0 auto 0; display: flex; gap: 4px; overflow-x: auto; padding: 6px; } #side p { display: none; } #side a.back { margin: 0; white-space: nowrap; } #side button { width: auto; white-space: nowrap; } #stage { inset: 44px 0 46% 0; } #panel { inset: 54% 0 0 0; width: 100%; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); } #note { left: 12px; bottom: calc(46% + 8px); max-width: calc(100% - 48px); } }
+      /* (this page's own few things; the rest is the studio's stylesheet) */
+      #stage canvas { display: block; }
+      .label .cost { color: var(--muted); max-width: 100%; }
+      .label .cost b { color: var(--accent); font-weight: 500; }
+      .label .cost table { border-collapse: collapse; margin: 4px 0; }
+      .label .cost td, .label .cost th { padding: 1px 16px 1px 0; text-align: left; font-weight: 400; }
+      .label .cost th { color: var(--faint); }
+      .actions.three { grid-template-columns: 1fr auto auto; }
+      .button.primary { background: color-mix(in srgb, var(--accent) 22%, var(--raise)); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+      .button.primary:hover { background: color-mix(in srgb, var(--accent) 32%, var(--raise)); }
+      .button:disabled { opacity: 0.5; }
     </style>
   </head>
   <body>
-    <nav id="side" aria-label="Stone grounds"><a class="back" href="./">← Rocks</a><p>Stone ground</p></nav>
-    <div id="stage" role="img" aria-label="Stone-covered ground: a baked ground with real stones stood round the eye."></div>
-    <aside id="panel" aria-label="This ground's settings"></aside>
-    <div id="note">Baking the ground and building its stones…</div>
+    <a class="skip" href="#stage">Skip to the ground</a>
+    <nav class="list" aria-label="Stone grounds" id="nav">
+      <p class="mark"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 L6 4 L9 8 L11 6 L14 12 Z" /></svg>Crag <span>Studio</span></p>
+      <div id="list"><a class="item" href="./">← Rocks</a><p class="kind">Stone ground</p></div>
+    </nav>
+    <main>
+      <div class="stage" id="stage" role="img" aria-label="Stone-covered ground: a baked ground with real stones stood round the eye."></div>
+      <section class="label" aria-live="polite"><div class="cost" id="note">Baking the ground and building its stones…</div></section>
+    </main>
+    <aside class="inspector" id="inspector" aria-label="This ground's settings">
+      <div class="panel" id="panel"></div>
+    </aside>
     <script type="module" src="/src/ground.ts"></script>
   </body>
 </html>

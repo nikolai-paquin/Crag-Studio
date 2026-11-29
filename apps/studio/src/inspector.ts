@@ -7,9 +7,10 @@ import { fieldUi, LAYERS, schema, type Kind, type Recipe } from '@crag/core';
 import { snap } from './state';
 
 /** A schema field as the inspector reads it, its label, step, unit and help from core's fieldUi (kept out of the schema). */
-interface Spec {
+/** One control of a panel: what it is called, what it holds and its range. `names` gives a menu's options other words than their own. */
+export interface Spec {
   key: string; label: string; type: string; min?: number; max?: number; step?: number; unit?: string; help?: string;
-  default: number | string | boolean; options?: readonly string[];
+  default: number | string | boolean; options?: readonly string[]; names?: Readonly<Record<string, string>>;
 }
 type Value = number | string | boolean;
 export type Where = 'root' | (typeof LAYERS)[number];
@@ -52,7 +53,8 @@ function rowOf(spec: Pick<Spec, 'label' | 'help'>, id: string, control: HTMLElem
   return { row, mark: (c) => row.classList.toggle('changed', c) };
 }
 
-function sliderRow(spec: Spec, onInput: (v: number) => void): Built {
+/** A slider with its number beside it, as every panel of the studio has them. */
+export function sliderRow(spec: Spec, onInput: (v: number) => void): Built {
   const id = `f${++uid}`, min = spec.min ?? 0, max = spec.max ?? 1, step = spec.step ?? 0.01, dp = decimals(step);
   const range = el('input', { type: 'range', id, min: String(min), max: String(max), step: String(step) });
   const val = el('input', { type: 'text', className: 'val', inputMode: 'decimal', autocomplete: 'off', spellcheck: false, ariaLabel: spec.label });
@@ -107,9 +109,10 @@ function toggleRow(spec: Spec, onInput: (v: boolean) => void): Built {
   return { row, set: (v) => paint(Boolean(v)) };
 }
 
-function enumRow(spec: Spec, onInput: (v: string) => void): Built {
+/** A choice: a few short words side by side, or a menu. */
+export function enumRow(spec: Spec, onInput: (v: string) => void): Built {
   const id = `f${++uid}`, options = spec.options ?? [];
-  const name = (o: string) => o.charAt(0).toUpperCase() + o.slice(1);
+  const name = (o: string) => spec.names?.[o] ?? o.charAt(0).toUpperCase() + o.slice(1);
   let paint: (v: string) => void;
   let control: HTMLElement;
   if (options.length <= 4 && options.join('').length <= 22) { // (a few short words sit side by side; more or longer ones would be cut, so they take a menu)

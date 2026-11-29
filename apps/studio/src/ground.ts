@@ -12,6 +12,7 @@
 // again. Scripts drive it through window.cragGround.
 import * as THREE from 'three';
 import { build, buildGround, dress, kitOf, normalise, type GroundOptions, type Recipe, type Rock } from '@crag/core';
+import { enumRow, sliderRow } from './inspector';
 import { createGroundMaterial, createScatter, type GroundMaterial, type GroundMaterialOptions, type Scatter, type ScatterOptions } from '@crag/three';
 
 const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, Recipe>;
@@ -149,64 +150,86 @@ async function main() {
   const bench = () => { results = [measure(false), measure(true)]; frame(); report(); return results; };
   const pick = (name: string) => { if (!SCENES.has(name)) return; edited = structuredClone(SCENES.get(name)!); note.textContent = 'Baking the ground and building its stones…'; show(); resize(); bench(); panel(); for (const [id, b] of buttons) b.setAttribute('aria-current', String(id === name)); if (!shot) history.replaceState(null, '', `?scene=${name}`); };
   // The list of grounds, at the side.
-  const side = document.getElementById('side')!, buttons = new Map<string, HTMLButtonElement>();
-  for (const g of grounds) { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: g.name }); b.addEventListener('click', () => pick(g.id)); buttons.set(g.id, b); side.append(b); }
+  const side = document.getElementById('list')!, buttons = new Map<string, HTMLButtonElement>();
+  for (const g of grounds) { const b = Object.assign(document.createElement('button'), { type: 'button', className: 'item', textContent: g.name }); b.addEventListener('click', () => pick(g.id)); buttons.set(g.id, b); side.append(b); }
 
   resize();
   addEventListener('resize', resize);
-  // The panel: sliders for the ground on show. A change is applied a moment after the slider stops, keeping the eye
-  // where it is; only what changed is made again (the bake, the material or the stones' places).
+  // The panel: the studio's own sliders and menus, for the ground on show. A change is applied a moment after the
+  // slider stops, keeping the eye where it is; only what changed is made again (the bake, the material or the
+  // stones' places). A control that differs from the ground's file carries the studio's faint dot, and its label,
+  // double-clicked, puts the file's number back.
   const host = document.getElementById('panel')!;
   let pending = 0;
-  const apply = () => { clearTimeout(pending); pending = window.setTimeout(() => { show(true); results = []; frame(); report(); }, 220); };
+  const apply = () => { clearTimeout(pending); pending = window.setTimeout(() => { show(true); results = []; frame(); report(); dirty(); }, 220); };
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]) => { const n = document.createElement(tag); Object.assign(n, props); n.append(...kids); return n; };
-  let uid = 0;
-  const slider = (label: string, help: string, min: number, max: number, step: number, unit: string, get: () => number, set: (v: number) => void) => {
-    const id = `g${++uid}`, digits = Math.max(0, Math.ceil(-Math.log10(step) - 1e-9)), show1 = (v: number) => `${v.toFixed(digits)}${unit ? ` ${unit}` : ''}`;
-    const input = el('input', { type: 'range', id, min: String(min), max: String(max), step: String(step), value: String(get()) }), out = el('output', { htmlFor: id, textContent: show1(get()) });
-    input.addEventListener('input', () => { const v = Number(input.value); set(v); out.textContent = show1(v); apply(); });
-    return el('div', { className: 'row', title: help }, el('label', { htmlFor: id, textContent: label }), input, out);
+  const toast = (text: string) => { let t = document.querySelector<HTMLElement>('.toast'); if (!t) { t = el('p', { className: 'toast', role: 'status' }); document.body.append(t); } t.textContent = text; t.classList.add('on'); clearTimeout(Number(t.dataset.timer)); t.dataset.timer = String(window.setTimeout(() => t!.classList.remove('on'), 2400)); };
+  const open = new Map<string, boolean>();
+  const group = (title: string, ...kids: HTMLElement[]) => { const d = el('details', { className: 'group', open: open.get(title) ?? true }, el('summary', {}, title), ...kids); d.addEventListener('toggle', () => open.set(title, d.open)); return d; };
+  const slider = (label: string, help: string, min: number, max: number, step: number, unit: string, was: number, get: () => number, set: (v: number) => void) => {
+    const b = sliderRow({ key: label, label, type: 'number', min, max, step, unit, help, default: was }, (v) => { set(v); apply(); });
+    b.set(get());
+    return b.row;
   };
-  const choice = (label: string, help: string, options: [string, string][], get: () => string, set: (v: string) => void) => {
-    const id = `g${++uid}`, select = el('select', { id }, ...options.map(([value, text]) => el('option', { value, textContent: text })));
-    select.value = get();
-    select.addEventListener('change', () => { set(select.value); apply(); });
-    return el('div', { className: 'row', title: help }, el('label', { htmlFor: id, textContent: label }), select);
+  const choice = (label: string, help: string, options: readonly string[], names: Record<string, string>, was: string, get: () => string, set: (v: string) => void) => {
+    const b = enumRow({ key: label, label, type: 'enum', options, names, help, default: was }, (v) => { set(v); apply(); });
+    b.set(get());
+    return b.row;
   };
-  const group = (title: string, ...rows: HTMLElement[]) => el('section', {}, el('h2', { textContent: title }), ...rows);
+  let saveButton: HTMLButtonElement | null = null;
+  const same = () => JSON.stringify(edited) === JSON.stringify(SCENES.get(edited.id));
+  const dirty = () => { if (saveButton) saveButton.disabled = same(); };
+  // Saving writes the ground's own file, grounds/<id>/ground.json, through the studio's dev server (which is the
+  // only thing here that can write a file); a built copy of the studio has no such server, and says so.
+  const save = async () => {
+    const text = `${JSON.stringify({ version: 1, ...edited }, null, 2)}\n`;
+    try {
+      const reply = await fetch('/__crag/ground', { method: 'POST', headers: { 'content-type': 'application/json' }, body: text });
+      if (reply.status === 404) { toast('Saving needs the studio run with npm run dev'); return; }
+      const told = await reply.json().catch(() => ({})) as { saved?: string; error?: string };
+      if (!reply.ok || !told.saved) { toast(told.error ?? 'Could not save'); return; }
+      SCENES.set(edited.id, structuredClone(edited));
+      panel(); toast(`Saved to ${told.saved}`);
+    } catch { toast('Could not save'); }
+  };
+  const copyOut = async () => { try { await navigator.clipboard.writeText(`${JSON.stringify({ version: 1, ...edited }, null, 2)}\n`); toast('Ground copied'); } catch { toast('Could not copy'); } };
   const panel = () => {
-    const g = edited, b = g.bake, m = (g.material ??= {});
-    const most = () => b.most ?? 0.1;
+    const g = edited, b = g.bake, m = (g.material ??= {}), file = SCENES.get(g.id)!, fb = file.bake, fm = file.material ?? {};
+    const most = () => b.most ?? 0.1, fileMost = fb.most ?? 0.1;
+    const rockNames: Record<string, string> = { '': 'Its own', ...Object.fromEntries(ROCKS.map((r) => [r.id, r.name])) };
+    saveButton = el('button', { type: 'button', className: 'button primary', title: `Write these settings to grounds/${g.id}/ground.json`, onclick: save }, 'Save');
     host.replaceChildren(
-      el('h1', { textContent: g.name }),
+      group('Ground',
+        el('div', { className: 'row' }, el('label', {}, 'Name'), el('div', {}, g.name)),
+        el('div', { className: 'actions three' }, saveButton,
+          el('button', { type: 'button', className: 'button quiet', title: "Put the ground back as its file has it", onclick: () => pick(g.id) }, 'Reset'),
+          el('button', { type: 'button', className: 'button quiet', title: 'Copy this ground as JSON', onclick: copyOut }, 'Copy'))),
       group('Stones in the ground',
-        choice('Rock', "The kind of rock the ground's stones are: their colours and surface. Their shape stays the recipe's own.", [['', 'Its own'], ...ROCKS.map((r): [string, string] => [r.id, r.name])], () => g.rock ?? '', (v) => { if (v) g.rock = v; else delete g.rock; }),
-        slider('Largest stone', 'The width of the largest stones baked into the ground.', 0.004, 0.8, 0.002, 'm', most, (v) => { b.most = v; if ((b.least ?? 0) > v) b.least = v; }),
-        slider('Smallest stone', 'The width of the smallest stones. There are far more small stones than large.', 0.002, 0.4, 0.001, 'm', () => b.least ?? 0.25 * most(), (v) => { b.least = Math.min(v, most()); }),
-        slider('Cover', 'How much of the ground lies under stones; the rest is fine grit between them.', 0.3, 0.98, 0.01, '', () => b.cover ?? 0.92, (v) => { b.cover = v; }),
-        slider('Heaps and hollows', 'How far the ground swells up and down within a few stones, so stones lie at different levels.', 0, 0.4, 0.005, 'm', () => b.swell ?? 0.5 * most(), (v) => { b.swell = v; }),
-        slider('Square covers', 'The side of the square of ground that is baked. Larger shows more different stones; smaller is sharper up close.', 0.5, 12, 0.1, 'm', () => b.span ?? Math.max(1, 16 * most()), (v) => { b.span = v; }),
-        choice('Sharpness', 'The side of the baked maps in pixels. 2048 is sharper and takes about four times as long to bake.', [['1024', '1024 px'], ['2048', '2048 px']], () => String(b.size ?? 1024), (v) => { b.size = Number(v); })),
+        choice('Rock', "The kind of rock the ground's stones are: their colours and surface. Their shape stays the recipe's own.", ['', ...ROCKS.map((r) => r.id)], rockNames, file.rock ?? '', () => g.rock ?? '', (v) => { if (v) g.rock = v; else delete g.rock; }),
+        slider('Largest stone', 'The width of the largest stones baked into the ground.', 0.004, 0.8, 0.002, 'm', fileMost, most, (v) => { b.most = v; if ((b.least ?? 0) > v) b.least = v; }),
+        slider('Smallest stone', 'The width of the smallest stones. There are far more small stones than large.', 0.002, 0.4, 0.001, 'm', fb.least ?? 0.25 * fileMost, () => b.least ?? 0.25 * most(), (v) => { b.least = Math.min(v, most()); }),
+        slider('Cover', 'How much of the ground lies under stones; the rest is fine grit between them.', 0.3, 0.98, 0.01, '', fb.cover ?? 0.92, () => b.cover ?? 0.92, (v) => { b.cover = v; }),
+        slider('Heaps and hollows', 'How far the ground swells up and down within a few stones, so stones lie at different levels.', 0, 0.4, 0.005, 'm', fb.swell ?? 0.5 * fileMost, () => b.swell ?? 0.5 * most(), (v) => { b.swell = v; }),
+        slider('Square covers', 'The side of the square of ground that is baked. Larger shows more different stones; smaller is sharper up close.', 0.5, 12, 0.1, 'm', fb.span ?? Math.max(1, 16 * fileMost), () => b.span ?? Math.max(1, 16 * most()), (v) => { b.span = v; }),
+        choice('Sharpness', 'The side of the baked maps in pixels. 2048 is sharper and takes about four times as long to bake.', ['1024', '2048'], { 1024: '1024 px', 2048: '2048 px' }, String(fb.size ?? 1024), () => String(b.size ?? 1024), (v) => { b.size = Number(v); })),
       group('Pattern',
-        choice('Pressed in', 'A pattern pressed into the ground: the ridges a rake leaves, or the ruts of wheels.', [['none', 'None'], ['rake', 'Rake'], ['tracks', 'Wheel ruts']], () => b.pattern ?? 'none', (v) => { b.pattern = v as GroundOptions['pattern']; }),
-        slider('Depth', 'How deep the pattern is.', 0, 0.12, 0.005, 'm', () => b.relief ?? 0.03, (v) => { b.relief = v; }),
-        slider('Ridge spacing', "How far apart a rake's ridges are.", 0.04, 0.4, 0.01, 'm', () => b.pitch ?? 0.14, (v) => { b.pitch = v; })),
+        choice('Pressed in', 'A pattern pressed into the ground: the ridges a rake leaves, or the ruts of wheels.', ['none', 'rake', 'tracks'], { none: 'None', rake: 'Rake', tracks: 'Ruts' }, fb.pattern ?? 'none', () => b.pattern ?? 'none', (v) => { b.pattern = v as GroundOptions['pattern']; }),
+        slider('Depth', 'How deep the pattern is.', 0, 0.12, 0.005, 'm', fb.relief ?? 0.03, () => b.relief ?? 0.03, (v) => { b.relief = v; }),
+        slider('Ridge spacing', "How far apart a rake's ridges are.", 0.04, 0.4, 0.01, 'm', fb.pitch ?? 0.14, () => b.pitch ?? 0.14, (v) => { b.pitch = v; })),
       group('How it is drawn',
-        slider('Depth', 'How deep the stones stand as the eye moves over them, as a multiple of their true height. Too much stretches the sides of tall stones.', 0, 2, 0.05, '', () => m.depth ?? 0.7, (v) => { m.depth = v; }),
-        slider('Shading', "How strong the stones' shading is.", 0.3, 2.5, 0.05, '', () => m.relief ?? 1.3, (v) => { m.relief = v; }),
-        slider('Tone variation', "How much the ground's tone varies over tens of metres.", 0, 1, 0.05, '', () => m.vary ?? 0.5, (v) => { m.vary = v; }),
-        slider('Patch size', 'The ground is laid in patches, each showing other stones, so it never repeats. This is how large they are, in squares.', 0.5, 3, 0.1, '', () => m.patches ?? 1.3, (v) => { m.patches = v; })),
-      ...g.scatter.map((sc, i) => group(`Stones stood: ${recipe(sc.stones).name}`,
-        slider('To a square metre', 'How many of these stones are stood on a square metre of ground.', 0, i === 0 && (sc.options.density ?? 1.5) >= 0.5 ? 8 : 0.4, i === 0 && (sc.options.density ?? 1.5) >= 0.5 ? 0.1 : 0.002, '', () => sc.options.density ?? 1.5, (v) => { sc.options.density = v; }),
-        slider('Smallest', 'The smallest these stones are stood, as a multiple of their built size.', 0.05, 3, 0.05, '×', () => sc.options.least ?? 0.6, (v) => { sc.options.least = Math.min(v, sc.options.largest ?? 1.4); }),
-        slider('Largest', 'The largest these stones are stood, as a multiple of their built size.', 0.1, 5, 0.05, '×', () => sc.options.largest ?? 1.4, (v) => { sc.options.largest = Math.max(v, sc.options.least ?? 0.6); }),
-        slider('Seen from', 'How far off a stone is still drawn, in metres for each metre of its width. Higher keeps stones longer, at more cost.', 40, 400, 10, '', () => sc.options.reach ?? 130, (v) => { sc.options.reach = v; }),
-        slider('Most at once', 'The most of these stones stood at once. The cost is this, whatever the area.', 500, 16000, 500, '', () => sc.options.most ?? 8000, (v) => { sc.options.most = v; }),
-        slider('Sunk', 'How far each stone is sunk in the ground, as a share of its height.', 0, 0.7, 0.05, '', () => sc.options.sink ?? 0.25, (v) => { sc.options.sink = v; }))),
-      el('div', { className: 'actions' },
-        el('button', { type: 'button', textContent: 'Reset', title: "Put the ground back as its file has it", onclick: () => pick(g.id) }),
-        el('button', { type: 'button', textContent: 'Copy ground', title: 'Copy this ground as JSON, to save as grounds/<id>/ground.json', onclick: async (e: Event) => { const b2 = e.currentTarget as HTMLButtonElement; try { await navigator.clipboard.writeText(`${JSON.stringify({ version: 1, ...edited }, null, 2)}\n`); b2.textContent = 'Copied'; } catch { b2.textContent = 'Could not copy'; } setTimeout(() => { b2.textContent = 'Copy ground'; }, 1400); } })),
+        slider('Depth', 'How deep the stones stand as the eye moves over them, as a multiple of their true height. Too much stretches the sides of tall stones.', 0, 2, 0.05, '', fm.depth ?? 0.7, () => m.depth ?? 0.7, (v) => { m.depth = v; }),
+        slider('Shading', "How strong the stones' shading is.", 0.3, 2.5, 0.05, '', fm.relief ?? 1.3, () => m.relief ?? 1.3, (v) => { m.relief = v; }),
+        slider('Tone variation', "How much the ground's tone varies over tens of metres.", 0, 1, 0.05, '', fm.vary ?? 0.5, () => m.vary ?? 0.5, (v) => { m.vary = v; }),
+        slider('Patch size', 'The ground is laid in patches, each showing other stones, so it never repeats. This is how large they are, in squares.', 0.5, 3, 0.1, '', fm.patches ?? 1.3, () => m.patches ?? 1.3, (v) => { m.patches = v; })),
+      ...g.scatter.map((sc, i) => { const fo = file.scatter[i]?.options ?? {}, many = (fo.density ?? 1.5) >= 0.5; return group(`Stones stood: ${recipe(sc.stones).name}`,
+        slider('To a square metre', 'How many of these stones are stood on a square metre of ground.', 0, many ? 8 : 0.4, many ? 0.1 : 0.002, '', fo.density ?? 1.5, () => sc.options.density ?? 1.5, (v) => { sc.options.density = v; }),
+        slider('Smallest', 'The smallest these stones are stood, as a multiple of their built size.', 0.05, 3, 0.05, '×', fo.least ?? 0.6, () => sc.options.least ?? 0.6, (v) => { sc.options.least = Math.min(v, sc.options.largest ?? 1.4); }),
+        slider('Largest', 'The largest these stones are stood, as a multiple of their built size.', 0.1, 5, 0.05, '×', fo.largest ?? 1.4, () => sc.options.largest ?? 1.4, (v) => { sc.options.largest = Math.max(v, sc.options.least ?? 0.6); }),
+        slider('Seen from', 'How far off a stone is still drawn, in metres for each metre of its width. Higher keeps stones longer, at more cost.', 40, 400, 10, '', fo.reach ?? 130, () => sc.options.reach ?? 130, (v) => { sc.options.reach = v; }),
+        slider('Most at once', 'The most of these stones stood at once. The cost is this, whatever the area.', 500, 16000, 500, '', fo.most ?? 8000, () => sc.options.most ?? 8000, (v) => { sc.options.most = v; }),
+        slider('Sunk', 'How far each stone is sunk in the ground, as a share of its height.', 0, 0.7, 0.05, '', fo.sink ?? 0.25, () => sc.options.sink ?? 0.25, (v) => { sc.options.sink = v; })); }),
     );
+    dirty();
   };
   pick(SCENES.has(params.get('scene') ?? '') ? params.get('scene')! : firstId);
   addEventListener('keydown', (e) => {
@@ -225,7 +248,7 @@ async function main() {
   frame();
   (window as unknown as Record<string, unknown>).cragGround = { bench, results: () => results, scene: (name: string) => pick(name), grounds: () => grounds.map((g) => ({ id: g.id, name: g.name })),
     /** The ground on show as edited, and changing one of its numbers by its place in the file ('bake.most', 'material.depth', 'scatter.0.options.density'). */
-    ground: () => structuredClone(edited), set: (path: string, value: number | string) => { const keys = path.split('.'); let at = edited as unknown as Record<string, unknown>; for (const k of keys.slice(0, -1)) at = (at[k] ??= {}) as Record<string, unknown>; at[keys[keys.length - 1]] = value; clearTimeout(pending); show(true); results = []; frame(); report(); panel(); }, stones: (on: boolean) => { stonesOn = on; for (const s of scatters) s.group.visible = on; frame(); }, at: (z: number) => { along = z; frame(); }, screenshot: () => { frame(); return canvas.toDataURL('image/png'); }, facts: () => facts };
+    ground: () => structuredClone(edited), set: (path: string, value: number | string) => { const keys = path.split('.'); let at = edited as unknown as Record<string, unknown>; for (const k of keys.slice(0, -1)) at = (at[k] ??= {}) as Record<string, unknown>; at[keys[keys.length - 1]] = value; clearTimeout(pending); show(true); results = []; frame(); report(); panel(); }, save, stones: (on: boolean) => { stonesOn = on; for (const s of scatters) s.group.visible = on; frame(); }, at: (z: number) => { along = z; frame(); }, screenshot: () => { frame(); return canvas.toDataURL('image/png'); }, facts: () => facts };
   (window as unknown as { __ready: boolean }).__ready = true;
   if (!shot) requestAnimationFrame(tick);
 }
