@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "current-ripples",
+  "name": "Current-rippled sand",
+  "stones": "sand-pebbles",
+  "bake": {
+    "size": 2048,
+    "least": 0.004,
+    "most": 0.02,
+    "span": 2.4,
+    "cover": 0.05,
+    "fines": 0.9,
+    "pattern": "current",
+    "pitch": 0.2,
+    "relief": 0.05,
+    "swell": 0.01
+  },
+  "material": {
+    "depth": 1
+  },
+  "scatter": [
+    {
+      "stones": "dropstone",
+      "options": {
+        "density": 0.002,
+        "least": 0.3,
+        "largest": 0.9,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "sink": 0.35
+      }
+    }
+  ],
+  "land": {
+    "shape": "seabed"
+  },
+  "sky": "#1f6b7c",
+  "deep": 14
+}

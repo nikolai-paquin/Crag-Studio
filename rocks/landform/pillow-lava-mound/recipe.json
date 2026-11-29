@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "pillow-lava-mound",
+  "name": "Pillow lava mound",
+  "kind": "landform",
+  "seed": 314,
+  "form": {
+    "shape": "pillows",
+    "width": 6,
+    "height": 3,
+    "depth": 5,
+    "bury": 0.5,
+    "taper": 0.6
+  },
+  "break": {
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 1
+  },
+  "surface": {
+    "colour": "#2c2a2b",
+    "colourDark": "#161516",
+    "tintVary": 0.12,
+    "bands": 0,
+    "stain": 0.1,
+    "sheen": 0.35,
+    "pits": 0.3,
+    "ropes": 0.25,
+    "silt": 0.2
+  }
+}

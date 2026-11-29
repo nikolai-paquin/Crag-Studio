@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "beachrock",
+  "name": "Beachrock",
+  "kind": "boulder",
+  "seed": 337,
+  "form": {
+    "width": 1.8,
+    "height": 1.296,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#cdb890",
+    "colourDark": "#917a54",
+    "tintVary": 0.2,
+    "bands": 0.5,
+    "stain": 0.2,
+    "pebbles": 0.5,
+    "pits": 0.4
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "dropstone",
+  "name": "Dropstone",
+  "kind": "boulder",
+  "seed": 327,
+  "form": {
+    "width": 1.7,
+    "height": 1.2,
+    "depth": 1.4,
+    "bury": 0.35
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 1.8,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.15
+  },
+  "surface": {
+    "colour": "#8e8a86",
+    "colourDark": "#55524f",
+    "tintVary": 0.25,
+    "bands": 0.1,
+    "stain": 0.1,
+    "speckle": 0.5,
+    "silt": 0.8,
+    "crust": 0.2
+  }
+}

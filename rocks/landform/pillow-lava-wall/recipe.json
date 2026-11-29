@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "pillow-lava-wall",
+  "name": "Pillow lava wall",
+  "kind": "landform",
+  "seed": 315,
+  "form": {
+    "shape": "pillows",
+    "width": 10,
+    "height": 5,
+    "depth": 5,
+    "bury": 0.8,
+    "taper": 0.35
+  },
+  "break": {
+    "rough": 0.25
+  },
+  "weather": {
+    "round": 1
+  },
+  "surface": {
+    "colour": "#2c2a2b",
+    "colourDark": "#161516",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.1,
+    "sheen": 0.35,
+    "pits": 0.2,
+    "ropes": 0.12,
+    "silt": 0.3,
+    "coralline": 0.15
+  }
+}

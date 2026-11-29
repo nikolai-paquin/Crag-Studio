@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "vent-sulphide",
+  "name": "Vent sulphide",
+  "kind": "boulder",
+  "seed": 339,
+  "form": {
+    "width": 1.8,
+    "height": 1.296,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.7,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#3c3833",
+    "colourDark": "#1a1817",
+    "tintVary": 0.4,
+    "bands": 0.2,
+    "stain": 0.5,
+    "pits": 0.6,
+    "veins": 0.6,
+    "veinColour": "#b8913a",
+    "ore": 0.8,
+    "speckle": 0.3
+  }
+}

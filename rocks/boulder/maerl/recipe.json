@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "maerl",
+  "name": "Maerl",
+  "kind": "boulder",
+  "seed": 342,
+  "form": {
+    "width": 0.06,
+    "height": 0.05,
+    "depth": 0.055,
+    "bury": 0.006,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.1,
+    "jointA": 0.2,
+    "jointB": 0.2
+  },
+  "break": {
+    "rough": 0.2,
+    "chips": 10,
+    "chipDepth": 0.5
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0,
+    "corestone": 0.5
+  },
+  "surface": {
+    "colour": "#d9a9a6",
+    "colourDark": "#a8746f",
+    "tintVary": 0.5,
+    "bands": 0,
+    "stain": 0,
+    "pits": 0.6
+  }
+}

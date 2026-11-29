@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "pillow-basalt",
+  "name": "Pillow basalt",
+  "kind": "boulder",
+  "seed": 338,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.2,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.95,
+    "open": 0.2,
+    "corestone": 0.6
+  },
+  "surface": {
+    "colour": "#2b292a",
+    "colourDark": "#141314",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.1,
+    "sheen": 0.5,
+    "ropes": 0.4,
+    "pits": 0.3
+  }
+}

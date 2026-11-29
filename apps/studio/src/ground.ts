@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { build, buildGround, dress, kitOf, normalise, type GroundOptions, type Recipe, type Rock } from '@crag/core';
 import { enumRow, sliderRow } from './inspector';
-import { createGroundMaterial, createScatter, type GroundMaterial, type GroundMaterialOptions, type Scatter, type ScatterOptions } from '@crag/three';
+import { createCaustics, createGroundMaterial, createScatter, type GroundMaterial, type GroundMaterialOptions, type Scatter, type ScatterOptions } from '@crag/three';
 
 const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, Recipe>;
 const recipe = (id: string) => { const r = Object.values(files).find((f) => f.id === id); if (!r) throw new Error(`No recipe called ${id}.`); return r; };
@@ -29,7 +29,10 @@ const stonesOf = (r: Recipe): Rock[] => kitOf(normalise(r)).map((k) => {
 interface GroundFile {
   id: string; name: string; stones: string; rock?: string; bake: GroundOptions; material?: GroundMaterialOptions;
   scatter: { stones: string; rock?: string; options: ScatterOptions; larger?: { by: number; base: number } }[];
-  land: { shape: 'flat' | 'lot' | 'bars' | 'beach' | 'lobes'; slope?: number; roll?: number }; sky: string; water?: number;
+  land: { shape: 'flat' | 'lot' | 'bars' | 'beach' | 'lobes' | 'seabed'; slope?: number; roll?: number }; sky: string; water?: number;
+  /** A ground on the sea floor: how many metres of water lie over it. The page is then shown as under water: the
+   * water's haze (its colour is `sky`), blue-green light, and the caustics' moving net. */
+  deep?: number;
 }
 const grounds = Object.values(import.meta.glob('../../../grounds/*/ground.json', { eager: true, import: 'default' }) as Record<string, GroundFile>);
 const ORDER = ['gravel-lot', 'raked-gravel', 'dry-riverbed', 'shingle-beach', 'scree-slope'];
@@ -40,7 +43,7 @@ interface Scene {
   ground: () => Recipe; bake: GroundOptions; material?: GroundMaterialOptions;
   scatter: { stones: () => Recipe; options: ScatterOptions }[];
   height: (x: number, z: number) => number;
-  sky: string; water?: number; shape: string;
+  sky: string; water?: number; shape: string; deep?: number;
 }
 // The land's own relief, which stone ground never lacks. A beach is built by waves into ridges along the shore (a
 // storm berm high up, lower ones below) with cusps scalloped along the water's edge; a riverbed into bars and
@@ -56,9 +59,11 @@ const lotRelief = (x: number, z: number) => {
 };
 const lobeRelief = (x: number, z: number) => 0.6 * Math.sin(z / 7 + 0.5 * Math.sin(x / 9)) * Math.cos(x / 13) + 0.25 * Math.sin(z / 2.3 + x / 5) + 0.15 * Math.sin(x / 1.7) * Math.sin(z / 2.1);
 const roll = (x: number, z: number) => 0.5 * Math.sin(x / 31) * Math.cos(z / 27) + 0.25 * Math.sin((x + z) / 13);
-const RELIEF: Record<string, (x: number, z: number) => number> = { flat: () => 0, lot: lotRelief, bars: barRelief, beach: beachRelief, lobes: lobeRelief };
+// (a sea floor: long low swells of sand a few paces apart, crossed by broader ones)
+const seabedRelief = (x: number, z: number) => 0.35 * Math.sin(x / 11 + 0.9 * Math.sin(z / 17)) + 0.18 * Math.sin(z / 6.3 + 0.7 * Math.sin(x / 8.1)) + 0.07 * Math.sin((x + z) / 2.2) * Math.sin((x - z) / 3.1);
+const RELIEF: Record<string, (x: number, z: number) => number> = { flat: () => 0, lot: lotRelief, bars: barRelief, beach: beachRelief, lobes: lobeRelief, seabed: seabedRelief };
 const sceneOf = (g: GroundFile): Scene => ({
-  name: g.name, ground: () => inRock(g.stones, g.rock), bake: g.bake, material: g.material, sky: g.sky, water: g.water, shape: g.land.shape,
+  name: g.name, ground: () => inRock(g.stones, g.rock), bake: g.bake, material: g.material, sky: g.sky, water: g.water, shape: g.land.shape, deep: g.deep,
   // (stones may be larger down a slope: `larger` gives how many metres down for each further multiple)
   scatter: g.scatter.map((s) => ({ stones: () => inRock(s.stones, s.rock), options: { ...s.options, ...(s.larger ? { size: (x: number) => s.larger!.base + Math.max(0, -x) / s.larger!.by } : {}) } })),
   height: (x, z) => (g.land.slope ?? 0) * x + (g.land.roll ?? 0) * roll(x, z) + RELIEF[g.land.shape](x, z),
@@ -81,7 +86,11 @@ async function main() {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1500);
-  scene.add(new THREE.HemisphereLight('#dbe8f5', '#6b5d4c', 1.0));
+  const hemi = new THREE.HemisphereLight('#dbe8f5', '#6b5d4c', 1.0);
+  scene.add(hemi);
+  // (under water: the caustics' light, which is moved with the eye; added only for a ground that is `deep`)
+  const caustics = createCaustics({ size: 512, across: 70, wave: 1.5, strength: 2.6 });
+  scene.add(caustics.light, caustics.light.target); caustics.light.visible = false;
   const sun = new THREE.DirectionalLight('#fff2dc', 3.0);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 300 });
@@ -114,10 +123,17 @@ async function main() {
     let kinds = 0;
     for (const s of current.scatter) { const rocks = stonesFor(s.stones()); kinds += rocks.length; const sc = createScatter(rocks, { ground: current.height, ...s.options, ...(current.water !== undefined ? { mask: (x: number, z: number) => (current.height(x, z) > current.water! + 0.05 ? 1 : 0) } : {}) }); scatters.push(sc); scene.add(sc.group); sc.group.visible = stonesOn; }
     facts = { bakeMs: baked.ms, buildMs: performance.now() - t1, stones: ground.stones, span: ground.span, size: ground.size, kinds };
-    scene.background = new THREE.Color(current.sky); scene.fog = new THREE.Fog(current.sky, 120, 700);
+    // (under water nothing is seen far off: the haze is the water's colour and closes in within a few tens of metres,
+    // sooner the deeper it is; the light is blue-green and comes mostly from the caustics)
+    const sea = current.deep !== undefined, deep = current.deep ?? 0;
+    scene.background = new THREE.Color(current.sky); scene.fog = sea ? new THREE.FogExp2(current.sky, 0.022 + 0.0012 * deep) : new THREE.Fog(current.sky, 120, 700);
+    hemi.color.set(sea ? '#74c6d2' : '#dbe8f5'); hemi.groundColor.set(sea ? '#1d4650' : '#6b5d4c'); hemi.intensity = sea ? 0.8 * Math.exp(-deep / 60) + 0.55 : 1;
+    sun.intensity = sea ? 0.5 * Math.exp(-deep / 40) + 0.35 : 3; sun.color.set(sea ? '#c8f2ea' : '#fff2dc'); sun.castShadow = !sea;
+    caustics.light.visible = sea; caustics.light.intensity = 2.6 * Math.exp(-deep / 30) + 0.3;
     if (!keepPlace) along = 0;
   };
 
+  let water1 = 0;
   let along = 0, walking = !shot && params.get('walk') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The eye: at walking height, going along z, looking a little down at the ground ahead. On a beach or a scree it
   // walks across the slope; the scree is looked at from a little way out, up the slope.
@@ -126,6 +142,7 @@ async function main() {
     camera.position.set(x, current.height(x, z) + 1.7, z);
     camera.lookAt(x + (scree ? 14 : beach ? -3 : 0), current.height(x, z + 14) + (scree ? 6 : 0.4), z + 14);
     sun.target.position.set(x, 0, z + 10); sun.position.set(x - 40, 70, z + 40);
+    if (caustics.light.visible) caustics.update(shot ? 0 : water1, x, current.height(x, z + 12), z + 12);
   };
   const resize = () => { const w = holder.clientWidth || 1, h = holder.clientHeight || 1; renderer.setSize(w, h, false); canvas.style.width = `${w}px`; canvas.style.height = `${h}px`; camera.aspect = w / h; camera.updateProjectionMatrix(); };
   const frame = () => { place(); if (stonesOn) for (const s of scatters) s.update(camera); renderer.render(scene, camera); };
@@ -212,11 +229,13 @@ async function main() {
         slider('Largest stone', 'The width of the largest stones baked into the ground.', 0.004, 0.8, 0.002, 'm', fileMost, most, (v) => { b.most = v; if ((b.least ?? 0) > v) b.least = v; }),
         slider('Smallest stone', 'The width of the smallest stones. There are far more small stones than large.', 0.002, 0.4, 0.001, 'm', fb.least ?? 0.25 * fileMost, () => b.least ?? 0.25 * most(), (v) => { b.least = Math.min(v, most()); }),
         slider('Cover', 'How much of the ground lies under stones; the rest is fine grit between them.', 0.3, 0.98, 0.01, '', fb.cover ?? 0.92, () => b.cover ?? 0.92, (v) => { b.cover = v; }),
+        choice('Lying on it', 'What lies on the ground: stones, shells (ribbed fans, some cup upward) or the broken branches of coral.', ['stones', 'shells', 'branches'], { stones: 'Stones', shells: 'Shells', branches: 'Branches' }, fb.shapes ?? 'stones', () => b.shapes ?? 'stones', (v) => { b.shapes = v as GroundOptions['shapes']; }),
+        slider('Fine stuff', 'How light the fine stuff between the stones is: dark grit for gravel, pale for sand.', 0.2, 1.1, 0.05, '', fb.fines ?? 0.45, () => b.fines ?? 0.45, (v) => { b.fines = v; }),
         slider('Heaps and hollows', 'How far the ground swells up and down within a few stones, so stones lie at different levels.', 0, 0.4, 0.005, 'm', fb.swell ?? 0.5 * fileMost, () => b.swell ?? 0.5 * most(), (v) => { b.swell = v; }),
         slider('Square covers', 'The side of the square of ground that is baked. Larger shows more different stones; smaller is sharper up close.', 0.5, 12, 0.1, 'm', fb.span ?? Math.max(1, 16 * fileMost), () => b.span ?? Math.max(1, 16 * most()), (v) => { b.span = v; }),
         choice('Sharpness', 'The side of the baked maps in pixels. 2048 is sharper and takes about four times as long to bake.', ['1024', '2048'], { 1024: '1024 px', 2048: '2048 px' }, String(fb.size ?? 1024), () => String(b.size ?? 1024), (v) => { b.size = Number(v); })),
       group('Pattern',
-        choice('Pressed in', 'A pattern pressed into the ground: the ridges a rake leaves, or the ruts of wheels.', ['none', 'rake', 'tracks'], { none: 'None', rake: 'Rake', tracks: 'Ruts' }, fb.pattern ?? 'none', () => b.pattern ?? 'none', (v) => { b.pattern = v as GroundOptions['pattern']; }),
+        choice('Pressed in', 'A pattern pressed into the ground: the ridges a rake leaves, the ruts of wheels, or the ripples waves or a current leave in sand.', ['none', 'rake', 'tracks', 'ripples', 'current'], { none: 'None', rake: 'Rake', tracks: 'Ruts', ripples: 'Wave ripples', current: 'Current ripples' }, fb.pattern ?? 'none', () => b.pattern ?? 'none', (v) => { b.pattern = v as GroundOptions['pattern']; }),
         slider('Depth', 'How deep the pattern is.', 0, 0.12, 0.005, 'm', fb.relief ?? 0.03, () => b.relief ?? 0.03, (v) => { b.relief = v; }),
         slider('Ridge spacing', "How far apart a rake's ridges are.", 0.04, 0.4, 0.01, 'm', fb.pitch ?? 0.14, () => b.pitch ?? 0.14, (v) => { b.pitch = v; })),
       group('How it is drawn',
@@ -245,6 +264,7 @@ async function main() {
   const tick = (now: number) => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (walking) { along += 1.6 * dt; if (along > 380) along = 0; }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) water1 += dt;
     if (!document.hidden) frame();
     requestAnimationFrame(tick);
   };

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "coral-rubble",
+  "name": "Coral rubble",
+  "kind": "boulder",
+  "seed": 785,
+  "form": {
+    "width": 0.13,
+    "height": 0.07,
+    "depth": 0.08,
+    "bury": 0.008,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.3,
+    "jointA": 0.5,
+    "jointB": 0.5
+  },
+  "break": {
+    "rough": 0.08,
+    "chips": 2,
+    "chipDepth": 0.15
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0,
+    "corestone": 0.5
+  },
+  "surface": {
+    "colour": "#ddd5c2",
+    "colourDark": "#a29880",
+    "tintVary": 0.3,
+    "bands": 0,
+    "stain": 0.1,
+    "pits": 0.9,
+    "algae": 0.15
+  }
+}

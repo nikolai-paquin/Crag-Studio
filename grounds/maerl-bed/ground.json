@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "maerl-bed",
+  "name": "Maerl bed",
+  "stones": "maerl",
+  "bake": {
+    "size": 2048,
+    "least": 0.01,
+    "most": 0.045,
+    "span": 1.4,
+    "cover": 0.95,
+    "swell": 0.03,
+    "fines": 0.7
+  },
+  "scatter": [
+    {
+      "stones": "maerl",
+      "options": {
+        "density": 6,
+        "least": 0.4,
+        "largest": 0.9,
+        "most": 6000
+      }
+    },
+    {
+      "stones": "shore-boulders",
+      "options": {
+        "density": 0.003,
+        "least": 0.4,
+        "largest": 1,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "sink": 0.3
+      }
+    }
+  ],
+  "land": {
+    "shape": "seabed"
+  },
+  "sky": "#27808e",
+  "deep": 8
+}

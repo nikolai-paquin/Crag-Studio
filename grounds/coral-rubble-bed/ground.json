@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "coral-rubble-bed",
+  "name": "Coral rubble",
+  "stones": "coral-rubble",
+  "bake": {
+    "size": 2048,
+    "least": 0.03,
+    "most": 0.13,
+    "span": 2.4,
+    "cover": 0.95,
+    "fines": 0.85,
+    "floor": "#d6c8a6",
+    "shapes": "branches",
+    "swell": 0.06
+  },
+  "scatter": [
+    {
+      "stones": "coral-rubble",
+      "options": {
+        "density": 5,
+        "least": 0.8,
+        "largest": 2,
+        "most": 6000
+      }
+    },
+    {
+      "stones": "reef-limestone",
+      "options": {
+        "density": 0.01,
+        "least": 0.3,
+        "largest": 0.9,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "sink": 0.3
+      }
+    }
+  ],
+  "land": {
+    "shape": "seabed"
+  },
+  "sky": "#2b8a96",
+  "deep": 6
+}

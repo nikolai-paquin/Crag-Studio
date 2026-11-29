@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "reef-limestone",
+  "name": "Reef limestone",
+  "kind": "boulder",
+  "seed": 336,
+  "form": {
+    "width": 1.8,
+    "height": 1.296,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.5,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#d8ceb8",
+    "colourDark": "#9a8f78",
+    "tintVary": 0.25,
+    "bands": 0,
+    "stain": 0.2,
+    "pits": 0.95,
+    "pebbles": 0.3
+  }
+}

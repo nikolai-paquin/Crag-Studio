@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "trench-wall",
+  "name": "Trench wall",
+  "kind": "landform",
+  "seed": 325,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 12,
+    "depth": 4,
+    "bury": 1,
+    "overhang": 0.3,
+    "undercut": 0.2
+  },
+  "fabric": {
+    "beds": 2,
+    "jointA": 2.4,
+    "jointB": 2.2,
+    "persist": 0.6,
+    "dip": 20
+  },
+  "break": {
+    "loss": 0.184,
+    "rough": 0.149
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.6,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#3f3d3c",
+    "colourDark": "#1f1e1e",
+    "tintVary": 0.15,
+    "bands": 0.1,
+    "stain": 0.2,
+    "silt": 0.5,
+    "crust": 0.3
+  }
+}

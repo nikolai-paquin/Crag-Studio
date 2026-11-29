@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "pillow-lava-floor",
+  "name": "Pillow lava floor",
+  "stones": "pillow-basalt",
+  "bake": {
+    "size": 2048,
+    "least": 0.35,
+    "most": 1.1,
+    "span": 9,
+    "cover": 0.98,
+    "swell": 0.5,
+    "fines": 0.5
+  },
+  "material": {
+    "depth": 0.5
+  },
+  "scatter": [
+    {
+      "stones": "pillow-basalt",
+      "options": {
+        "density": 0.03,
+        "least": 0.25,
+        "largest": 0.7,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "sink": 0.3
+      }
+    }
+  ],
+  "land": {
+    "shape": "seabed",
+    "roll": 1
+  },
+  "sky": "#0f3646",
+  "deep": 30
+}

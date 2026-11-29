@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "scalloped-channel",
+  "name": "Scalloped channel wall",
+  "kind": "landform",
+  "seed": 328,
+  "form": {
+    "shape": "face",
+    "width": 10,
+    "height": 5,
+    "depth": 3.5,
+    "bury": 0.8,
+    "curve": -0.6,
+    "undercut": 0.3
+  },
+  "fabric": {
+    "beds": 2.5,
+    "jointA": 4,
+    "jointB": 4,
+    "persist": 0.2
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.1
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.2,
+    "recess": 0.1,
+    "scallops": 1
+  },
+  "surface": {
+    "colour": "#bcb7aa",
+    "colourDark": "#7d786c",
+    "tintVary": 0.15,
+    "bands": 0.2,
+    "stain": 0.3,
+    "wet": 0.5,
+    "sheen": 0.3
+  }
+}

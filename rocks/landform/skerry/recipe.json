@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "skerry",
+  "name": "Skerry",
+  "kind": "landform",
+  "seed": 304,
+  "form": {
+    "shape": "dome",
+    "width": 10,
+    "height": 1.8,
+    "depth": 6,
+    "bury": 0.8,
+    "lean": 25
+  },
+  "fabric": {
+    "beds": 0.8,
+    "dip": 12,
+    "jointA": 2.2,
+    "jointB": 3,
+    "persist": 0.5
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.45
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.6,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#6b665f",
+    "colourDark": "#3c3935",
+    "tintVary": 0.25,
+    "bands": 0.3,
+    "stain": 0.3,
+    "lichen": 0.3,
+    "tide": 1.1,
+    "splash": 0.6,
+    "barnacles": 0.6,
+    "mussels": 0.4,
+    "algae": 0.5
+  }
+}

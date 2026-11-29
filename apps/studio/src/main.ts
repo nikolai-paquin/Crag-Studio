@@ -365,7 +365,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'r' || k === 'R') change((r) => { r.seed = Math.floor(Math.random() * 4294967296); }, 'seed');
   else if (k === 'j' || k === 'ArrowDown') { e.preventDefault(); step(1); }
   else if (k === 'k' || k === 'ArrowUp') { e.preventDefault(); step(-1); }
-  else if (k >= '1' && k <= '4') setLight(LIGHTINGS[Number(k) - 1]);
+  else if (k >= '1' && k <= '5') setLight(LIGHTINGS[Number(k) - 1]);
   else if (k === 'l' || k === 'L') setLevel(cycle(LEVELS, view.level as (typeof LEVELS)[number]));
   else if (k === 'm' || k === 'M') setShow(cycle(SHOWS, view.show));
   else if (k === 'w' || k === 'W') setWire(!view.wire);

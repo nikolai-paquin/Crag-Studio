@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "lava-tube-length",
+  "name": "Lava tube length",
+  "kind": "landform",
+  "seed": 316,
+  "form": {
+    "shape": "tube",
+    "width": 7,
+    "height": 4.6,
+    "depth": 9,
+    "bury": 0.6,
+    "hole": 0.35
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 3,
+    "jointB": 3,
+    "persist": 0.2
+  },
+  "break": {
+    "loss": 0.085,
+    "rough": 0.36
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.3,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#2c2a2b",
+    "colourDark": "#161516",
+    "tintVary": 0.12,
+    "bands": 0,
+    "stain": 0.1,
+    "sheen": 0.35,
+    "pits": 0.255,
+    "ropes": 0.6
+  }
+}

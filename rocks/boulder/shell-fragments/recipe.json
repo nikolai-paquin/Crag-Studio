@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "shell-fragments",
+  "name": "Shell fragments",
+  "kind": "boulder",
+  "seed": 344,
+  "form": {
+    "width": 0.08,
+    "height": 0.05,
+    "depth": 0.07,
+    "bury": 0.008,
+    "variants": 3
+  },
+  "fabric": {
+    "beds": 0.1,
+    "jointA": 0.2,
+    "jointB": 0.2
+  },
+  "break": {
+    "rough": 0.05,
+    "chips": 5,
+    "chipDepth": 0.3
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#e6dcc8",
+    "colourDark": "#b39c7c",
+    "tintVary": 0.7,
+    "bands": 0.8,
+    "stain": 0,
+    "sheen": 0.4
+  }
+}

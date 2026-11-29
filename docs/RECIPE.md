@@ -152,8 +152,16 @@ The surface fields are as for other rock.
 | `column`, `column-length` | A basalt column standing (with `group`, several side by side), or a fallen length lying | `group` |
 | `flowstone`, `curtain`, `terrace` | Grown stone: a cascade against a wall, a hanging sheet, rimmed pools | `group` (the pools) |
 | `crystals`, `geode` | A cluster of six-sided crystals; a hollow stone lined with them, broken open | `group`, `hole` |
+| `pools` | A shore platform with rock pools ground into its top | `group` (how many pools) |
+| `grooves` | Spur and groove: fingers of reef running out along +z with channels between | `group` (how many spurs) |
+| `bluehole` | The rim of a round shaft in a reef or a limestone floor, wider below its lip | `hole`, `undercut`, `bury` (how far down the shaft goes) |
+| `blowhole` | A block of shore rock with a sea cave in its foot (+z) and a shaft from the cave's end to its top | `hole` |
+| `pillows` | Pillow lava: rounded lobes piled into a mound, or with a small `taper` a wall | `taper` |
+| `tube` | A length of lava tube along z, open at both ends, with shelves along its walls | `hole` (how wide the passage is), `gully` (a skylight) |
+| `chimneys` | The chimneys of a hot spring on the sea floor, on a mound; smooth and fluted, carbonate or tufa towers | `group`, `taper`, `break.rough` (how lumpy) |
+| `armour` | A heap of large blocks: a breakwater's armour stone | `fabric.jointA` (the size of a block), `taper` |
 
-`weather.hollows` eats rounded hollows into any of them; `weather.flutes` runs grooves down them. A landform is budgeted by its largest dimension as a boulder is (under 1 m a stone, under 4 m a boulder, to 12 m a block, over that a cliff piece). The gate's floor for flat faces is not applied to landforms.
+`weather.hollows` eats rounded hollows into any of them; `weather.flutes` runs grooves down them; `weather.scallops` cuts the shallow cups flowing water leaves side by side; `weather.borings` pits the surface as urchins and piddocks do between the tides (in the maps only). A landform is budgeted by its largest dimension as a boulder is (under 1 m a stone, under 4 m a boulder, to 12 m a block, over that a cliff piece). The gate's floor for flat faces is not applied to landforms.
 
 ## Worked stone
 
@@ -166,6 +174,22 @@ A boulder or a landform with `form.variants` of 2 to 4 gives that many different
 ## Covers, veins and what the rock is made of
 
 All in `surface`, all 0 (none) to 1, on any kind: `moss`, `snow`, `wet`, `varnish` (desert varnish), `salt`, `soot`, and `waterline` (metres above the ground line: dark below, a pale rim at it). `veins` with `veinColour`, and `ore` to make them shine. `pebbles` (conglomerate), `fold` (gneiss), `crossBed` (dune sandstone), `ropes` (pahoehoe), `flint` (chalk).
+
+### Covers of rock in the sea
+
+Also in `surface`, on any kind. `tide` is the height of high water in metres above the ground line, which is then low water; with it the covers lie in the bands they do on a shore, and with `tide` at 0 they lie all over, as on rock that never dries.
+
+| Field | What it is | Where it lies with a tide |
+|---|---|---|
+| `splash` | The black lichen of the splash zone | Just above high water |
+| `barnacles` | A pale crust of small shells | The upper half of the shore |
+| `mussels` | Blue-black beds, a little glossy | Below the barnacles |
+| `algae` | A green film on what faces up, and brown weed | Green to high water, brown lowest |
+| `coralline` | Pink-white crusts, most in the shade | The lower half |
+| `silt` | Fine pale mud on whatever faces up | Anywhere |
+| `crust` | The black knobbly iron and manganese crust of the deep sea floor | Anywhere |
+
+They are colour and finish only (and the crust's knobs in the normal map). Living things that stand off the rock (coral, kelp, anemones) are not made here. Like the other covers they stay with a shape when it is put in another rock.
 
 ## Any shape in any rock
 

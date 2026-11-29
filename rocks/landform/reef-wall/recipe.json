@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "reef-wall",
+  "name": "Reef wall",
+  "kind": "landform",
+  "seed": 308,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 10,
+    "depth": 4,
+    "bury": 1,
+    "overhang": 0.5,
+    "bench": 0.35,
+    "undercut": 0.3
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.9,
+    "jointA": 3,
+    "jointB": 3.4,
+    "wander": 1,
+    "persist": 0.3
+  },
+  "break": {
+    "loss": 0.182,
+    "rough": 0.161
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.5,
+    "recess": 0.5,
+    "hollows": 0.361,
+    "borings": 0.144
+  },
+  "surface": {
+    "colour": "#cfc5b0",
+    "colourDark": "#8f8470",
+    "tintVary": 0.2,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.313,
+    "coralline": 0.6,
+    "algae": 0.45,
+    "silt": 0.3
+  }
+}

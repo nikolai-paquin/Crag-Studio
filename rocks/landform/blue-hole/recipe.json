@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "blue-hole",
+  "name": "Blue hole rim",
+  "kind": "landform",
+  "seed": 313,
+  "form": {
+    "shape": "bluehole",
+    "width": 13,
+    "height": 1.6,
+    "depth": 13,
+    "bury": 4,
+    "hole": 0.65,
+    "undercut": 0.8
+  },
+  "fabric": {
+    "beds": 1,
+    "jointA": 3,
+    "jointB": 3.4,
+    "wander": 1,
+    "persist": 0.3
+  },
+  "break": {
+    "loss": 0.111,
+    "rough": 0.096
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.4,
+    "recess": 0.4,
+    "borings": 0.084
+  },
+  "surface": {
+    "colour": "#d2cab8",
+    "colourDark": "#958b78",
+    "tintVary": 0.128,
+    "bands": 0.15,
+    "stain": 0.4,
+    "pits": 0.266,
+    "coralline": 0.24,
+    "algae": 0.4,
+    "silt": 0.3
+  }
+}

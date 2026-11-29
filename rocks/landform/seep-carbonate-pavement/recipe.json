@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "seep-carbonate-pavement",
+  "name": "Seep carbonate pavement",
+  "kind": "landform",
+  "seed": 326,
+  "form": {
+    "shape": "pavement",
+    "width": 10,
+    "height": 0.5,
+    "depth": 8,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.3,
+    "jointA": 1.6,
+    "jointB": 2.2,
+    "jointVary": 1,
+    "wander": 1,
+    "jointAngle": 65
+  },
+  "break": {
+    "loss": 0.255,
+    "rough": 0.36
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.9,
+    "recess": 0.2,
+    "hollows": 0.3
+  },
+  "surface": {
+    "colour": "#b9b6aa",
+    "colourDark": "#77746a",
+    "tintVary": 0.25,
+    "bands": 0,
+    "stain": 0.4,
+    "pits": 0.51,
+    "silt": 0.4,
+    "crust": 0.1
+  }
+}

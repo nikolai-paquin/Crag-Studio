@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "breakwater-armour",
+  "name": "Breakwater armour stone",
+  "kind": "landform",
+  "seed": 330,
+  "form": {
+    "shape": "armour",
+    "width": 12,
+    "height": 4,
+    "depth": 8,
+    "bury": 0.8,
+    "taper": 0.85
+  },
+  "fabric": {
+    "jointA": 2
+  },
+  "break": {
+    "rough": 0.186
+  },
+  "weather": {
+    "round": 0.3
+  },
+  "surface": {
+    "colour": "#8b8782",
+    "colourDark": "#54514e",
+    "tintVary": 0.3,
+    "bands": 0,
+    "stain": 0.3,
+    "speckle": 0.5,
+    "tide": 2.2,
+    "splash": 0.6,
+    "barnacles": 0.6,
+    "mussels": 0.4,
+    "algae": 0.5
+  }
+}

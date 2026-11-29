@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "cobble-seabed",
+  "name": "Cobble seabed",
+  "stones": "river-cobbles",
+  "bake": {
+    "size": 2048,
+    "least": 0.05,
+    "most": 0.26,
+    "span": 4,
+    "swell": 0.12
+  },
+  "scatter": [
+    {
+      "stones": "river-cobbles",
+      "options": {
+        "density": 1.2,
+        "least": 0.6,
+        "largest": 1.4,
+        "most": 6000
+      }
+    },
+    {
+      "stones": "shore-boulders",
+      "options": {
+        "density": 0.02,
+        "least": 0.5,
+        "largest": 1.5,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "sink": 0.3
+      }
+    }
+  ],
+  "land": {
+    "shape": "seabed"
+  },
+  "sky": "#1d6474",
+  "deep": 16
+}

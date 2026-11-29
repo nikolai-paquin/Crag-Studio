@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "pier-footing",
+  "name": "Pier footing",
+  "kind": "masonry",
+  "seed": 335,
+  "form": {
+    "shape": "plinth",
+    "width": 5,
+    "height": 3.2,
+    "depth": 2.6,
+    "bury": 0.6
+  },
+  "fabric": {
+    "beds": 0.45,
+    "jointA": 1,
+    "jointVary": 0.4
+  },
+  "break": {
+    "loss": 0.03,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.4
+  },
+  "surface": {
+    "colour": "#8f8a82",
+    "colourDark": "#5a5650",
+    "tintVary": 0.25,
+    "bands": 0.1,
+    "stain": 0.4,
+    "tide": 2,
+    "splash": 0.6,
+    "barnacles": 0.6,
+    "mussels": 0.4,
+    "algae": 0.5
+  }
+}

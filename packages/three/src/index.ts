@@ -7,3 +7,4 @@ export { createFoot, type Foot, type FootOptions } from './foot';
 export { disposeObject, disposeMaterial } from './dispose';
 export { createColumnField, type ColumnField, type ColumnFieldOptions } from './columns';
 export { createGroundMaterial, createScatter, type GroundMaterial, type GroundMaterialOptions, type Scatter, type ScatterOptions } from './ground';
+export { createCaustics, type Caustics, type CausticsOptions } from './caustics';

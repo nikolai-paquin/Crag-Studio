@@ -15,11 +15,18 @@
 // height at a place is the highest stone over it, or the fine stuff between stones where there is none. Colour comes
 // from the same surface code as every other rock, each stone reading its own part of the rock so no two are alike.
 //
-// A pattern may be pressed into it: the ridges a rake leaves in a gravel garden, or the ruts of wheels.
+// A pattern may be pressed into it: the ridges a rake leaves in a gravel garden, the ruts of wheels, or the ripples
+// water leaves in sand. Waves, which wash to and fro, leave even ripples with sharp straight crests; a current, which
+// runs one way, leaves ripples with a long gentle back and a short steep front, their crests bent (J. R. L. Allen,
+// "Current Ripples: Their Relation to Patterns of Water and Sediment Motion", 1968).
+//
+// What lies on the ground need not be stones. With `shapes` it is shells (shallow ribbed fans, some lying cup
+// upward) or branches (the broken fingers of coral: short knobbed rods). And `fines` is how light the fine stuff
+// between is: dark grit for a gravel lot, pale for sand, where the sand is most of what shows.
 import { cos, sin } from './kit';
 import { unit1, unit3, vnoise } from './noise';
 import { normalise, type Recipe } from './recipe';
-import { createShade, toSrgb8 } from './surface';
+import { createShade, hex, toSrgb8 } from './surface';
 
 export interface GroundOptions {
   /** The side of the maps, pixels (default 1024). */
@@ -30,8 +37,16 @@ export interface GroundOptions {
   least?: number; most?: number;
   /** How much of the ground lies under stones, 0 to 1 (default 0.92: stones touching, a little fine stuff between). */
   cover?: number;
-  /** A pattern pressed into the ground: 'rake' (parallel ridges a hand apart) or 'tracks' (two wheel ruts). */
-  pattern?: 'none' | 'rake' | 'tracks';
+  /** A pattern pressed into the ground: 'rake' (parallel ridges a hand apart), 'tracks' (two wheel ruts), 'ripples'
+   * (the even ripples waves leave in sand) or 'current' (the lopsided, bent ripples of a current). */
+  pattern?: 'none' | 'rake' | 'tracks' | 'ripples' | 'current';
+  /** What lies on the ground: 'stones' (the default), 'shells' or 'branches'. */
+  shapes?: 'stones' | 'shells' | 'branches';
+  /** How light the fine stuff between the stones is, as a share of the rock's own colour (default 0.45). */
+  fines?: number;
+  /** The colour of the fine stuff, '#rrggbb', where it is not the stones' own rock ground small: pale mud under
+   * black nodules, sand under shells. `fines` still lightens or darkens it. */
+  floor?: string;
   /** How deep the pattern is, metres (default 0.03), and for a rake how far apart its ridges are, metres (default 0.14). */
   relief?: number; pitch?: number;
   /** How far the ground swells up and down within the square, metres (default half the largest stone's width):
@@ -62,7 +77,7 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   const r = normalise(input), f = r.form, S = Math.max(64, Math.round(options.size ?? 1024));
   const most = options.most ?? f.width, least = Math.min(most, options.least ?? 0.25 * most), span = options.span ?? Math.max(1, 16 * most);
   const want = Math.min(0.98, Math.max(0.05, options.cover ?? 0.92)), pattern = options.pattern ?? 'none', relief = options.relief ?? 0.03, seed = (options.seed ?? r.seed) | 0;
-  const round = r.weather.round ?? 0.5, flat = Math.min(1.2, Math.max(0.15, f.height / f.width)), long = Math.min(1.5, Math.max(0.5, f.depth / f.width));
+  const kind = options.shapes ?? 'stones', fines = options.fines ?? 0.45, round = kind === 'stones' ? r.weather.round ?? 0.5 : 1, flat = Math.min(1.2, Math.max(0.15, f.height / f.width)), long = Math.min(1.5, Math.max(0.5, f.depth / f.width));
   const s1 = (seed ^ 0x1b873593) | 0, s2 = (seed ^ 0x7ed55d16) | 0, s3 = (seed ^ 0x45d9f3b3) | 0;
   // The pattern: a height added to the ground everywhere, which the stones ride on. It repeats with the square.
   const lines = Math.max(1, Math.round(span / (options.pitch ?? 0.14)));
@@ -70,7 +85,15 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   // pattern and the stones lie.
   const swell = options.swell ?? 0.5 * most, TWO_PI = 6.283185307179586, p1 = 6.2832 * unit1(11, s3), p2 = 6.2832 * unit1(12, s3), p3 = 6.2832 * unit1(13, s3), p4 = 6.2832 * unit1(14, s3);
   const swelled = (x: number, z: number) => { const u = (x / span) * TWO_PI, v = (z / span) * TWO_PI; return swell * (0.3 * sin(2 * u + p1) * sin(v + p2) + 0.25 * sin(3 * v + u + p3) + 0.2 * sin(3 * u - 2 * v + p4) + 0.12 * sin(5 * u + 4 * v + p1 + p3)); };
+  // (ripples bend as they run: by whole numbers of waves along z, so the square still tiles)
+  const bend = (z: number) => { const v = (z / span) * TWO_PI; return 0.5 * sin(2 * v + p2) + 0.3 * sin(5 * v + p4) + 0.2 * sin(9 * v + p1); };
   const pattern1 = (x: number, _z: number): number => {
+    if (pattern === 'ripples' || pattern === 'current') {
+      const lop = pattern === 'current', t = (x / span) * lines + (lop ? 0.45 : 0.16) * bend(_z), g = t - Math.floor(t);
+      // (a wave ripple: a rounded trough and a sharp crest, the same both ways. A current's: a long back, a short front)
+      if (!lop) { const a = 2 * g - 1, b = a < 0 ? -a : a; return relief * (1 - b) * (1 - b); }
+      return relief * (g < 0.72 ? g / 0.72 : (1 - g) / 0.28) * (0.75 + 0.25 * sin((_z / span) * TWO_PI * 3 + p3 + 6.2832 * unit1(Math.floor(t), s3)));
+    }
     if (pattern === 'rake') { const t = (x / span) * lines, g = 2 * (t - Math.floor(t)) - 1, a = g < 0 ? -g : g; return relief * (1 - a * a * a); }
     if (pattern === 'tracks') { let d = 0; for (const at of [0.32, 0.68]) { const off = Math.abs(x / span - at) * span, w = 0.16; if (off < w) d -= relief * (1 - (off / w) * (off / w)); } return d + relief; }
     return 0;
@@ -88,19 +111,19 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   const wrap = (d: number) => (d > span / 2 ? d - span : d < -span / 2 ? d + span : d);
   let covered = 0;
   for (let i = 0; i < sizes.length && covered < want * span * span; i++) {
-    const a = sizes[i] / 2, b = a * long * (0.8 + 0.4 * unit3(i, 1, 0, s2));
+    const a = sizes[i] / 2, b = a * (kind === 'branches' ? 0.2 + 0.12 * unit3(i, 1, 0, s2) : long * (0.8 + 0.4 * unit3(i, 1, 0, s2)));
     for (let attempt = 0; attempt < 24; attempt++) {
       const x = unit3(i, attempt, 1, s1) * span, z = unit3(i, attempt, 2, s1) * span, bx = binOf(x), bz = binOf(z);
       let free = true;
       for (let dz = -1; dz <= 1 && free; dz++) for (let dx = -1; dx <= 1 && free; dx++) for (const j of grid[((bz + dz + bins) % bins) * bins + ((bx + dx + bins) % bins)]) {
-        const ox = wrap(x - P[j * 10]), oz = wrap(z - P[j * 10 + 1]), reach = 0.82 * (a + P[j * 10 + 2]);
+        const ox = wrap(x - P[j * 10]), oz = wrap(z - P[j * 10 + 1]), reach = kind === 'branches' ? 0.35 * (a + P[j * 10 + 2]) : 0.82 * (a + P[j * 10 + 2]);
         if (ox * ox + oz * oz < reach * reach) { free = false; break; }
       }
       if (!free) continue;
       const turn = 6.2832 * unit3(i, 3, 0, s2), k = P.length / 10;
       P.push(x, z, a, b, 2 * a * flat * (0.75 + 0.5 * unit3(i, 4, 0, s2)), cos(turn), sin(turn), (unit3(i, 5, 0, s2) - 0.5) * (1 - round), (unit3(i, 6, 0, s2) - 0.5) * (1 - round), pressed(x, z));
       grid[bz * bins + bx].push(k);
-      covered += 3.1416 * a * b;
+      covered += (kind === 'branches' ? 0.6 : 1) * 3.1416 * a * b;
       break;
     }
   }
@@ -117,6 +140,22 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
       const o = j * 10, ox = wrap(x - P[o]), oz = wrap(z - P[o + 1]), u = (ox * P[o + 5] + oz * P[o + 6]) / P[o + 2], v = (oz * P[o + 5] - ox * P[o + 6]) / P[o + 3];
       let q = u * u + v * v;
       if (q >= 1) continue;
+      if (kind !== 'stones') {
+        let h: number;
+        if (kind === 'shells') {
+          // (a shell: a fan from a hinge at one end, ribbed from the hinge outward, a low dome; one in three lies
+          // cup upward, its rim the highest of it)
+          const fan = u / (v + 1.35), ribs = 0.5 + 0.5 * sin(26 * fan + j), edge = 1 - q, dome = Math.sqrt(edge), cupped = j % 3 === 0;
+          h = P[o + 9] + P[o + 4] * 0.5 * ((cupped ? 0.75 * (edge < 0.3 ? edge / 0.3 : 1) * (0.35 + 0.65 * q) : dome) * (0.86 + 0.14 * ribs) - 0.12);
+        } else {
+          // (a branch: a rod with rounded ends, knobbed along its length, one in three forked at one end)
+          const w = j % 3 === 0 && u > 0.2 ? (v < 0 ? -v : v) * 2 - 0.9 * (u - 0.2) : v, across = w * w, knob = 1 + 0.22 * sin(u * 11 + j * 1.3);
+          if (across * knob >= 1 - u * u * u * u) continue;
+          h = P[o + 9] + 2 * P[o + 3] * (Math.sqrt(1 - (across * knob) / (1 - u * u * u * u)) * (0.8 + 0.2 * knob) - 0.15 + 0.3 * P[o + 7] * u);
+        }
+        if (h > best) { best = h; who = j; bu = u * P[o + 2]; bv = v * P[o + 3]; }
+        continue;
+      }
       if (round < 0.95) {
         // (how far out toward its nearest side the place is, squared, in place of how far out from its middle)
         const shape = SIDES[j % 3]; let m = 0;
@@ -150,6 +189,7 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   // Colour: the recipe's own surface, each stone read at a place of its own in the rock, in its own frame.
   let current = 0;
   const shade = createShade(r, { seed: r.seed, bedN: [0, 1, 0], along: [1, 0, 0], block: (_x, _y, _z, out) => { out[0] = current; out[1] = current * 31; out[2] = current * 17; } }, 2.5 * texel);
+  const floor = options.floor && /^#[0-9a-fA-F]{6}$/.test(options.floor) ? hex(options.floor) : null;
   const vary = r.surface.tintVary ?? 0.3, colour = new Uint8Array(n * 4), normal = new Uint8Array(n * 4), orm = new Uint8Array(n * 4), height = new Uint8Array(n * 4), rgb = new Float64Array(4), depth = 0.5 * least * flat + 0.01;
   for (let row = 0; row < S; row++) for (let col = 0; col < S; col++) {
     const i = row * S + col, east = tall[row * S + ((col + 1) % S)], west = tall[row * S + ((col + S - 1) % S)], south = tall[((row + 1) % S) * S + col], north = tall[((row + S - 1) % S) * S + col];
@@ -165,7 +205,8 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
     else {
       // (the fine stuff: the rock's own colour, darker and duller, as grit and dirt between stones are)
       current = 0; shade(col * texel, 0, row * texel, 0, 1, 0, rgb);
-      const grit = 0.45 + 0.2 * vnoise(col * texel * 60, 0.7, row * texel * 60, s3);
+      if (floor) { const m = 0.9 + 0.2 * vnoise(col * texel * 7, 1.9, row * texel * 7, s2); rgb[0] = floor[0] * m; rgb[1] = floor[1] * m; rgb[2] = floor[2] * m; }
+      const grit = fines + 0.2 * vnoise(col * texel * 60, 0.7, row * texel * 60, s3);
       rgb[0] *= grit; rgb[1] *= grit; rgb[2] *= grit; rgb[3] = 0.95;
     }
     colour[i * 4] = toSrgb8(rgb[0]); colour[i * 4 + 1] = toSrgb8(rgb[1]); colour[i * 4 + 2] = toSrgb8(rgb[2]); colour[i * 4 + 3] = 255;
@@ -173,5 +214,5 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
     orm[i * 4] = Math.round(255 * ao); orm[i * 4 + 1] = Math.round(255 * rgb[3]); orm[i * 4 + 2] = 0; orm[i * 4 + 3] = 255;
     height[i * 4] = Math.round((255 * (tall[i] - low)) / range); height[i * 4 + 1] = who >= 0 ? 255 : 0; height[i * 4 + 2] = 0; height[i * 4 + 3] = 255;
   }
-  return { size: S, span, colour, normal, orm, height, heightRange: range, pitch: pattern === 'rake' ? 1 / lines : pattern === 'tracks' ? 1 : 0, stones: count, cover: under / n };
+  return { size: S, span, colour, normal, orm, height, heightRange: range, pitch: pattern === 'rake' || pattern === 'ripples' || pattern === 'current' ? 1 / lines : pattern === 'tracks' ? 1 : 0, stones: count, cover: under / n };
 }

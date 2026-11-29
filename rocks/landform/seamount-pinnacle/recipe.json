@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "seamount-pinnacle",
+  "name": "Seamount pinnacle",
+  "kind": "landform",
+  "seed": 311,
+  "form": {
+    "shape": "stack",
+    "width": 7,
+    "height": 11,
+    "depth": 6,
+    "bury": 1,
+    "taper": 0.7
+  },
+  "fabric": {
+    "beds": 1.6,
+    "jointA": 2.4,
+    "jointB": 2.8,
+    "persist": 0.4
+  },
+  "break": {
+    "loss": 0.255,
+    "rough": 0.432
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.5,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#57534f",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.2,
+    "bands": 0,
+    "stain": 0.2,
+    "pits": 0.255,
+    "coralline": 0.5,
+    "algae": 0.3,
+    "silt": 0.35
+  }
+}

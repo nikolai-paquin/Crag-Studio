@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "blowhole-rock",
+  "name": "Blowhole",
+  "kind": "landform",
+  "seed": 303,
+  "form": {
+    "shape": "blowhole",
+    "width": 8,
+    "height": 4.5,
+    "depth": 9,
+    "bury": 0.8,
+    "hole": 0.6
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2.4,
+    "jointB": 2.8,
+    "persist": 0.4
+  },
+  "break": {
+    "loss": 0.123,
+    "rough": 0.186
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.5,
+    "recess": 0.25
+  },
+  "surface": {
+    "colour": "#4b4a4c",
+    "colourDark": "#28272a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.184,
+    "wet": 0.5,
+    "tide": 1.6,
+    "splash": 0.6,
+    "barnacles": 0.6,
+    "mussels": 0.4,
+    "algae": 0.5
+  }
+}

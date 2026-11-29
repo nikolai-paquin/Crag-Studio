@@ -28,6 +28,9 @@
 - Stone ground: `buildGround()` bakes a tiling square of gravel, cobbles or scree from a recipe's stones (`crag ground` writes it), `createGroundMaterial()` draws it, and `createScatter()` stands real stones round the eye with a cap on their number. The ground is drawn with depth and never repeats (patches with a throw each, joined by stone height). Five grounds are in `grounds/` and in the studio's list: a gravel lot, raked gravel, a dry riverbed, a shingle beach and a scree slope.
 - Any shape in any rock: `dress(shape, rock)` in core and the studio's Rock type menu put one recipe's rock on another's shape.
 - 82 boulders of rock types from Wikipedia's list of rock types (andesite to taconite).
+- Rock in the sea: eight more landform shapes (`pools`, `grooves`, `bluehole`, `blowhole`, `pillows`, `tube`, `chimneys`, `armour`); `weather.scallops` and `weather.borings`; sea covers (`tide`, `splash`, `barnacles`, `mussels`, `algae`, `coralline`, `silt`, `crust`); 45 recipes of shore, sea-floor and harbour rock.
+- Sea-bed ground: `buildGround()` takes wave and current ripples, shells or coral branches in place of stones, and a lightness and colour for the fine stuff; the ground material takes a wet band; eleven grounds of sea floor and shore.
+- Under water: `createCaustics()` in the adapter; the stage's fifth lighting, `underwater`; a ground with `deep` is shown under water on the ground page.
 - Recipes: about ninety more, in `rocks/landform`, `rocks/masonry`, `rocks/boulder` and `rocks/cave` (`docs/ROCK-LIST.md` says which answers which need).
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 

@@ -69,7 +69,7 @@ export interface Fabric { beds: number; bedVary: number; dip: number; strike: nu
  * broken face is, how many corners are broken off by flat cuts and how deep those cuts go. */
 export interface Break { loss: number; depth: number; rough: number; chips: number; chipDepth: number }
 /** The shapes a landform may be (shape.ts says what each is). */
-export const SHAPES = ['stack', 'spire', 'fin', 'ledge', 'dome', 'pavement', 'arch', 'hoodoo', 'cone', 'face', 'cluster', 'split', 'column', 'column-length', 'flowstone', 'curtain', 'terrace', 'crystals', 'geode'] as const;
+export const SHAPES = ['stack', 'spire', 'fin', 'ledge', 'dome', 'pavement', 'arch', 'hoodoo', 'cone', 'face', 'cluster', 'split', 'column', 'column-length', 'flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pools', 'grooves', 'bluehole', 'blowhole', 'pillows', 'tube', 'chimneys', 'armour'] as const;
 /** The pieces of worked stone (masonry.ts). `kit` gives a wall, a corner, a tower, a battlement, a slit and a gate from one recipe. */
 export const WORKS = ['kit', 'wall', 'corner', 'tower', 'battlement', 'slit', 'gate', 'ruin', 'steps', 'paving', 'bridge', 'plinth'] as const;
 /** Rounding of outer edges and corners, how far the joints have opened into cracks, and how far soft beds stand back. */
@@ -80,6 +80,10 @@ export interface Weather { round: number; open: number; recess: number;
   /** A landform: rounded hollows eaten into the rock, from pits a hand across to bowls (the honeycomb of sandstone,
    * a riverbed's potholes). And `flutes`: grooves run down it by water, as on clay slopes and limestone. */
   hollows?: number; flutes?: number;
+  /** A landform in the sea or a stream: `borings`, the small pits that urchins, piddocks and sponges bore into rock
+   * between the tides (they are in the maps, not the mesh); `scallops`, the shallow dished cups that flowing water
+   * cuts side by side into a wall or a floor. */
+  borings?: number; scallops?: number;
   /** How far each block has weathered into a rounded stone of its own, as granite's do in a tor: the joints between
    * blocks open into rounded clefts, widest at the surface (spheroidal weathering). */
   corestone?: number }
@@ -98,6 +102,13 @@ export interface Surface { colour: string; colourDark: string; tintVary: number;
    * desert varnish on old steep faces; a pale salt crust low down; soot. `waterline` is the height, metres above the
    * ground line, to which the rock stands in water: dark below, with a pale line at it (0 for none). */
   moss?: number; snow?: number; wet?: number; varnish?: number; salt?: number; soot?: number; waterline?: number;
+  /** Covers of rock in the sea. `tide` is the height of high water, metres above the ground line (which is then low
+   * water); with it the covers below lie in the bands they do on a shore, and without it (0) all over, as on rock
+   * that is always under water. `splash`: the black band of lichen just above high water. `barnacles`: a pale crust
+   * in the upper shore. `mussels`: a blue-black band below the barnacles. `algae`: a green film on what faces up and
+   * brown weed low down. `coralline`: the pink-white crusts of low and shaded rock. `silt`: fine pale mud settled on
+   * whatever faces up. `crust`: the black knobbly iron and manganese crust of the deep sea floor. */
+  tide?: number; splash?: number; barnacles?: number; mussels?: number; algae?: number; coralline?: number; silt?: number; crust?: number;
   /** Veins: sheets of another mineral cutting through the rock, how many (0 none to 1) and in what colour; with
    * `ore` they shine as metal does. */
   veins?: number; veinColour?: string; ore?: number;
@@ -118,6 +129,7 @@ export const colour = (key: string, def: string): FieldSpec => ({ key, type: 'co
 const SURFACE = [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35), num('bands', 0, 1, 0.5), num('stain', 0, 1, 0.5),
   num('speckle', 0, 1, 0), num('sheen', 0, 1, 0), num('pits', 0, 1, 0), num('lichen', 0, 1, 0),
   num('moss', 0, 1, 0), num('snow', 0, 1, 0), num('wet', 0, 1, 0), num('varnish', 0, 1, 0), num('salt', 0, 1, 0), num('soot', 0, 1, 0), num('waterline', 0, 12, 0),
+  num('tide', 0, 12, 0), num('splash', 0, 1, 0), num('barnacles', 0, 1, 0), num('mussels', 0, 1, 0), num('algae', 0, 1, 0), num('coralline', 0, 1, 0), num('silt', 0, 1, 0), num('crust', 0, 1, 0),
   num('veins', 0, 1, 0), colour('veinColour', '#e8e2d2'), num('ore', 0, 1, 0), num('pebbles', 0, 1, 0), num('fold', 0, 1, 0), num('crossBed', 0, 1, 0), num('ropes', 0, 1, 0), num('flint', 0, 1, 0)];
 const pick = (key: string, options: readonly string[], def: string): FieldSpec => ({ key, type: 'enum', options, default: def });
 const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
@@ -168,7 +180,7 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
       num('undercut', 0, 1, 0), num('overhang', 0, 1, 0), num('bench', 0, 1, 0), num('gully', 0, 1, 0), num('curve', -1, 1, 0), num('hole', 0, 1, 0.5), int('group', 1, 12, 1), int('variants', 1, 4, 1)],
     fabric: [num('beds', 0.03, 4, 0.8), num('bedVary', 0, 1, 0.6), num('dip', 0, 85, 3), num('strike', 0, 180, 20), num('jointA', 0.1, 6, 1.8), num('jointB', 0.1, 6, 2.2), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.6), num('wander', 0, 1, 0.7), num('persist', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.3), num('rough', 0, 1, 0.4)],
-    weather: [num('round', 0, 1, 0.5), num('open', 0, 1, 0.4), num('recess', 0, 1, 0.4), num('hollows', 0, 1, 0), num('flutes', 0, 1, 0)],
+    weather: [num('round', 0, 1, 0.5), num('open', 0, 1, 0.4), num('recess', 0, 1, 0.4), num('hollows', 0, 1, 0), num('flutes', 0, 1, 0), num('borings', 0, 1, 0), num('scallops', 0, 1, 0)],
     surface: SURFACE,
   },
   // Worked stone (masonry.ts): walls of cut blocks laid in courses, each course breaking joint with the one below.
@@ -323,7 +335,7 @@ export function kitOf(r: Recipe): KitPiece[] {
  * each only where the shape's kind has that field, and kept within that field's range. Nothing else is touched.
  */
 /** The fields of a surface that are covers lying on the rock, not the rock itself. */
-export const COVERS: readonly string[] = ['moss', 'snow', 'wet', 'varnish', 'salt', 'soot', 'lichen', 'waterline'];
+export const COVERS: readonly string[] = ['moss', 'snow', 'wet', 'varnish', 'salt', 'soot', 'lichen', 'waterline', 'tide', 'splash', 'barnacles', 'mussels', 'algae', 'coralline', 'silt', 'crust'];
 export function dress(shape: Recipe, rock: Recipe): Recipe {
   const mine = schema(shape.kind), from = normalise(rock), now = normalise(shape), made = JSON.parse(JSON.stringify(shape)) as Recipe, out = made as unknown as Record<Layer, Record<string, unknown>>;
   const fit = (layer: Layer, key: string, value: unknown) => {

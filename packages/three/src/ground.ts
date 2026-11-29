@@ -36,6 +36,9 @@ export interface GroundMaterialOptions {
   /** How large the patches are that the square is laid in, each with a throw of its own, in squares (default 1.3):
    * the ground never repeats, since no two patches show the same stones. */
   patches?: number;
+  /** Wet ground: below this height, metres, the ground is dark and glossy as wet stones are, drying out over
+   * `wetBand` metres above it (default 0.5). For the strip of a beach the last wave reached. */
+  wetBelow?: number; wetBand?: number;
 }
 
 export interface GroundMaterial {
@@ -88,6 +91,7 @@ export function createGroundMaterial(ground: Ground, options: GroundMaterialOpti
 varying vec3 vCragPlace;
 varying vec3 vCragUp;
 uniform sampler2D cragHeight;
+float cragWet = 0.0;
 vec3 cragNormalT = vec3(0.0, 0.0, 1.0); float cragRough = 1.0, cragAo = 1.0;
 float cragHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 cragThrow(vec2 corner) { return vec2(cragHash(corner), cragHash(corner + vec2(37.2, 91.7))); }
@@ -133,12 +137,14 @@ ${depth > 0 ? `    vec3 toEye = cameraPosition - vCragPlace; float away = length
     cragAo = data.r; cragRough = data.g;
     diffuseColor *= colour;
   }
-  diffuseColor.rgb *= 1.0 + ${vary.toFixed(3)} * 0.35 * (cragNoise(vCragPlace.xz / 23.0) + 0.5 * cragNoise(vCragPlace.xz / 5.3) - 0.75);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * cragRough;')
+  diffuseColor.rgb *= 1.0 + ${vary.toFixed(3)} * 0.35 * (cragNoise(vCragPlace.xz / 23.0) + 0.5 * cragNoise(vCragPlace.xz / 5.3) - 0.75);${options.wetBelow === undefined ? '' : `
+  cragWet = 1.0 - smoothstep(${options.wetBelow.toFixed(3)}, ${(options.wetBelow + (options.wetBand ?? 0.5)).toFixed(3)}, vCragPlace.y + 0.12 * cragNoise(vCragPlace.xz / 1.7));
+  diffuseColor.rgb *= 1.0 - 0.45 * cragWet;`}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness * cragRough, 0.22, 0.85 * cragWet);')
       .replace('#include <normal_fragment_maps>', 'vec3 mapN = cragNormalT; mapN.xy *= normalScale; normal = normalize(tbn * mapN);')
       .replace('#include <aomap_fragment>', 'float ambientOcclusion = (cragAo - 1.0) * aoMapIntensity + 1.0; reflectedLight.indirectDiffuse *= ambientOcclusion;');
   };
-  material.customProgramCacheKey = () => `crag-ground-${vary.toFixed(3)}-${lift.toFixed(6)}-${far}-${patches}-${ground.pitch}`;
+  material.customProgramCacheKey = () => `crag-ground-${vary.toFixed(3)}-${lift.toFixed(6)}-${far}-${patches}-${ground.pitch}-${options.wetBelow ?? 'dry'}-${options.wetBand ?? 0.5}`;
   return { material, span: ground.span, dispose() { map.dispose(); normalMap.dispose(); orm.dispose(); heightMap.dispose(); material.dispose(); } };
 }
 

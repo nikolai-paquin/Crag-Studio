@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "drowned-steps",
+  "name": "Drowned steps",
+  "kind": "masonry",
+  "seed": 333,
+  "form": {
+    "shape": "steps",
+    "width": 3.5,
+    "height": 2.4,
+    "depth": 3.6,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.3,
+    "jointA": 0.9,
+    "jointVary": 0.5
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.5
+  },
+  "surface": {
+    "colour": "#8f8a82",
+    "colourDark": "#5a5650",
+    "tintVary": 0.25,
+    "bands": 0.1,
+    "stain": 0.4,
+    "algae": 0.7,
+    "silt": 0.5,
+    "coralline": 0.3,
+    "tide": 1.6,
+    "barnacles": 0.4
+  }
+}

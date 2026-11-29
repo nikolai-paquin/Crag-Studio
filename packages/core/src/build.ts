@@ -146,9 +146,11 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   }
   const plainGrain = createGrain(about, r.break.rough * 0.0012, columns || cave || drip || works ? 0 : r.surface.bands * 0.003, r.surface.pits ?? 0);
   // (pebbles stand a little proud of the paste they are set in; ropy lava is ridged in ropes that curve as it flowed)
-  const pebbly = r.surface.pebbles ?? 0, ropy = r.surface.ropes ?? 0, cobble = Math.max(0.05, (3 * 2.5 * 2 * span) / (full ? BUDGET[size].map : 2048)), pebbleSeed = (about.seed ^ 0x5be0cd19) | 0, ropeSeed = (about.seed ^ 0x3956c25b) | 0;
-  const grainThere: Field = !pebbly && !ropy ? plainGrain : (x, y, z) => {
+  const pebbly = r.surface.pebbles ?? 0, ropy = r.surface.ropes ?? 0, knobbly = r.surface.crust ?? 0, cobble = Math.max(0.05, (3 * 2.5 * 2 * span) / (full ? BUDGET[size].map : 2048)), pebbleSeed = (about.seed ^ 0x5be0cd19) | 0, ropeSeed = (about.seed ^ 0x3956c25b) | 0;
+  const grainThere: Field = !pebbly && !ropy && !knobbly ? plainGrain : (x, y, z) => {
     let v = plainGrain(x, y, z);
+    // (the deep sea's crust is knobbed, as a bunch of grapes is)
+    if (knobbly) v += knobbly * 0.3 * cobble * pebbleAt(x, y, z, ropeSeed, 0.8 * cobble);
     if (pebbly) v += pebbly * 0.35 * cobble * pebbleAt(x, y, z, pebbleSeed, cobble);
     if (ropy) { const flow = (x + 0.6 * z) / 0.11 + 4 * vnoise(x * 0.7, y * 0.7, z * 0.7, ropeSeed) + 1.2 * vnoise(x * 2.9, y * 2.9, z * 2.9, ropeSeed), g = 2 * (flow - Math.floor(flow)) - 1; v += ropy * 0.014 * (1 - g * g) * (0.5 + 0.5 * vnoise(x * 0.5, y * 0.5, z * 0.5, pebbleSeed)); }
     return v;

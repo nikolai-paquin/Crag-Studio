@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "coral-bommie",
+  "name": "Bommie",
+  "kind": "landform",
+  "seed": 310,
+  "form": {
+    "shape": "hoodoo",
+    "width": 5,
+    "height": 4.5,
+    "depth": 4.6,
+    "bury": 0.6,
+    "taper": 0.5
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 3,
+    "jointB": 3,
+    "wander": 1,
+    "persist": 0.2
+  },
+  "break": {
+    "loss": 0.153,
+    "rough": 0.224
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0.3,
+    "recess": 0.3,
+    "hollows": 0.51,
+    "borings": 0.24
+  },
+  "surface": {
+    "colour": "#cdc3ad",
+    "colourDark": "#8d826d",
+    "tintVary": 0.25,
+    "bands": 0,
+    "stain": 0.2,
+    "pits": 0.368,
+    "coralline": 0.7,
+    "algae": 0.5,
+    "silt": 0.25
+  }
+}

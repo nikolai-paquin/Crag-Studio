@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The crag command: builds a recipe and writes its GLB.
 //   crag export <recipe.json> [-o out/] [--levels 0,1,2,3] [--png] [--separate] [--detail 0.5]
-//   crag ground <recipe.json> [-o out/] [--size 1024] [--span m] [--least m] [--most m] [--cover 0.92] [--pattern rake|tracks] [--relief m] [--png]
+//   crag ground <recipe.json> [-o out/] [--size 1024] [--span m] [--least m] [--most m] [--cover 0.92] [--pattern rake|tracks|ripples|current] [--shapes stones|shells|branches] [--fines 0.45] [--relief m] [--png]
 //   crag check <recipe.json>
 // It runs the built packages (npm run build first). The CLI's shape follows Foliage's foliage.mjs (same author, MIT).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 const args = process.argv.slice(2), command = args.shift();
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return undefined; const v = args[i + 1]; args.splice(i, 2); return v; };
 const has = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
-const usage = () => { console.log('Usage:\n  crag export <recipe.json> [-o out/] [--levels 0,1,2,3] [--png] [--separate] [--detail 0.5]\n  crag ground <recipe.json> [-o out/] [--size 1024] [--span m] [--least m] [--most m] [--pattern rake|tracks] [--png]\n  crag check <recipe.json>'); process.exit(command ? 1 : 0); };
+const usage = () => { console.log('Usage:\n  crag export <recipe.json> [-o out/] [--levels 0,1,2,3] [--png] [--separate] [--detail 0.5]\n  crag ground <recipe.json> [-o out/] [--size 1024] [--span m] [--least m] [--most m] [--pattern rake|tracks|ripples|current] [--shapes stones|shells|branches] [--fines 0.45] [--png]\n  crag check <recipe.json>'); process.exit(command ? 1 : 0); };
 if (command !== 'export' && command !== 'check' && command !== 'ground') usage();
 
 let core, exporter;
@@ -29,7 +29,7 @@ if (command === 'ground') {
   // A tiling square of stone ground baked from the recipe's stones (docs/EXPORT.md, "Stone ground"): four pictures
   // and a JSON file saying what they cover.
   const num = (name) => { const v = flag(name); return v === undefined ? undefined : Number(v); };
-  const options = { size: num('--size'), span: num('--span'), least: num('--least'), most: num('--most'), cover: num('--cover'), relief: num('--relief'), pattern: flag('--pattern') };
+  const options = { size: num('--size'), span: num('--span'), least: num('--least'), most: num('--most'), cover: num('--cover'), relief: num('--relief'), pattern: flag('--pattern'), shapes: flag('--shapes'), fines: num('--fines'), pitch: num('--pitch') };
   for (const k of Object.keys(options)) if (options[k] === undefined) delete options[k];
   const ground = core.buildGround(input, options), id = input.id;
   mkdirSync(resolve(out), { recursive: true });

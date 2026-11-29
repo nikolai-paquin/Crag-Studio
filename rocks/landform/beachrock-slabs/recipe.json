@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "beachrock-slabs",
+  "name": "Beachrock slabs",
+  "kind": "landform",
+  "seed": 306,
+  "form": {
+    "shape": "pavement",
+    "width": 9,
+    "height": 0.5,
+    "depth": 5,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.26,
+    "bedVary": 0.4,
+    "dip": 9,
+    "strike": 0,
+    "jointA": 1.6,
+    "jointB": 2.6,
+    "jointAngle": 85,
+    "persist": 0.9
+  },
+  "break": {
+    "loss": 0.155,
+    "rough": 0.06
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.6,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#cdb890",
+    "colourDark": "#927b55",
+    "tintVary": 0.115,
+    "bands": 0.5,
+    "stain": 0.2,
+    "pebbles": 0.24,
+    "pits": 0.133,
+    "tide": 0.6,
+    "algae": 0.25,
+    "barnacles": 0.16
+  }
+}

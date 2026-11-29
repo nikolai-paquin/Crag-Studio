@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "tufa-towers",
+  "name": "Tufa towers",
+  "kind": "landform",
+  "seed": 322,
+  "form": {
+    "shape": "chimneys",
+    "width": 5,
+    "height": 6,
+    "depth": 5,
+    "bury": 0.5,
+    "group": 5,
+    "taper": 0.6
+  },
+  "break": {
+    "rough": 0.75
+  },
+  "weather": {
+    "round": 1,
+    "hollows": 0.3
+  },
+  "surface": {
+    "colour": "#cfc4a8",
+    "colourDark": "#928668",
+    "tintVary": 0.2,
+    "bands": 0.2,
+    "stain": 0.3,
+    "pits": 0.9,
+    "waterline": 0.5,
+    "algae": 0.3
+  }
+}

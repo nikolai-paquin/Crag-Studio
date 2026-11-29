@@ -39,6 +39,20 @@
 //                  second edition, 1997)
 //   crystals       a cluster of six-sided crystals with pointed ends, on a lump of the rock they grew from
 //   geode          a hollow stone lined with crystals, broken open
+//   pools          a shore platform with rock pools in it: basins the sea has ground out with the stones it rolls
+//   grooves        spur and groove: fingers of reef running out to sea with channels between, cut by the surge
+//   bluehole       the rim of a round shaft in a reef or a limestone floor, wider below its lip than at it
+//   blowhole       a block of shore rock with a sea cave in its foot and a shaft from the cave's end to its top
+//   pillows        pillow lava: the rounded lobes lava makes when it breaks out under water, each chilled to a
+//                  skin and the next squeezed out over it, piled into a mound (J. G. Moore, "Mechanism of
+//                  formation of pillow lava", American Scientist, 1975)
+//   tube           a length of lava tube: an arched roof over a passage, with the shelves the lava left at the
+//                  levels it stood at, and with `gully` a skylight fallen in
+//   chimneys       the chimneys of a hot spring on the sea floor, built upward by what the water leaves: several
+//                  on one mound, lumpy and flanged, each with a hole in its top (R. M. Haymon, "Growth history of
+//                  hydrothermal black smoker chimneys", Nature, 1983). Smooth and fluted they are the pale
+//                  carbonate towers of cooler springs, or the tufa towers of a lake
+//   armour         a heap of large broken blocks: the armour stone of a breakwater
 // The hollows follow the tafoni and honeycomb forms described by A. V. Turkington and T. R. Paradise, "Sandstone
 // weathering: a century of research and innovation" (Geomorphology, 2005).
 
@@ -73,15 +87,15 @@ const smin = (a: number, b: number, k: number) => { const g = a > b ? a - b : b 
 const abs = (v: number) => (v < 0 ? -v : v);
 const GOLDEN = 2.399963229728653; // the golden angle, radians: points turned by it never line up
 
-export const GROWN: readonly string[] = ['flowstone', 'curtain', 'terrace', 'crystals', 'geode'];
+export const GROWN: readonly string[] = ['flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pillows', 'chimneys'];
 
 export function createShape(r: Recipe, seed: number): Shape {
   const f = r.form, shape = f.shape ?? 'stack', W = f.width, H = f.height, D = f.depth, hx = W / 2, hz = D / 2, rmin = Math.min(hx, hz), under = f.bury + 0.05;
   const taper = f.taper ?? 0.4, lean = sin((f.lean ?? 0) * RAD) / cos((f.lean ?? 0) * RAD), undercut = f.undercut ?? 0, overhang = f.overhang ?? 0, bench = f.bench ?? 0, gully = f.gully ?? 0, curve = f.curve ?? 0, hole = f.hole ?? 0.5;
-  const group = Math.max(1, Math.round(f.group ?? 1)), round = r.weather.round ?? 0.5, rough = r.break.rough, loss = r.break.loss ?? 0, open = r.weather.open ?? 0, recess = r.weather.recess ?? 0, hollows = r.weather.hollows ?? 0, flutes = r.weather.flutes ?? 0;
+  const group = Math.max(1, Math.round(f.group ?? 1)), round = r.weather.round ?? 0.5, rough = r.break.rough, loss = r.break.loss ?? 0, open = r.weather.open ?? 0, recess = r.weather.recess ?? 0, hollows = r.weather.hollows ?? 0, flutes = r.weather.flutes ?? 0, borings = r.weather.borings ?? 0, scallops = r.weather.scallops ?? 0;
   const s1 = (seed ^ 0x1b873593) | 0, s2 = (seed ^ 0x7ed55d16) | 0, s3 = (seed ^ 0x45d9f3b3) | 0, s4 = (seed ^ 0x2f8a6d15) | 0, s5 = (seed ^ 0x51ed270b) | 0, s6 = (seed ^ 0x7c3b9e61) | 0;
   // (grown stone has no beds or joints; nor has a basalt column or a heap of rubble, which have partings of their own)
-  const grown = GROWN.includes(shape) || shape === 'column' || shape === 'column-length' || shape === 'cone', hangs = shape === 'curtain';
+  const grown = GROWN.includes(shape) || shape === 'column' || shape === 'column-length' || shape === 'cone' || shape === 'armour', hangs = shape === 'curtain';
   const lot = (k: number) => unit1(k, s3);
 
   // The fabric: beds stacked along a normal tilted by the dip, and two sets of upright joints.
@@ -126,6 +140,8 @@ export function createShape(r: Recipe, seed: number): Shape {
   const bowl = Math.max(0.12, Math.min(1.1, 0.3 * Math.min(rmin, H))) * (shape === 'pavement' ? 1.6 : 1);
   // (a turn-like measure of the direction of (x, z) that needs no arctangent: it runs from 0 to 4 once round)
   const round4 = (x: number, z: number) => { const m = abs(x) + abs(z); if (m < 1e-9) return 0; const t = z / m; return x >= 0 ? (z >= 0 ? t : 4 + t) : 2 - t; };
+  // (a scallop is a hand to a pace across, larger on a larger piece; a boring a few centimetres, no finer than the maps can hold)
+  const cup = Math.max(0.15, Math.min(0.7, 0.14 * rmin)), bore = Math.max(0.05, 0.012 * Math.max(W, H, D));
   const fluteN = Math.max(6, Math.round((2 * (hx + hz)) / 0.45));
   const fabric = (d: number, x: number, y: number, z: number, fine: boolean, face: boolean): number => {
     // (only the rock's outer skin is worked: deep inside and far outside nothing here changes the answer's sign)
@@ -165,6 +181,24 @@ export function createShape(r: Recipe, seed: number): Shape {
         const rad = bowl * (0.22 + 0.2 * (((h >>> 10) & 1023) / 1023)), cx = (i + 0.5) * bowl, cy = (j + 0.5) * bowl, cz = (k + 0.5) * bowl;
         const dist = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy) + (z - cz) * (z - cz)), deep = abs(d) / (0.8 * rad), cut = rad * (deep < 1 ? 1 - deep : 0) - dist;
         if (cut > v) v = cut;
+      }
+    }
+    if (scallops > 0 || (fine && borings > 0)) {
+      // Scallops and borings are both dishes side by side: space is cut into cells with a middle in each, and a
+      // place is carved by how near it is to the nearest middle (S. Worley, "A cellular texture basis function",
+      // 1996). Scallops are wide, shallow and touch, leaving sharp crests between (R. L. Curl, "Deducing flow
+      // velocity in cave conduits from scallops", 1974); borings are small, deep, and only here and there.
+      for (let pass = scallops > 0 ? 0 : 1; pass < (fine && borings > 0 ? 2 : 1); pass++) {
+        const c = pass ? bore : cup, gx = Math.floor(x / c - 0.5), gy = Math.floor(y / c - 0.5), gz = Math.floor(z / c - 0.5);
+        let best = 1e9;
+        for (let n = 0; n < 8; n++) {
+          const i = gx + (n & 1), j = gy + ((n >> 1) & 1), k = gz + (n >> 2), h = hash3(i, j, k, pass ? s5 : s6);
+          if (pass && (h >>> 24) / 255 > 0.25 + 0.7 * borings) continue;
+          const dx = x - (i + 0.5 + ((h & 255) / 255 - 0.5) * 0.7) * c, dy = y - (j + 0.5 + (((h >>> 8) & 255) / 255 - 0.5) * 0.7) * c, dz = z - (k + 0.5 + (((h >>> 16) & 255) / 255 - 0.5) * 0.7) * c, q = dx * dx + dy * dy + dz * dz;
+          if (q < best) best = q;
+        }
+        const rad = pass ? 0.34 * c : 0.8 * c, t = best / (rad * rad);
+        if (t < 1) v += pass ? 0.3 * rad * (1 - t) * (1 - t) : scallops * 0.2 * c * (1 - t);
       }
     }
     if (tilt > 0) {
@@ -437,6 +471,128 @@ export function createShape(r: Recipe, seed: number): Shape {
       };
       sides.push([0, 0.72, 0.69]);
     }
+  } else if (shape === 'pools') {
+    // (a platform, and basins ground into its top: each an oval bowl with an outline of its own, none through to
+    // the underside)
+    const n = Math.max(2, Math.min(group < 2 ? 4 : group, 9));
+    const pools = Array.from({ length: n }, (_, i) => { const rad = 0.72 * Math.sqrt((i + 0.4) / n), a = GOLDEN * i + 6 * lot(2), s = (0.95 / Math.sqrt(n)) * (0.7 + 0.6 * lot(i + 10)); return { x: hx * rad * cos(a), z: hz * rad * sin(a), rx: s * hx * (0.8 + 0.4 * lot(i + 30)), rz: s * hz * (0.8 + 0.4 * lot(i + 50)), deep: Math.min(0.75 * (H + f.bury), 0.9) * (0.5 + 0.5 * lot(i + 70)) }; });
+    kept = n;
+    base = (x, y, z) => {
+      const ex = (x * x) / (hx * hx), ez = (z * z) / (hz * hz), side = (Math.sqrt(Math.sqrt(ex * ex + ez * ez)) - 1 - 0.05 * vnoise(x * 0.9, 0.2, z * 0.9, s2)) * rmin;
+      let d = smax(side, y - H * (0.86 + 0.14 * vnoise(x * 0.45, 0.6, z * 0.45, s1)), 0.05 + 0.1 * round);
+      for (let i = 0; i < n; i++) {
+        const p = pools[i], dx = (x - p.x) / p.rx, dz = (z - p.z) / p.rz, dy = (y - H) / p.deep, e = Math.sqrt(dx * dx + dy * dy + dz * dz) * (1 + 0.16 * vnoise(x * 1.7 + i, 0.4, z * 1.7, s3));
+        d = smax(d, (1 - e) * Math.min(p.rx, p.rz, p.deep) * 0.9, 0.04);
+      }
+      return d * 0.8;
+    };
+  } else if (shape === 'grooves') {
+    // (spurs side by side running out along +z, each its own length and height, lower and narrower to seaward; the
+    // grooves between them are floored a little above the ground, where the sand lies)
+    const n = Math.max(2, Math.min(group < 2 ? 3 : group, 8));
+    kept = n;
+    base = (x, y, z) => {
+      const across = (x / W + 0.5) * n + 0.22 * vnoise(1.3, 0.7, z / (0.35 * D), s2), k = Math.floor(across), g = 2 * (across - k) - 1, a = g < 0 ? -g : g;
+      const reach = hz * (0.45 + 0.55 * lot(k + 20)), out = smooth((z - reach + 0.6 * hz) / (0.6 * hz)), tall = H * (0.7 + 0.3 * lot(k + 40)) * (1 - 0.5 * smooth((z + hz) / D));
+      const top = 0.1 * H + tall * smooth((1 - a) / (0.5 + 0.3 * out)) * (1 - out) * (0.85 + 0.15 * vnoise(x * 1.1, 0.3, z * 1.1, s1));
+      const ex = (x * x) / (hx * hx), ez = (z * z) / (hz * hz), side = (Math.sqrt(Math.sqrt(ex * ex + ez * ez)) - 1) * rmin;
+      return smax(side, y - top, 0.08 + 0.1 * round) * 0.7;
+    };
+  } else if (shape === 'bluehole') {
+    // (a low swell of rock with a round shaft down through it: the shaft is wider below its lip than at it, as a
+    // cave whose roof fell in is, and its rim is not a true circle)
+    const R0 = (0.25 + 0.5 * hole) * rmin * 0.8, full = H + f.bury;
+    base = (x, y, z) => {
+      const q = Math.sqrt((x * x) / (hx * hx) + (z * z) / (hz * hz)), top = H * (1 - 0.85 * smooth((q - 0.6) / 0.4)) * (0.9 + 0.1 * vnoise(x * 0.5, 0.4, z * 0.5, s1));
+      const outer = smax((q - 1) * rmin, y - top, 0.1 + 0.1 * round);
+      const rr = Math.sqrt(x * x + z * z), R = R0 * (1 + 0.14 * vnoise(x * 1.6 / R0, y * 0.3, z * 1.6 / R0, s2)) * (1 + 0.7 * undercut * smooth((H - y - 0.12 * full) / (0.5 * full)));
+      return smax(outer, R - rr, 0.06) * 0.75;
+    };
+  } else if (shape === 'blowhole') {
+    // (a block of the shore with a cave in its seaward foot, +z, and a shaft from the cave's inner end up through
+    // its top: the swell is driven in at the foot and out at the top)
+    const ra = (0.3 + 0.4 * hole) * Math.min(0.5 * hx, 0.45 * H), rb = 0.55 * ra, zin = -0.25 * hz, yc = 0.75 * ra;
+    base = (x, y, z) => {
+      const body = (lump(x / hx, (y - 0.3 * H) / (0.7 * H), z / hz, 0.75) - 1 - 0.06 * vnoise(x * f1, y * f1, z * f1, s1)) * Math.min(hx, 0.7 * H, hz) * 0.8;
+      // (the cave: a passage from the seaward face in to `zin`, wider at its mouth; the shaft: upright from there)
+      const zz = z < zin ? zin : z, wide = ra * (1 + 0.5 * smooth((z - zin) / (hz - zin))), cx = x / wide, cy = (y - yc) / ra, cz = (z - zz) / ra, cave = (1 - Math.sqrt(cx * cx + cy * cy + cz * cz)) * ra;
+      const sx = x - 0.3 * rb * vnoise(0.4, y * 0.5, 2.2, s2), yy = y < yc ? yc : y, sy = (y - yy) / rb, sz = z - zin, shaft = rb * (1 + 0.25 * vnoise(1.1, y * 0.8, 0.6, s3)) - Math.sqrt(sx * sx + sz * sz + sy * sy * rb * rb);
+      // (the cave closes a hand below the ground line, so the piece stays one solid)
+      const hole1 = cave > shaft ? cave : shaft, cut = hole1 < y + 0.12 ? hole1 : y + 0.12;
+      return smax(body, cut, 0.08) * 0.8;
+    };
+    max = [hx, H * 1.02, hz];
+  } else if (shape === 'pillows' || shape === 'armour') {
+    // A pile of lobes (pillows: buns, long down the slope they ran, sagging into the ones below) or of blocks
+    // (armour stone: boxes thrown down any way up). As the heap of stones above, the outline is the stones' own.
+    const blocks = shape === 'armour', cellS = blocks ? Math.max(0.25, Math.min(2, JA, 0.5 * rmin, 0.7 * H)) : Math.max(0.25, Math.min(1.6, 0.45 * rmin, 0.5 * H)), box = blocks ? 0.9 - 0.5 * round : 0.25;
+    const heap = (x: number, y: number, z: number) => { const q = Math.sqrt((x * x) / (hx * hx) + (z * z) / (hz * hz)), t = y <= 0 ? 0 : y >= H ? 1 : y / H, s = (1 - taper * t - (1 - taper) * t * t * t * t) * (1 + 0.12 * vnoise(x * f1, 0.4, z * f1, s1)), side = (q - s) * rmin * 0.8; return side > y - 0.94 * H ? side : y - 0.94 * H; };
+    kept = Math.max(1, Math.round((W * D * H) / (2 * cellS * cellS * cellS)));
+    base = (x, y, z) => {
+      // (under the stones, the heap itself, well inside them: it only stops the gaps between stones going through)
+      const core = heap(x, y, z) + 0.42 * cellS;
+      if (core > 1.5 * cellS || core < -0.4 * cellS) return core * 0.8;
+      let d = core;
+      const gx = Math.floor(x / cellS), gy = Math.floor(y / cellS), gz = Math.floor(z / cellS);
+      // (every stone near enough to matter: those of the place's own cell and the cells all round it)
+      for (let c = 0; c < 27; c++) {
+        const i = gx + (c % 3) - 1, j = gy + (Math.floor(c / 3) % 3) - 1, k = gz + Math.floor(c / 9) - 1, h = hash3(i, j, k, s2);
+        const cx = (i + 0.5 + ((h & 255) / 255 - 0.5) * 0.5) * cellS, cy = (j + 0.5 + (((h >>> 8) & 255) / 255 - 0.5) * 0.5) * cellS, cz = (k + 0.5 + (((h >>> 16) & 255) / 255 - 0.5) * 0.5) * cellS;
+        const ox = x - cx, oy = y - cy, oz = z - cz;
+        if (ox * ox + oy * oy + oz * oz > 1.1 * cellS * cellS) continue;
+        // (only stones whose middles are in the heap: none hangs in the air beside it)
+        if (heap(cx, cy, cz) > -0.12 * cellS) continue;
+        // (each turned its own way about the upright; a pillow is longer one way and flatter, a block near a cube)
+        const turn = 6.2832 * ((h >>> 4 & 255) / 255), ct = cos(turn), st = sin(turn), rad = cellS * (0.5 + 0.12 * ((h >>> 24) / 255));
+        const long = blocks ? 0.85 + 0.3 * ((h >>> 12 & 255) / 255) : 1.25, flat = blocks ? 0.7 + 0.3 * ((h >>> 20 & 255) / 255) : 0.72;
+        const one = (lump((ox * ct + oz * st) / long, oy / flat, (oz * ct - ox * st) / (blocks ? 1 : 0.9), box) - rad) * (flat < 0.8 ? flat : 0.8);
+        if (blocks) { if (one < d) d = one; } else d = smin(d, one, 0.16 * cellS);
+      }
+      return d * 0.85;
+    };
+    min = [-hx * 1.16, -under, -hz * 1.16]; max = [hx * 1.16, H, hz * 1.16];
+  } else if (shape === 'tube') {
+    // (the roof and walls of a passage running along z, open at both ends, the rock closing under its floor; inside,
+    // shelves along the walls at the levels the lava stood at)
+    const k = 0.5 + 0.38 * hole, a = hx * k, b = H * k, m = Math.min(hx, H), rs = gully * 0.7 * a;
+    base = (x, y, z) => {
+      const yy = y > 0 ? y : 0, eo = Math.sqrt((x * x) / (hx * hx) + (yy * yy) / (H * H)), outer = (eo - 1 - 0.07 * vnoise(x * f1, y * f1, z * f1 * 0.6, s1)) * m * 0.8;
+      const shelf = 0.07 * (smooth(1 - abs(y - 0.28 * b) / (0.07 * b)) + 0.7 * smooth(1 - abs(y - 0.52 * b) / (0.05 * b)));
+      const ei = Math.sqrt((x * x) / (a * a) + (yy * yy) / (b * b)) * (1 + shelf + 0.05 * vnoise(x * 0.9, y * 0.9, z * 0.5, s2)), through = (1 - ei) * Math.min(a, b) * 0.8;
+      let cut = through < y + 0.12 ? through : y + 0.12;
+      if (rs > 0.05) { const e = Math.sqrt(x * x + z * z) * (1 + 0.2 * vnoise(x * 1.3, 0.2, z * 1.3, s3)), sky = rs - e, open1 = sky < y - 0.5 * b ? sky : y - 0.5 * b; if (open1 > cut) cut = open1; }
+      const d = smax(outer, cut, 0.1 * (m - Math.min(a, b)) + 0.03);
+      return (d > abs(z) - hz ? d : abs(z) - hz) * 0.8;
+    };
+    sides.push([0, 0, 1]);
+  } else if (shape === 'chimneys') {
+    // (the tallest near the middle and the rest about it, on a mound of what fell from them; each is a stack of
+    // lumps and flanges, a little crooked, leaning out from the middle, with a cup in its top where the water came out)
+    const n = Math.max(1, Math.min(group < 2 ? 4 : group, 9)), lumpy = 0.1 + 0.3 * rough;
+    const parts = Array.from({ length: n }, (_, i) => {
+      const rad = i === 0 ? 0 : 0.6 * Math.sqrt(i / n), a = GOLDEN * i + 6 * lot(1), h = i === 0 ? H : H * (0.3 + 0.55 * lot(i + 3));
+      return { x: hx * rad * cos(a), z: hz * rad * sin(a), h, r: rmin * (i === 0 ? 0.3 : 0.14 + 0.12 * lot(i + 20)) * (n === 1 ? 2.2 : 1), lx: i === 0 ? 0 : 0.22 * cos(a) * lot(i + 40), lz: i === 0 ? 0 : 0.22 * sin(a) * lot(i + 40) };
+    });
+    kept = n;
+    const mh = 0.16 * H;
+    base = (x, y, z, fine) => {
+      const e = Math.sqrt((x * x) / (0.85 * hx * hx) + ((y > 0 ? y * y : 0)) / (mh * mh) + (z * z) / (0.85 * hz * hz));
+      let d = (e - 1 - 0.12 * vnoise(x * f1, y * f1, z * f1, s1)) * Math.min(mh, rmin) * 0.8;
+      for (let i = 0; i < n; i++) {
+        const p = parts[i], up = y > 0 ? y : 0, t = up >= p.h ? 1 : up / p.h;
+        const ox = x - p.x - p.lx * up - 0.3 * p.r * vnoise(1.7 + i, y / (2.5 * p.r), 0.3, s2), oz = z - p.z - p.lz * up - 0.3 * p.r * vnoise(4.1, y / (2.5 * p.r), 2.9 + i, s3), rr = Math.sqrt(ox * ox + oz * oz);
+        // (lumps the size of the chimney itself, and flanges: thin shelves that stand out where the hot water ponded)
+        const ring = vnoise(0.9 + i * 3.1, y / (0.9 * p.r), 5.5, s1), flange = ring > 0.45 ? (ring - 0.45) * 1.4 : 0;
+        let s = p.r * (1 - (0.35 + 0.5 * taper) * t) * (1 + lumpy * (0.7 * vnoise(ox / p.r, y / (0.7 * p.r), oz / p.r, s2 + i) + flange));
+        if (fine) s += 0.03 * rough * p.r * vnoise(x * 14, y * 14, z * 14, s3);
+        const rt = p.r * (1 - (0.35 + 0.5 * taper)), cup = 0.6 * rt * (1 - (rr * rr) / (0.45 * rt * rt)), top = y - p.h + (cup > 0 ? cup : 0), side = (rr - s) * 0.75, one = side > top ? side : top;
+        d = smin(d, one, 0.5 * p.r);
+      }
+      return d;
+    };
+    let far = Math.max(hx, hz);
+    for (const p of parts) far = Math.max(far, Math.abs(p.x) + Math.abs(p.lx) * p.h + 2 * p.r, Math.abs(p.z) + Math.abs(p.lz) * p.h + 2 * p.r);
+    min = [-far, -under, -far]; max = [far, H * 1.02, far];
   } else {
     // A stack: the default.
     const yn = Math.min(0.14 * H, 1.3);

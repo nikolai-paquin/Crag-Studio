@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "drowned-columns",
+  "name": "Drowned basalt columns",
+  "kind": "landform",
+  "seed": 319,
+  "form": {
+    "shape": "column",
+    "width": 4,
+    "height": 4.5,
+    "depth": 4,
+    "bury": 0.6,
+    "group": 5
+  },
+  "fabric": {
+    "beds": 0.7
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05
+  },
+  "weather": {
+    "round": 0.2,
+    "open": 0.3,
+    "recess": 0
+  },
+  "surface": {
+    "colour": "#3d3d40",
+    "colourDark": "#202023",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.2,
+    "coralline": 0.3,
+    "algae": 0.4,
+    "silt": 0.5
+  }
+}

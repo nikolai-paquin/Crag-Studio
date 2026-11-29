@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "tidal-shingle",
+  "name": "Tidal shingle",
+  "stones": "shingle",
+  "bake": {
+    "size": 2048,
+    "least": 0.015,
+    "most": 0.12,
+    "span": 2.4,
+    "swell": 0.07
+  },
+  "material": {
+    "wetBelow": 0.35,
+    "wetBand": 0.5
+  },
+  "scatter": [
+    {
+      "stones": "shore-boulders",
+      "options": {
+        "density": 0.03,
+        "least": 0.4,
+        "largest": 1.3,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true
+      }
+    },
+    {
+      "stones": "shingle",
+      "options": {
+        "density": 5,
+        "least": 1,
+        "largest": 2.2,
+        "most": 6000
+      }
+    }
+  ],
+  "land": {
+    "shape": "beach",
+    "slope": 0.06
+  },
+  "sky": "#bcd6ea",
+  "water": 0
+}

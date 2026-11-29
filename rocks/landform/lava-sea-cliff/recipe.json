@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "lava-sea-cliff",
+  "name": "Lava sea-entry cliff",
+  "kind": "landform",
+  "seed": 318,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 7,
+    "depth": 4,
+    "bury": 1,
+    "undercut": 0.4,
+    "overhang": 0.25
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.9,
+    "jointA": 2,
+    "jointB": 2.6,
+    "persist": 0.3
+  },
+  "break": {
+    "loss": 0.297,
+    "rough": 0.504
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.5,
+    "recess": 0.4
+  },
+  "surface": {
+    "colour": "#2c2a2b",
+    "colourDark": "#161516",
+    "tintVary": 0.12,
+    "bands": 0,
+    "stain": 0.1,
+    "sheen": 0.35,
+    "pits": 0.255,
+    "ropes": 0.5,
+    "wet": 0.4,
+    "tide": 1.2,
+    "splash": 0.3,
+    "algae": 0.3
+  }
+}

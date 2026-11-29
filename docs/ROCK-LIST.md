@@ -76,6 +76,25 @@ Not done, or done only in part:
 - **Masonry's arch has no voussoirs**: the courses run straight through to the opening.
 - **Ice** is rock in ice's colours: it is not clear, and has no crevasses of its own.
 
+## Rock in the sea, made on 2026-11-29
+
+The owner asked for a list of what rock under water and in the ocean needs, then for all of it. Decided without asking, as told: living things (coral, kelp, anemones) are left to Foliage; concrete (tetrapods, sea-wall blocks) is not rock and is left out; sand ripples are in; the underwater view is the studio's own and simple.
+
+- **Shapes** (landform): `pools`, `grooves`, `bluehole`, `blowhole`, `pillows`, `tube`, `chimneys`, `armour`. **Weathering**: `scallops`, `borings`. **Covers**: `tide`, `splash`, `barnacles`, `mussels`, `algae`, `coralline`, `silt`, `crust`.
+- **Shore**: rock-pool platform, tidal notch cliff, blowhole, skerry, reef flat, beachrock slabs, shore boulders (a set of four), bored shore rock, lava sea-entry cliff.
+- **Under water**: reef wall, spur and groove, bommie, seamount pinnacle, swim-through arch, blue hole rim, pillow lava mound and wall, lava tube length and skylight, drowned basalt columns, black smoker chimneys, carbonate towers, tufa towers, stromatolites, submarine canyon wall, trench wall, seep carbonate pavement, manganese crust slab, scalloped channel wall, dropstone.
+- **Worked stone**: harbour wall, drowned steps, sunken ruin, pier footing, breakwater armour stone.
+- **Kinds of rock**: reef limestone, beachrock, pillow basalt, vent sulphide, seep carbonate; and small stones for grounds: manganese nodules, maerl, coral rubble, shell fragments, sand pebbles. (Coquina, hyaloclastite, tufa, a sea cave and a lava tube cave were there already.)
+- **Grounds** (`grounds/`): rippled sand, current-rippled sand, shell hash, coral rubble, pebble seabed, cobble seabed, silt floor, manganese nodule field, pillow lava floor, maerl bed, tidal shingle (with a wet band).
+- **Under water in the studio**: lighting 5 on the rock page; any ground with `deep` on the ground page.
+
+Not done, and why:
+- **The reef wall is one face, not a kit of joining walls.** A cliff kit must pass the slope's bare-ground check, and a wall with an overhang and a bench is the landform's work; a reef kit would be the limestone kit with the reef's surface.
+- **A blowhole's shaft and a blue hole's shaft end at the piece's own foot.** The land under them has to be cut by Terrain for the hole to go on down.
+- **Barnacles and mussels are colour only**, not bumps; **flow scallops are not on the cave kind** (cave.ts has its own walls); **curved ripples that fork** are not made (ripples bend but each runs right across the square).
+- **No water surface from below, no light shafts, no particles.** Terrain's to draw.
+- **Shells and coral branches are in the baked ground only.** The stones stood round the eye on those grounds are small rounded stones, since a shell is too thin to be a closed mesh at these budgets.
+
 ## 1. Shapes still to make
 
 ### Cliffs and faces

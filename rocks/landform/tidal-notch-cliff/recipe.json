@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "tidal-notch-cliff",
+  "name": "Tidal notch cliff",
+  "kind": "landform",
+  "seed": 302,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 9,
+    "depth": 4,
+    "bury": 1,
+    "undercut": 0.85,
+    "overhang": 0.1
+  },
+  "fabric": {
+    "beds": 1.4,
+    "bedVary": 0.7,
+    "jointA": 2.6,
+    "jointB": 3,
+    "persist": 0.4
+  },
+  "break": {
+    "loss": 0.18,
+    "rough": 0.259
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.5,
+    "recess": 0.3,
+    "borings": 0.245
+  },
+  "surface": {
+    "colour": "#c9c2b2",
+    "colourDark": "#8d8676",
+    "tintVary": 0.2,
+    "bands": 0.2,
+    "stain": 0.5,
+    "pits": 0.433,
+    "tide": 2.4,
+    "splash": 0.7,
+    "barnacles": 0.6,
+    "mussels": 0.5,
+    "algae": 0.6
+  }
+}

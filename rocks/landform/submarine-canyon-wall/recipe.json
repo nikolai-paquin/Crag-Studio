@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "submarine-canyon-wall",
+  "name": "Submarine canyon wall",
+  "kind": "landform",
+  "seed": 324,
+  "form": {
+    "shape": "face",
+    "width": 14,
+    "height": 13,
+    "depth": 5,
+    "bury": 1,
+    "bench": 0.5,
+    "gully": 0.5,
+    "overhang": 0.15
+  },
+  "fabric": {
+    "beds": 1,
+    "bedVary": 0.9,
+    "jointA": 2.6,
+    "jointB": 3,
+    "persist": 0.5
+  },
+  "break": {
+    "loss": 0.252,
+    "rough": 0.285
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.5,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#6f6a60",
+    "colourDark": "#3f3b35",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0.3,
+    "silt": 0.75,
+    "crust": 0.1
+  }
+}

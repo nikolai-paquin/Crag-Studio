@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "black-smoker",
+  "name": "Black smoker chimneys",
+  "kind": "landform",
+  "seed": 320,
+  "form": {
+    "shape": "chimneys",
+    "width": 5,
+    "height": 7,
+    "depth": 5,
+    "bury": 0.6,
+    "group": 5,
+    "taper": 0.4
+  },
+  "break": {
+    "rough": 0.9
+  },
+  "weather": {
+    "round": 1
+  },
+  "surface": {
+    "colour": "#3a3632",
+    "colourDark": "#191716",
+    "tintVary": 0.35,
+    "bands": 0.1,
+    "stain": 0.5,
+    "pits": 0.5,
+    "veins": 0.5,
+    "veinColour": "#b8913a",
+    "ore": 0.7,
+    "crust": 0.25,
+    "soot": 0.3
+  }
+}

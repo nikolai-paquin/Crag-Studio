@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "sunken-ruin",
+  "name": "Sunken ruin",
+  "kind": "masonry",
+  "seed": 334,
+  "form": {
+    "shape": "ruin",
+    "width": 8,
+    "height": 4,
+    "depth": 1.2,
+    "bury": 0.5
+  },
+  "fabric": {
+    "beds": 0.35,
+    "bedVary": 0.3,
+    "jointA": 0.8,
+    "jointVary": 0.5
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.5
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.8
+  },
+  "surface": {
+    "colour": "#a69c88",
+    "colourDark": "#6b6252",
+    "tintVary": 0.25,
+    "bands": 0.1,
+    "stain": 0.3,
+    "silt": 0.6,
+    "coralline": 0.5,
+    "algae": 0.5,
+    "pits": 0.4
+  }
+}

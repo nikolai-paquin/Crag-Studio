@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "rock-pool-platform",
+  "name": "Rock-pool platform",
+  "kind": "landform",
+  "seed": 301,
+  "form": {
+    "shape": "pools",
+    "width": 11,
+    "height": 0.9,
+    "depth": 8,
+    "bury": 0.7,
+    "group": 5
+  },
+  "fabric": {
+    "beds": 0.5,
+    "jointA": 2.4,
+    "jointB": 3,
+    "jointAngle": 70
+  },
+  "break": {
+    "loss": 0.072,
+    "rough": 0.13
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.5,
+    "recess": 0.15,
+    "borings": 0.294
+  },
+  "surface": {
+    "colour": "#5f5850",
+    "colourDark": "#37322d",
+    "tintVary": 0.3,
+    "bands": 0.4,
+    "stain": 0.3,
+    "pits": 0.289,
+    "wet": 0.4,
+    "tide": 1,
+    "barnacles": 0.6,
+    "algae": 0.5,
+    "coralline": 0.3
+  }
+}

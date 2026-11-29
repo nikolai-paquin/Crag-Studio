@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "lava-tube-skylight",
+  "name": "Lava tube skylight",
+  "kind": "landform",
+  "seed": 317,
+  "form": {
+    "shape": "tube",
+    "width": 8,
+    "height": 5,
+    "depth": 10,
+    "bury": 0.6,
+    "hole": 0.3,
+    "gully": 0.6
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 3,
+    "jointB": 3,
+    "persist": 0.2
+  },
+  "break": {
+    "loss": 0.123,
+    "rough": 0.224
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.3,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#2c2a2b",
+    "colourDark": "#161516",
+    "tintVary": 0.12,
+    "bands": 0,
+    "stain": 0.1,
+    "sheen": 0.35,
+    "pits": 0.184,
+    "ropes": 0.5,
+    "moss": 0.2
+  }
+}

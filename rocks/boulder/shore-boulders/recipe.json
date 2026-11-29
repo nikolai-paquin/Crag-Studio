@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "shore-boulders",
+  "name": "Shore boulders",
+  "kind": "boulder",
+  "seed": 307,
+  "form": {
+    "width": 1.5,
+    "height": 1,
+    "depth": 1.2,
+    "bury": 0.2,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 1.5,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.15,
+    "chips": 6,
+    "chipDepth": 0.3
+  },
+  "weather": {
+    "round": 0.95,
+    "open": 0.1,
+    "corestone": 0.5
+  },
+  "surface": {
+    "colour": "#7d7870",
+    "colourDark": "#4a4640",
+    "tintVary": 0.3,
+    "bands": 0.1,
+    "stain": 0.2,
+    "tide": 0.8,
+    "barnacles": 0.6,
+    "algae": 0.3,
+    "mussels": 0.3
+  }
+}

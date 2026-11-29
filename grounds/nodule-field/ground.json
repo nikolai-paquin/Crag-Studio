@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "nodule-field",
+  "name": "Manganese nodule field",
+  "stones": "manganese-nodules",
+  "bake": {
+    "size": 2048,
+    "least": 0.03,
+    "most": 0.11,
+    "span": 2.2,
+    "cover": 0.45,
+    "fines": 0.85,
+    "floor": "#8a7d68",
+    "swell": 0.03
+  },
+  "scatter": [
+    {
+      "stones": "manganese-nodules",
+      "options": {
+        "density": 3,
+        "least": 0.7,
+        "largest": 1.5,
+        "most": 6000,
+        "sink": 0.4
+      }
+    }
+  ],
+  "land": {
+    "shape": "flat",
+    "roll": 0.4
+  },
+  "sky": "#0c2f3e",
+  "deep": 60
+}

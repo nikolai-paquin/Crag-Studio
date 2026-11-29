@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "sand-pebbles",
+  "name": "Sand pebbles",
+  "kind": "boulder",
+  "seed": 345,
+  "form": {
+    "width": 0.06,
+    "height": 0.05,
+    "depth": 0.055,
+    "bury": 0.006,
+    "variants": 3
+  },
+  "fabric": {
+    "beds": 0.1,
+    "jointA": 0.2,
+    "jointB": 0.2
+  },
+  "break": {
+    "rough": 0.03,
+    "chips": 3,
+    "chipDepth": 0.2
+  },
+  "weather": {
+    "round": 1,
+    "open": 0,
+    "corestone": 0.5
+  },
+  "surface": {
+    "colour": "#d9c9a3",
+    "colourDark": "#a08c62",
+    "tintVary": 0.5,
+    "bands": 0.1,
+    "stain": 0
+  }
+}

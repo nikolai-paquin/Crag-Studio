@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "manganese-crust-slab",
+  "name": "Manganese crust slab",
+  "kind": "landform",
+  "seed": 331,
+  "form": {
+    "shape": "pavement",
+    "width": 8,
+    "height": 0.4,
+    "depth": 6,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.2,
+    "jointA": 1.8,
+    "jointB": 2.4,
+    "jointVary": 0.9,
+    "wander": 1
+  },
+  "break": {
+    "loss": 0.123,
+    "rough": 0.094
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.7,
+    "recess": 0.2
+  },
+  "surface": {
+    "colour": "#3a3531",
+    "colourDark": "#1c1917",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.1,
+    "crust": 0.8,
+    "silt": 0.3
+  }
+}

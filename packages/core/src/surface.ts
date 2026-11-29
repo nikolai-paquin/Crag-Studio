@@ -16,6 +16,11 @@
 //   thin sheets of another mineral cutting through everything else;
 // - covers, lying on the rock whatever it is: desert varnish and soot on its faces, a water line with dark wet rock
 //   below it, salt low down, moss on its tops and snow on anything that faces up.
+// - covers of rock in the sea: the bands of a shore between the tides (black lichen above high water, barnacles
+//   below it, mussels below them, brown weed lowest), after T. A. Stephenson and A. Stephenson, "The universal
+//   features of zonation between tide-marks on rocky coasts" (Journal of Ecology, 1949); pink coralline crusts in
+//   the shade; silt on what faces up; the black crust of the deep sea floor. All are colour and finish only: the
+//   animals and plants themselves are not this tool's to make.
 // Desert varnish and how it lies follow R. I. Dorn, "Rock varnish" (in "Geochemical Sediments and Landscapes",
 // 2007); the rest are plain observation of where water, salt and plants are found on rock.
 // Colours are mixed in linear light and stored as sRGB (IEC 61966-2-1, 1999).
@@ -31,6 +36,8 @@ export const toSrgb8 = (c: number) => { const v = c <= 0 ? 0 : c >= 1 ? 1 : c; r
 const GREEN_LICHEN = [0.22, 0.24, 0.05], PALE_LICHEN = [0.33, 0.34, 0.3];
 // (linear light: moss, snow, varnish, soot, salt, flint)
 const MOSS = [0.06, 0.11, 0.025], SNOW = [0.86, 0.88, 0.92], VARNISH = [0.035, 0.022, 0.016], SOOT = [0.012, 0.012, 0.013], SALT = [0.72, 0.71, 0.67], FLINT = [0.03, 0.03, 0.035];
+// (linear light: the black lichen of the splash zone, barnacle shell, mussel shell, green and brown weed, coralline crust, silt, manganese crust)
+const SPLASH = [0.02, 0.02, 0.018], BARNACLE = [0.5, 0.48, 0.42], MUSSEL = [0.018, 0.022, 0.04], GREEN_WEED = [0.05, 0.1, 0.02], BROWN_WEED = [0.075, 0.05, 0.018], CORALLINE = [0.36, 0.23, 0.25], SILT = [0.36, 0.33, 0.26], CRUST = [0.022, 0.017, 0.015];
 
 /** A pebble at a place, for a rock that has them: 0 between pebbles, rising to 1 at the middle of one. Space is cut
  * into cells and each holds one pebble or none, of its own size, a little off its cell's middle. `out` takes a
@@ -44,7 +51,8 @@ export function pebbleAt(x: number, y: number, z: number, seed: number, size: nu
   return d2 >= 1 ? 0 : 1 - d2;
 }
 
-const hex = (h: string) => [1, 3, 5].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255));
+/** A colour '#rrggbb' as linear red, green and blue, 0 to 1. */
+export const hex = (h: string) => [1, 3, 5].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255));
 
 /** Writes linear red, green, blue and roughness into `out` for a point just inside the surface, whose outward
  * direction there is (nx, ny, nz). */
@@ -64,7 +72,8 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
   const s6 = (m.seed ^ 0x5be0cd19) | 0, s7 = (m.seed ^ 0x6a09e667) | 0, s8 = (m.seed ^ 0x3956c25b) | 0, s9 = (m.seed ^ 0x59f111f1) | 0, lichen = r.surface.lichen ?? 0;
   const q = r.surface, moss = q.moss ?? 0, snow = q.snow ?? 0, wet = q.wet ?? 0, varnish = q.varnish ?? 0, salt = q.salt ?? 0, soot = q.soot ?? 0, waterline = q.waterline ?? 0;
   const veins = q.veins ?? 0, ore = q.ore ?? 0, vein = hex(q.veinColour ?? '#e8e2d2'), pebbles = q.pebbles ?? 0, fold = q.fold ?? 0, crossBed = q.crossBed ?? 0, flint = q.flint ?? 0;
-  const pebble = Math.max(0.05, 3 * cellA), which = new Float64Array(1), covered = moss + snow + wet + varnish + salt + soot + waterline > 0;
+  const pebble = Math.max(0.05, 3 * cellA), which = new Float64Array(1), tide = q.tide ?? 0, splash = q.splash ?? 0, barnacles = q.barnacles ?? 0, mussels = q.mussels ?? 0, algae = q.algae ?? 0, coralline = q.coralline ?? 0, silt = q.silt ?? 0, crust = q.crust ?? 0;
+  const sea = splash + barnacles + mussels + algae + coralline + silt + crust > 0, covered = moss + snow + wet + varnish + salt + soot + waterline > 0 || sea;
   return (x, y, z, nx, ny, nz, out) => {
     m.block(x, y, z, block);
     // (the rock is mostly its lighter colour, the darker one coming through in patches and bands: so its average sits
@@ -151,6 +160,41 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
         // (moss: on what faces up and in the damp near the ground, in cushions with ragged edges)
         const up = ny > 0.25 ? Math.min(1, (ny - 0.25) / 0.4) : 0, damp = y < 0.6 ? 0.5 * (1 - (y < 0 ? 0 : y) / 0.6) : 0, w = lay(MOSS, ((up + damp) * (0.5 + moss) + patch - (1.25 - 1.3 * moss)) / 0.25);
         if (w > 0) { const tuft = 0.75 + 0.5 * vnoise(x * 37, y * 37, z * 37, s6); for (let c = 0; c < 3; c++) out[c] *= 1 + (tuft - 1) * w; finish += (0.97 - finish) * w; }
+      }
+      if (sea) {
+        // The sea's covers. Between the tides each keeps to a band of its own, its edges ragged; with no tide given
+        // each lies wherever it would on rock that never dries. `at` is the height as a share of the tide, 0 at
+        // low water and 1 at high.
+        const at = tide > 0 ? (y + 0.12 * tide * (patch - 0.2)) / tide : 0.5, band = (lo: number, hi: number) => (tide > 0 ? Math.min(1, Math.max(0, Math.min(at - lo, hi - at) / 0.08)) : 1);
+        if (crust > 0) {
+          // (the crust: black-brown, in rounded knobs a thumb across, duller between them than on them)
+          const knob = vnoise(x / (4 * cellA), y / (4 * cellA), z / (4 * cellA), s7), w = lay(CRUST, crust * (0.75 + 0.5 * patch + 0.5 * crust));
+          for (let c = 0; c < 3; c++) out[c] *= 1 + 0.5 * w * knob;
+          finish += (0.62 - 0.12 * knob - finish) * w;
+        }
+        if (splash > 0 && tide > 0) { const w = lay(SPLASH, 0.9 * splash * Math.min(1, Math.max(0, Math.min(at - 0.98, 1.1 + 0.5 * splash - at) / 0.1)) * (0.8 + 0.4 * patch)); finish += (0.9 - finish) * w; }
+        if (coralline > 0) {
+          // (coralline crust: thin pink-white skins with paler edges, thickest where it is shaded and low)
+          const shade = (ny < 0.2 ? 1 : ny < 0.7 ? 1 - (ny - 0.2) / 0.5 : 0) * 0.5 + 0.5, skin = vnoise(x * 2.7, y * 2.7, z * 2.7, s6) + 0.4 * vnoise(x * 5.3, y * 5.3, z * 5.3, s7), cover = (skin * shade - (0.8 - 1.1 * coralline)) / 0.3;
+          if (cover > 0) { const w = lay(CORALLINE, 0.6 * band(-1, 0.45) * (cover > 1 ? 1 : cover)), rim = cover < 0.5 ? 0.5 * (1 - cover / 0.5) : 0; for (let c = 0; c < 3; c++) out[c] += (0.6 - out[c]) * rim * w; finish += (0.72 - finish) * w; }
+        }
+        if (mussels > 0) {
+          // (mussels: packed beds, blue-black and a little glossy, each shell a finger long and lying its own way)
+          const bed = (patch + 0.5 * vnoise(x * 6.1, y * 6.1, z * 6.1, s6) - (0.75 - 1.2 * mussels)) / 0.15, w = band(0.2, 0.62) * (bed <= 0 ? 0 : bed >= 1 ? 1 : bed);
+          if (w > 0) { const shell = hash3(Math.floor(x / (4 * cellA) + 0.2 * z / cellA), Math.floor(y / (2.4 * cellA)), Math.floor(z / (2.4 * cellA) - 0.2 * x / cellA), s8) / 4294967296, v = lay(MUSSEL, 0.95 * w); for (let c = 0; c < 3; c++) out[c] *= 1 + v * (shell - 0.4) * 0.9; finish += (0.42 + 0.3 * shell - finish) * v; }
+        }
+        if (barnacles > 0) {
+          // (barnacles: a pale crust of small cones, dense in places and thin in others, each with a dark middle)
+          const crowd = (patch + 0.6 * vnoise(x * 5.3, y * 5.3, z * 5.3, s7) - (0.7 - 1.3 * barnacles)) / 0.35, w = band(0.5, 1.02) * (crowd <= 0 ? 0 : crowd >= 1 ? 1 : crowd);
+          if (w > 0) { const one = hash3(Math.floor((0.6 * x + 0.64 * y + 0.48 * z) / (2 * cellA)), Math.floor((-0.8 * x + 0.48 * y + 0.36 * z) / (2 * cellA)), Math.floor((-0.6 * y + 0.8 * z) / (2 * cellA)), s9) / 4294967296; if (one < (0.25 + 0.7 * w) * (0.6 + 0.8 * vnoise(x * 19, y * 19, z * 19, s6))) { const v = lay(BARNACLE, 0.85), tone = 0.8 + 0.4 * one / (0.25 + 0.7 * w); for (let c = 0; c < 3; c++) out[c] *= 1 + v * (tone - 1); finish += (0.95 - finish) * v; } }
+        }
+        if (algae > 0) {
+          // (weed: a green slick on what faces up, and brown wrack low on the shore, darker and wetter)
+          const up = ny > 0.1 ? Math.min(1, (ny - 0.1) / 0.5) : 0, film = lay(GREEN_WEED, 0.55 * band(-1, 1.05) * ((up * (0.3 + 0.7 * algae) + 0.6 * patch - (1.15 - 1.1 * algae)) / 0.4));
+          const brown = tide > 0 ? lay(BROWN_WEED, 0.65 * band(-1, 0.3) * ((patch + 0.3 - (1 - 1.1 * algae)) / 0.4)) : 0;
+          finish += (0.38 - finish) * Math.max(film, brown);
+        }
+        if (silt > 0) { const w = lay(SILT, (ny - (1.05 - 0.6 * silt) + 0.25 * patch) / 0.25); finish += (0.97 - finish) * w; }
       }
       if (snow > 0) { const w = lay(SNOW, (ny - (0.85 - 0.75 * snow) + 0.12 * patch) / 0.12); finish += (0.6 - finish) * w; }
     }

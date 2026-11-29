@@ -6,11 +6,12 @@
 // Adapted from Foliage's stage, itself from Texture.io's (same author, MIT): the rigs, the floor, the fitting and
 // the lost-context recovery are theirs; the wind, the hover brush and the push are left out, since rock does not move.
 import * as THREE from 'three';
+import { createCaustics, type Caustics } from './caustics';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { damp, clamp } from './ease';
 import { motionOff, onMotionChange } from './prefs';
 
-export const LIGHTINGS = ['studio', 'raking', 'backlit', 'daylight'] as const;
+export const LIGHTINGS = ['studio', 'raking', 'backlit', 'daylight', 'underwater'] as const;
 export type Lighting = (typeof LIGHTINGS)[number];
 
 export interface StageOptions {
@@ -59,6 +60,9 @@ const RIGS: Record<Lighting, Rig> = {
   studio: { hemi: [1.25, 0xc4d4ff, 0x8a6a46], key: [1.3, 0xffeedb, [1.4, 2.2, 1.6]], fill: [1.2, 0xc8d8ff, [-2, 0.5, 1.2]], rim: [2.2, [-1, 1.8, -2]], env: 0.5, pool: 0.2, exp: 1 },
   raking: { hemi: [0.15, 0xc4d4ff, 0x4a3a2a], key: [2.6, 0xfff2e0, [3, 0.4, 0.8]], fill: [0.15, 0xc8d8ff, [-2, 0.6, 1]], rim: [0.5, [-1.5, 1.6, -2]], env: 0.12, pool: 0.08, exp: 1 },
   backlit: { hemi: [0.25, 0xdfe8ff, 0x4a3a2a], key: [0.35, 0xffffff, [1, 1.5, 2]], fill: [0.25, 0xc8d8ff, [-1.5, 0.5, 2]], rim: [4.2, [0.4, 1.8, -2.5]], env: 0.2, pool: 0.12, exp: 1 },
+  // (under water: blue-green light from above, little from the sides, and the caustics' own light besides; the stage
+  // then also has the water's haze and colour behind the rock)
+  underwater: { hemi: [0.85, 0x6fc4cf, 0x143840], key: [0.5, 0xc8f2ea, [0.5, 3, 0.8]], fill: [0.3, 0x4aa0b8, [-2, 0.6, 1.2]], rim: [0.35, [-1, 1.8, -2]], env: 0.25, pool: 0, exp: 1 },
   daylight: { hemi: [0.9, 0xcfe2ff, 0x5a4a38], key: [1.9, 0xfff1d6, [-1.5, 3, 1.5]], fill: [0.2, 0xdde8ff, [2, 0.8, 1]], rim: [0.6, [-1.5, 1.6, -2]], env: 0.8, pool: 0.28, exp: 1 },
 };
 
@@ -137,8 +141,27 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
   let turn = 0.6, tilt = 0.16, zoom = Math.max(0.2, options.zoom ?? 1);
   let turnTo = turn, tiltTo = tilt, zoomTo = zoom, idle = !still && !motionOff(), since = IDLE;
 
+  // Under water: haze the colour of the water, and the caustics' light from above (caustics.ts), moving unless the
+  // stage is still or motion is off. Made the first time it is wanted.
+  let caustics: Caustics | null = null;
+  // (and a bed of pale sand for the rock to stand on, wide enough that its edge is lost in the haze)
+  const bed = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb9b08f, roughness: 1 }));
+  bed.receiveShadow = true; bed.visible = false; bed.position.y = 0.0005; scene.add(bed);
+  const WATER = new THREE.Color(0x13505e);
+  const sea = (on: boolean, s: number) => {
+    if (on && !caustics) { caustics = createCaustics({ size: 512, wave: 1.8 }); scene.add(caustics.light, caustics.light.target); }
+    if (caustics) {
+      caustics.light.visible = on;
+      // (the light's pool and the water's waves are sized to the rock, so a pebble and a sea stack are both netted)
+      if (on) { const k = (5 * s) / 40; caustics.light.scale.setScalar(1); caustics.light.angle = Math.atan(1 / 6); caustics.update(clock / k ** 0.5, 0, 0, 0, k); }
+    }
+    bed.visible = on; bed.scale.setScalar(14 * s); floor.visible = !on;
+    scene.fog = on ? new THREE.FogExp2(WATER, 0.09 / s) : null;
+    scene.background = on ? WATER : null;
+  };
   const light = () => {
     const r = RIGS[lighting], s = Math.max(tall, reach);
+    sea(lighting === 'underwater', s);
     hemi.intensity = r.hemi[0]; hemi.color.setHex(r.hemi[1]); hemi.groundColor.setHex(r.hemi[2]);
     const aim = (l: THREE.DirectionalLight, [strength, colour, p]: Light3) => { l.intensity = strength; l.color.setHex(colour); l.position.set(p[0] * s, middle + p[1] * s, p[2] * s); l.target.position.set(0, middle, 0); };
     aim(key, r.key); aim(fill, r.fill); aim(rim, [r.rim[0], 0xffffff, r.rim[1]]);
@@ -227,6 +250,8 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
     resize();
     since += dt;
     if (idle && since > IDLE && !dragging) turnTo += TURN * dt;
+    // (the water moves by itself, where motion is allowed)
+    if (lighting === 'underwater' && caustics && !still && !motionOff()) { const s = Math.max(tall, reach), k = (5 * s) / 40; caustics.update(clock / k ** 0.5, 0, 0, 0, k); dirty = true; }
     const k = still ? 1 : damp(12, dt), was = turn + tilt * 7 + zoom * 13;
     turn += (turnTo - turn) * k; tilt += (tiltTo - tilt) * k; zoom += (zoomTo - zoom) * k;
     if (Math.abs(turn + tilt * 7 + zoom * 13 - was) > 1e-6) dirty = true;
@@ -305,7 +330,7 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       scene.environment?.dispose();
-      poolTex.dispose();
+      poolTex.dispose(); caustics?.dispose();
       renderer.dispose();
       canvas.remove();
     },

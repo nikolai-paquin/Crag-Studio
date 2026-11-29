@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "stromatolites",
+  "name": "Stromatolites",
+  "kind": "landform",
+  "seed": 323,
+  "form": {
+    "shape": "cluster",
+    "width": 5,
+    "height": 0.9,
+    "depth": 4,
+    "bury": 0.3,
+    "group": 8
+  },
+  "fabric": {
+    "beds": 0.05,
+    "bedVary": 0.6,
+    "jointA": 4,
+    "jointB": 4,
+    "persist": 0.1
+  },
+  "break": {
+    "loss": 0.0,
+    "rough": 0.108
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.1,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#6e6558",
+    "colourDark": "#3a342c",
+    "tintVary": 0.3,
+    "bands": 0.9,
+    "stain": 0.2,
+    "pits": 0.255,
+    "algae": 0.35,
+    "tide": 0.7,
+    "silt": 0.2
+  }
+}
