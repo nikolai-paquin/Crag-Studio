@@ -39,3 +39,32 @@ A cliff recipe that gives a kit (`form.variants` above 1) is written as one GLB 
 `width`, `height`, `depth` and `bury` are the recipe's (pieces are built a little beyond them, and `min` and `max` are each piece's real box). Each piece's `role` is `wall`, `cap`, `nose` or `corner`. Walls stand in a row along x, a width apart, faces along +z; stand every piece of a row at one height and the beds run through. A cap is a wall for the top row of a face, stood lower; a nose ends a row; a corner stands at an outward bend. Give `stand()` each piece's `front`, its `max[2]` (how far its rock reaches in front of its origin), so that it sinks the kit no deeper than it must. `stand()` in `@crag/core` does this on a land (rows along a face from its foot to its rim, caps along the rim, a corner at each outward bend, a nose at each end, fallen stones at the foot; with `vary`, no two pieces stood quite alike).
 
 A cave's `kit.json` lists its ten pieces (`docs/RECIPE.md`) and gives each its `ports`: for every opening, the middle of its floor line (`x`, `y`, `z` in the piece's own space) and `out`, the way it looks over the ground. To join two pieces, put the next piece's origin at a port and turn it so that its own front (which looks along +z) looks back the way the port looks out.
+
+## Shipping built rock in a game
+
+**From the studio:** the top bar's **Export** button builds every piece of the rock shown and downloads the same files the command writes: one GLB a piece, and `kit.json` for a kit. Beside it, **Game ready** shows the lighter rock (below) at a press, and Export then writes that. **From the command:** as below.
+
+**Lighter rock.** The budgets are ceilings, and a build spends them. Where a game wants fewer triangles, ask for a share: the studio's **Game ready** button (50%, or the last share chosen), its **Detail** menu (View group: 100%, 75%, 50%, 35%, 25%, 15%) or the command's `--detail 0.5`. Every level then has about that share of its usual triangles (a basalt wall at 50% is 5,700 / 1,900 / 570 / 118 where it was 11,400 / 3,800 / 1,140 / 236). The maps keep their size, so the file shrinks by less than the triangles do. At the default the rock is byte for byte what it always was.
+
+A full build takes seconds (a cliff piece up to 25 s), so a game does not build rock when it starts. It is built once, exported, and loaded:
+
+1. **Export once**, on the developer's machine: `npm run build`, then `npm run crag -- export rocks/cliff/basalt-kit/recipe.json -o out/basalt-kit`. That writes one GLB for each piece, with its four levels of detail and their maps, and `kit.json`.
+2. **Ship the GLBs** with the game, as any other asset.
+3. **Load them** with the adapter. It reads Crag's own GLB directly and gives back the same levels of detail; it is handed the file's bytes and fetches nothing itself:
+
+```ts
+import { loadRock, standMany } from '@crag/three';
+
+const rock = await loadRock(await (await fetch('/rock/basalt-kit-wall-a.glb')).arrayBuffer());
+const cliffs = standMany(rock, places);        // places: { x, y, z, turn, scale }[]
+scene.add(cliffs.group);
+// every frame, before drawing:
+cliffs.update(camera);
+```
+
+`standMany()` draws all the copies of one level of detail in one draw call, so a hundred copies of a piece cost four calls (and four more in the shadow pass), not a hundred. Each copy's level is chosen every frame by its distance. Where one level hands over to the next a copy is drawn at both, each keeping the pixels the other leaves out, so nothing swaps. A copy out of sight is not drawn, but one nearer than `always` (80 m) is still drawn into the shadow map, so shadows do not come and go as the eye turns. Its options: `until` (where each level hands over, metres), `band` (how wide a hand-over is), `far` (beyond which nothing is drawn), `always`, and `dress` and `foot` as `standRock()` has them.
+
+`standRock()` takes a loaded rock too. It makes one object for every copy, which suits a few pieces looked at closely.
+
+The line bench (`apps/bench/line.html`, measured by `node scripts/line.mjs <folder>`) stands a hundred basalt walls this way from pre-built files and prints what each way of drawing costs.
+

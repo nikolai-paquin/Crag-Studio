@@ -2,11 +2,16 @@
 // arrays handed over, not copied). A full build also writes the GLB and the rock's checks, since both are wanted
 // for the label and neither should hold up a frame.
 import { build, closed, fingerprint, kitOf, normalise, silhouette, type Recipe, type Rock } from '@crag/core';
-import { exportGLB } from '@crag/export';
+import { exportGLB, kitEntry, kitFile } from '@crag/export';
 
 export interface BuildRequest { id: number; recipe: Recipe; quality: 'preview' | 'full';
   /** Which piece of the recipe's kit to build (the first if not given), or '*' for every piece, to show as a row. */
-  piece?: string }
+  piece?: string;
+  /** How much of each level's triangle budget a full build spends, 0.05 to 1 (1 if not given). */
+  detail?: number;
+  /** Asks for the files a game ships, not for something to show: every piece of the recipe's kit as a GLB with its
+   * levels of detail and maps, and kit.json where there is more than one piece. */
+  files?: boolean }
 export interface BuildReply {
   id: number; error?: string; rock?: Rock; ms?: number;
   /** With every piece asked for: the pieces after the first, and where each of them all stands along the row, metres. */
@@ -15,19 +20,34 @@ export interface BuildReply {
   back?: number[]; up?: number[];
   /** A full build only: the GLB, the rock's fingerprint, and for each level whether it is closed and how well it keeps level 0's outline. */
   glb?: Uint8Array; fingerprint?: string; closed?: boolean[]; outline?: number[];
+  /** Answering a request for files: each file's name and bytes, and the triangles of each piece's levels. */
+  written?: { name: string; bytes: Uint8Array }[]; triangles?: number[][];
 }
 
 const scope = self as unknown as { postMessage(message: BuildReply, transfer: Transferable[]): void; onmessage: ((e: MessageEvent<BuildRequest>) => void) | null };
 scope.onmessage = async (e) => {
-  const { id, recipe, quality, piece } = e.data;
+  const { id, recipe, quality, piece, detail } = e.data;
   try {
+    if (e.data.files) {
+      // (the same files the `crag` command writes: one GLB a piece, named after it, and the kit's own file)
+      const whole = normalise(recipe), parts = kitOf(whole), written: { name: string; bytes: Uint8Array }[] = [], entries = [], triangles: number[][] = [];
+      for (const part of parts) {
+        const rock = build(recipe, { piece: part.name, detail });
+        written.push({ name: `${rock.pieces[0].name}.glb`, bytes: (await exportGLB(rock, recipe)).glb });
+        entries.push(kitEntry(part, rock));
+        triangles.push(rock.pieces[0].levels.map((l) => l.triangles));
+      }
+      if (parts.length > 1) written.push({ name: 'kit.json', bytes: new TextEncoder().encode(JSON.stringify(kitFile(whole, entries), null, 2)) });
+      scope.postMessage({ id, written, triangles }, written.map((w) => w.bytes.buffer as ArrayBuffer));
+      return;
+    }
     const started = performance.now(), kit = kitOf(normalise(recipe)), row = piece === '*' && kit.length > 1;
-    const rock = build(recipe, { quality, piece: row || piece === '*' ? undefined : piece });
+    const rock = build(recipe, { quality, piece: row || piece === '*' ? undefined : piece, detail });
     const reply: BuildReply = { id, rock, ms: performance.now() - started };
     if (row) {
       // (walls and the cap where they were cut from the formation, so each joins the next; the nose against the
       // cap's end; the corner by itself, a little apart)
-      reply.others = kit.slice(1).map((k) => build(recipe, { quality, piece: k.name }));
+      reply.others = kit.slice(1).map((k) => build(recipe, { quality, piece: k.name, detail }));
       const joined = kit.filter((k) => !k.turned), width = normalise(recipe).form.width, end = joined[joined.length - 1].at;
       reply.places = kit.map((k) => (k.role === 'corner' ? end + 2.6 * width : k.turned ? end + 0.94 * width : k.at));
       // (dripstone: the hanging forms lifted to the height of a roof, so that they hang in view above the floor)

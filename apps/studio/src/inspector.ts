@@ -20,8 +20,8 @@ export interface InspectorApi {
   reset(): void;
   setSeed(seed: number): void;
   view: {
-    light: string; lights: readonly string[]; level: string; levels: readonly string[]; show: string; shows: readonly string[]; wire: boolean; whole: boolean; piece: string; pieces: readonly string[];
-    setLight(v: string): void; setLevel(v: string): void; setShow(v: string): void; setWire(v: boolean): void; setWhole(v: boolean): void; setPiece(v: string): void;
+    light: string; lights: readonly string[]; level: string; levels: readonly string[]; show: string; shows: readonly string[]; wire: boolean; whole: boolean; piece: string; pieces: readonly string[]; detail: string; details: readonly string[];
+    setLight(v: string): void; setLevel(v: string): void; setShow(v: string): void; setWire(v: boolean): void; setWhole(v: boolean): void; setPiece(v: string): void; setDetail(v: string): void;
   };
 }
 
@@ -142,7 +142,7 @@ export function createInspector(host: HTMLElement, api: InspectorApi): Inspector
   let bound: { where: Where; key: string; c: Control; spec: Spec }[] = [];
   let builtKind: Kind | null = null;
   let seedInput: HTMLInputElement;
-  let lightC: Built, levelC: Built, showC: Built, wireC: Built, wholeC: Built, pieceC: Built;
+  let lightC: Built, levelC: Built, showC: Built, wireC: Built, wholeC: Built, pieceC: Built, detailC: Built;
   // The help line: what the control under the pointer (or with the focus) does.
   const help = el('p', { className: 'help', textContent: '' });
   help.setAttribute('aria-live', 'polite');
@@ -191,7 +191,8 @@ export function createInspector(host: HTMLElement, api: InspectorApi): Inspector
     wireC = toggleRow({ key: 'wire', label: 'Wireframe', type: 'bool', default: false, help: 'Draws the triangles\' edges (W).' }, (v) => api.view.setWire(v));
     wholeC = toggleRow({ key: 'whole', label: 'Below ground', type: 'bool', default: false, help: 'Shows the part of the piece under the ground line, which is buried when it is stood on land.' }, (v) => api.view.setWhole(v));
     pieceC = enumRow({ key: 'piece', label: 'Piece', type: 'enum', options: api.view.pieces, default: 'first', help: 'For a cliff recipe with more than one variant, which of its kit is shown: the first piece, every piece in a row (the walls and the cap joined, then the nose, the corner by itself), or one piece by name.' }, (v) => api.view.setPiece(v));
-    return group('View', lightC.row, levelC.row, showC.row, wireC.row, wholeC.row, pieceC.row);
+    detailC = enumRow({ key: 'detail', label: 'Detail', type: 'enum', options: api.view.details, default: '100%', help: 'How much of each level\'s triangle budget is spent. 100% is the full budget; 50% gives levels of about half the triangles, for a game that needs lighter rock. The maps keep their size. "Export for game" writes what is chosen here.' }, (v) => api.view.setDetail(v));
+    return group('View', lightC.row, levelC.row, showC.row, wireC.row, wholeC.row, pieceC.row, detailC.row);
   };
 
   const sync = (recipe: Recipe) => {
@@ -200,7 +201,7 @@ export function createInspector(host: HTMLElement, api: InspectorApi): Inspector
       const v = where === 'root' ? r[key] : (r[where] as Record<string, Value> | undefined)?.[key];
       c.set((v ?? spec.default) as Value);
     }
-    lightC.set(api.view.light); levelC.set(api.view.level); showC.set(api.view.show); wireC.set(api.view.wire); wholeC.set(api.view.whole); pieceC.set(api.view.piece);
+    lightC.set(api.view.light); levelC.set(api.view.level); showC.set(api.view.show); wireC.set(api.view.wire); wholeC.set(api.view.whole); pieceC.set(api.view.piece); detailC.set(api.view.detail);
     if (document.activeElement !== seedInput) seedInput.value = String(recipe.seed);
     seedInput.dataset.v = String(recipe.seed);
   };

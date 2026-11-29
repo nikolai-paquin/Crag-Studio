@@ -48,6 +48,10 @@ export interface BuildOptions {
   quality?: 'preview' | 'full';
   /** Which piece of the recipe's kit to build, by name (see kitOf()); the first if not given. */
   piece?: string;
+  /** How much of each level's triangle budget to spend, 0.05 to 1 (default 1): 0.5 gives levels of about half the
+   * triangles. The maps are baked at the same size whatever this is. For a game that wants lighter rock than the
+   * budgets allow; a recipe's bytes at the default are not changed by it. */
+  detail?: number;
 }
 
 const GRID: Record<SizeClass, number> = { stone: 72, boulder: 96, block: 120, cliff: 150 };
@@ -59,7 +63,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const started = now(), steps: Record<string, number> = {};
   let lap = started;
   const mark = (name: string) => { const t = now(); steps[name] = (steps[name] ?? 0) + t - lap; lap = t; };
-  const r = normalise(input), full = (options.quality ?? 'full') === 'full';
+  const r = normalise(input), full = (options.quality ?? 'full') === 'full', detail = Math.min(1, Math.max(0.05, options.detail ?? 1));
   const rng = createRandom(r.seed).fork(r.kind);
   const kit = kitOf(r), which = options.piece === undefined ? kit[0] : kit.find((k) => k.name === options.piece);
   if (!which) throw new Error(`This recipe has no piece called "${options.piece}": it has ${kit.map((k) => k.name).join(', ')}.`);
@@ -143,7 +147,8 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     const budget = BUDGET[size];
     let mesh = whole;
     for (let l = 0; l < 4; l++) {
-      mesh = simplify(mesh, Math.floor(budget.triangles[l] * 0.95));
+      // (never fewer than a dozen triangles, however little detail is asked for: below that a solid cannot close)
+      mesh = simplify(mesh, Math.max(12, Math.floor(budget.triangles[l] * 0.95 * detail)));
       mark('simplify');
       const side = mapSize(size, l), gutter = side >= 512 ? 2 : 1;
       const u = unwrap(mesh, side, gutter);

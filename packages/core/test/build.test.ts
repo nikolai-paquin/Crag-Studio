@@ -222,3 +222,20 @@ describe('an outcrop', () => {
     expect(validate({ ...tor, form: { ...tor.form, taper: 2 } })[0]).toMatch(/form.taper/);
   }, 240000);
 });
+
+describe('detail', () => {
+  const boulder = recipes.find((r) => r.id === 'granite-boulder')!;
+  it('spends a share of each level\'s triangle budget when asked: lighter levels, still closed, the maps as large', () => {
+    const fullRock = build(boulder), half = build(boulder, { detail: 0.5 }), quarter = build(boulder, { detail: 0.25 });
+    const count = (r: typeof fullRock) => r.pieces[0].levels.map((l) => l.triangles), budget = BUDGET[fullRock.size].triangles;
+    count(half).forEach((t, i) => { expect(t).toBeLessThanOrEqual(0.5 * budget[i]); expect(t).toBeGreaterThan(0.3 * budget[i]); });
+    count(quarter).forEach((t, i) => { expect(t).toBeLessThanOrEqual(0.25 * budget[i]); expect(t).toBeLessThan(count(half)[i]); });
+    for (const r of [half, quarter]) r.pieces[0].levels.forEach((l, i) => { expect(closed(l).ok, `level ${i}`).toBe(true); expect(l.maps!.size).toBe(fullRock.pieces[0].levels[i].maps!.size); });
+    // (asked for all of it, or for nothing in particular, the rock is the same bytes as ever)
+    expect(fingerprint(build(boulder, { detail: 1 }))).toBe(fingerprint(fullRock));
+    // (and however little is asked for, a level keeps enough triangles to be a closed solid)
+    const least = build(boulder, { detail: 0.001 });
+    least.pieces[0].levels.forEach((l) => { expect(closed(l).ok).toBe(true); expect(l.triangles).toBeGreaterThanOrEqual(4); });
+  }, 240000);
+});
+

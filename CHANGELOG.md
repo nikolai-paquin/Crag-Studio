@@ -18,6 +18,8 @@
 - A new kind, `cave`: a passage with the rock round it, in ten parts that all join (mouth, tunnel, chamber, pillar, squeeze, rise, end, two bends, a fork), each carrying its `ports`. A limestone cave and a lava tube.
 - A new kind, `dripstone`: a stalagmite, a stalactite and a column; with `group`, a cluster and a fringe.
 - The stage can draw a frame from inside a piece (`lookFrom`); `createKit` takes places along z and y as well as x.
+- For games: `loadRock()` reads the exporter's GLB with its levels of detail, so nothing is built at load; `standMany()` draws every copy of a level in one draw call, with a dithered cross-fade between levels and near copies kept in the shadow map; `standRock()` takes a loaded rock. The line bench measures both ways.
+- `detail` (a build option, the command's `--detail`, the studio's Detail menu): a share of each level's triangle budget, for lighter rock. The studio's Export button writes every piece of a kit with its `kit.json`, and a Game ready button beside it shows the lighter rock.
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)

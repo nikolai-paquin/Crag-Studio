@@ -33,6 +33,7 @@ const ICONS: Record<string, string> = {
   code: '<path d="M5.5 5L2.5 8l3 3M10.5 5l3 3-3 3"/>',
   down: '<path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/>',
   museum: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
+  game: '<rect x="2" y="5" width="12" height="7" rx="3"/><path d="M5 7.2v2.6M3.7 8.5h2.6M10.3 7.8v.1M12 9.2v.1"/>',
   help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.4 6.4a1.7 1.7 0 1 1 2.4 1.6c-.5.3-.8.6-.8 1.2M8 11.2v.1"/>',
 };
 const icon = (name: string) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Level, Rock } from '@crag/core';
 import { disposeObject } from './dispose';
 import type { Foot } from './foot';
+import type { LoadedRock } from './load';
 
 /** What a rock's meshes show: lit as in a game, or one of its maps laid bare, for judging the bake. */
 export const SHOWS = ['lit', 'colour', 'normal', 'data', 'height'] as const;
@@ -112,31 +113,48 @@ export function createKit(rocks: readonly Rock[], xs: readonly number[], zs: rea
   return group;
 }
 
+/** Where one copy of a piece stands: its position, its turn about the upright (radians) and its scale along its own three axes. */
+export interface Place { x: number; y: number; z: number; turn: number; scale: readonly [number, number, number] }
+
+/** The first piece of a rock, built here or loaded from a GLB, as what a stand needs of it: each level's geometry
+ * and lit material, the piece's span (its box's diagonal, metres), and a way to free them. */
+export function levelsOf(rock: Rock | LoadedRock): { levels: { geometry: THREE.BufferGeometry; material: THREE.MeshStandardMaterial }[]; span: number; owned: () => void } {
+  const piece = rock.pieces[0], b = piece.bounds, span = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+  if ('source' in rock) return { levels: rock.pieces[0].levels.map((l) => ({ geometry: l.geometry, material: l.material })), span, owned: () => rock.dispose() };
+  const made = rock.pieces[0].levels.map(meshOf);
+  return {
+    levels: made.map((l) => ({ geometry: l.mesh.geometry, material: l.looks.lit as THREE.MeshStandardMaterial })), span,
+    owned: () => { for (const l of made) { l.mesh.geometry.dispose(); for (const m of new Set(Object.values(l.looks))) { for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); m.dispose(); } } },
+  };
+}
+
 /**
- * Many copies of one built rock, stood about a land: each its own object with its levels of detail, all sharing the
- * rock's geometry, materials and maps. `places` gives each copy's position, turn about the upright and scale.
+ * Many copies of one rock, stood about a land: each its own object with its levels of detail, all sharing the
+ * rock's geometry, materials and maps. The rock is one built here or one loaded from a GLB (its first piece).
+ * `places` gives each copy's position, turn about the upright and scale.
  * `dress`, if given, is handed each level's material once before it is used, for a scene that lights its own way
  * (a land's shadow, say) to splice that in. `foot`, if given, fades the land's ground onto each piece where it meets
  * the land (see createFoot()); the group is taken to lie in the land's own space.
+ * This makes one object, and so one draw call or more, for every copy: right for a few pieces looked at closely.
+ * For a land's worth of rock use standMany(), which draws all the copies of a level in one call.
  */
-export function standRock(rock: Rock, places: readonly { x: number; y: number; z: number; turn: number; scale: readonly [number, number, number] }[], dress?: (material: THREE.MeshStandardMaterial) => void, foot?: Foot): THREE.Group & { dispose(): void } {
+export function standRock(rock: Rock | LoadedRock, places: readonly Place[], dress?: (material: THREE.MeshStandardMaterial) => void, foot?: Foot): THREE.Group & { dispose(): void } {
   const group = new THREE.Group() as THREE.Group & { dispose(): void };
   group.name = `${rock.id} stood`;
-  const piece = rock.pieces[0], levels = piece.levels.map(meshOf);
-  const span = Math.hypot(piece.bounds.max[0] - piece.bounds.min[0], piece.bounds.max[1] - piece.bounds.min[1], piece.bounds.max[2] - piece.bounds.min[2]);
-  if (dress) for (const l of levels) dress(l.looks.lit as THREE.MeshStandardMaterial);
-  if (foot) for (const l of levels) foot.install(l.looks.lit as THREE.MeshStandardMaterial);
+  const { levels, span, owned } = levelsOf(rock);
+  if (dress) for (const l of levels) dress(l.material);
+  if (foot) for (const l of levels) foot.install(l.material);
   // (the blend reads each fragment's place on the land: kept right if the land, and this group in it, is moved)
   const sync = () => { foot!.toLand.copy(group.matrixWorld).invert(); };
   for (const p of places) {
     const lod = new THREE.LOD(), size = span * Math.max(p.scale[0], p.scale[1], p.scale[2]);
-    levels.forEach((l, i) => { const m = new THREE.Mesh(l.mesh.geometry, l.looks.lit); m.castShadow = m.receiveShadow = true; if (foot) m.onBeforeRender = sync; lod.addLevel(m, i === 0 ? 0 : size * 6 * 2.2 ** (i - 1)); });
+    levels.forEach((l, i) => { const m = new THREE.Mesh(l.geometry, l.material); m.castShadow = m.receiveShadow = true; if (foot) m.onBeforeRender = sync; lod.addLevel(m, i === 0 ? 0 : size * 6 * 2.2 ** (i - 1)); });
     lod.position.set(p.x, p.y, p.z);
     lod.rotation.y = p.turn;
     lod.scale.set(p.scale[0], p.scale[1], p.scale[2]);
     lod.updateMatrix();
     group.add(lod);
   }
-  group.dispose = () => { for (const l of levels) { l.mesh.geometry.dispose(); for (const m of new Set(Object.values(l.looks))) { for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); m.dispose(); } } };
+  group.dispose = () => { owned(); disposeObject(group); };
   return group;
 }

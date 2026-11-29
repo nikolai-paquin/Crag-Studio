@@ -17,6 +17,7 @@ Carried over, none of it blocking:
 
 ## Done
 
+- T-501 · feature/hard · Built rock in a game, steps 1 and 2, basalt kit: `loadRock()` reads the exporter's GLB, `standMany()` draws many copies with one draw call a level, a line bench of 100 walls; a `detail` option, the studio's Game ready and Export buttons · `packages/three/src/load.ts`, `many.ts`, `packages/core/src/build.ts`, `packages/export/src/kit.ts`, `apps/bench/line.html`, `apps/studio` · unit tests; `scripts/line.mjs` prints draw calls and frame time; 65 pieces closed at 50% detail
 - T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
 - T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
 - T-303 · fabric/hard · Columnar rock: a body of its own · `packages/core/src/columns.ts`, `build.ts` · unit tests; closed at every level

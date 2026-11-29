@@ -38,6 +38,9 @@ const fileOf = (id: string) => entries.find((r) => r.id === id);
 const params = new URLSearchParams(location.search);
 const shot = params.has('shot');
 const LEVELS = ['auto', '0', '1', '2', '3'] as const;
+/** What the Detail menu offers: the share of each level's triangle budget a full build spends. */
+const DETAILS = ['100%', '75%', '50%', '35%', '25%', '15%'] as const;
+const detailNow = () => Number(view.detail.replace('%', '')) / 100;
 /** What the Piece menu offers: the first piece, the whole kit in a row, or any piece a kit can have. */
 const PIECES = ['first', 'row', 'wall-a', 'wall-b', 'wall-c', 'wall-d', 'cap', 'nose', 'corner', 'mouth', 'tunnel', 'chamber', 'pillar', 'squeeze', 'rise', 'end', 'bend-left', 'bend-right', 'fork', 'stalagmite', 'stalactite', 'column', 'cluster', 'fringe'] as const;
 const view = {
@@ -50,6 +53,8 @@ const view = {
   // (a cliff recipe that gives a kit: every piece in a row, or one piece by name; the first piece if neither)
   kit: params.has('kit'),
   piece: params.get('piece') ?? '',
+  // (how much of each level's triangle budget full builds and exports spend: lighter rock for a game that needs it)
+  detail: (DETAILS as readonly string[]).includes(`${params.get('detail')}%`) ? `${params.get('detail')}%` : '100%',
 };
 const shared = recipeFromHash(location.hash);
 let work: Recipe = shared ?? structuredClone(fileOf(params.get('rock') ?? '') ?? entries[0] ?? defaults('boulder'));
@@ -76,7 +81,7 @@ $('stage').append(errorBox);
 const fail = (message: string) => { failure = message; errorBox.textContent = message; errorBox.hidden = !message; };
 
 /** What stands for the recipe and how it is being looked at: a build is good only for the view it was made for. */
-const keyNow = () => minimalJson(work) + (view.kit ? '|kit' : view.piece ? `|${view.piece}` : '');
+const keyNow = () => minimalJson(work) + (view.kit ? '|kit' : view.piece ? `|${view.piece}` : '') + (view.detail === '100%' ? '' : `|${view.detail}`);
 const pieceAsked = () => (view.kit ? '*' : view.piece || undefined);
 function show(rock: Rock, reply?: BuildReply) {
   if (!stage) return;
@@ -120,7 +125,7 @@ function startFull() {
     const done = full;
     requestAnimationFrame(() => requestAnimationFrame(() => { for (const w of waiting.splice(0)) w(done); failing = []; }));
   };
-  fuller.postMessage({ id, recipe: work, quality: 'full', piece: pieceAsked() } satisfies BuildRequest);
+  fuller.postMessage({ id, recipe: work, quality: 'full', piece: pieceAsked(), detail: detailNow() } satisfies BuildRequest);
 }
 /** Shows the recipe as it now stands: a preview at once (unless `quiet`), the full build when the edits rest. */
 function rebuild(immediate = false) {
@@ -168,8 +173,8 @@ const inspector = createInspector($('panel'), {
   reset: () => { const f = fileOf(work.id); if (f) change((r) => Object.assign(r, structuredClone(f)), ''); },
   setSeed: (n) => change((r) => { r.seed = n; }, 'seed'),
   view: {
-    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get piece() { return view.kit ? 'row' : view.piece || 'first'; }, pieces: PIECES, get whole() { return view.whole; },
-    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setPiece: (v) => pickPiece(v),
+    get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get piece() { return view.kit ? 'row' : view.piece || 'first'; }, pieces: PIECES, get whole() { return view.whole; }, get detail() { return view.detail; }, details: DETAILS,
+    setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setPiece: (v) => pickPiece(v), setDetail: (v) => setDetail(v),
   },
 });
 function change(edit: (r: Recipe) => void, key: string) {
@@ -194,6 +199,20 @@ function pickPiece(v: string) {
 }
 /** Shows every piece of the recipe's kit in a row, or one piece (the first, or the one named). */
 function setKit(on: boolean, piece = '') { view.kit = on; view.piece = on ? '' : piece; fresh = true; inspector.sync(work); address(); rebuild(true); }
+/** How much of each level's triangle budget full builds spend from now on; what is shown is built again. */
+function setDetail(v: string) { if (!(DETAILS as readonly string[]).includes(v)) return; view.detail = v as (typeof DETAILS)[number]; if (v !== '100%') gameDetail = v; inspector.sync(work); address(); gameButton(); rebuild(true); }
+// "Game ready": the lighter rock at a press. It is the Detail menu's setting under another name: on, the last share
+// under 100% that was chosen there (50% until one is); off, 100%.
+let gameDetail = view.detail !== '100%' ? view.detail : '50%';
+function toggleGame() { setDetail(view.detail === '100%' ? gameDetail : '100%'); toast(view.detail === '100%' ? 'Full detail' : `Game ready: ${view.detail} of each level's triangles`); }
+/** The Game ready button shows whether it is on, and at what share. */
+function gameButton() {
+  const b = document.querySelector<HTMLButtonElement>('.topbar [data-game]');
+  if (!b) return;
+  const on = view.detail !== '100%';
+  b.setAttribute('aria-pressed', String(on));
+  b.querySelector('span')!.textContent = on ? `Game ready · ${view.detail}` : 'Game ready';
+}
 function setWire(on: boolean) { view.wire = on; object?.setWireframe(on); inspector.sync(work); address(); stage?.render(); }
 function address() {
   if (shot) return;
@@ -203,6 +222,7 @@ function address() {
   if (view.show !== 'lit') q.set('show', view.show);
   if (view.whole) q.set('whole', '');
   if (view.kit) q.set('kit', ''); else if (view.piece) q.set('piece', view.piece);
+  if (view.detail !== '100%') q.set('detail', view.detail.replace('%', ''));
   const file = fileOf(work.id), edited = !file || minimalJson(file) !== minimalJson(work);
   history.replaceState(null, '', `?${q}${edited ? shareUrl(work, '') : ''}`);
 }
@@ -244,14 +264,35 @@ filter.addEventListener('input', () => {
 filter.addEventListener('keydown', (e) => { if (e.key === 'Escape') { filter.value = ''; filter.dispatchEvent(new Event('input')); filter.blur(); } e.stopPropagation(); });
 
 // The top bar, the palette and the keys.
+// "Export for game": the files a game ships, so that it never builds rock when it starts. Every piece of the recipe's
+// kit is built in full at the Detail chosen and written as a GLB with its four levels of detail and their maps, and a
+// kit gets its kit.json. They are the files the `crag` command writes and the adapter's loadRock() reads.
+let exporting = false;
 const download = async () => {
+  if (exporting) { toast('Still exporting'); return; }
+  exporting = true;
+  const parts = kitOf(normalise(work)).length;
+  toast(parts > 1 ? `Building ${parts} pieces for export…` : 'Building for export…');
   try {
-    const b = await whenBuilt();
-    const url = URL.createObjectURL(new Blob([b.reply.glb as BlobPart], { type: 'model/gltf-binary' }));
-    el('a', { href: url, download: `${work.id}.glb` }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast(`${work.id}.glb, ${(b.reply.glb!.length / 1024).toFixed(0)} KB`);
-  } catch { toast('Nothing to export: the build failed'); }
+    const reply = await new Promise<BuildReply>((resolve, reject) => {
+      const worker = spawn();
+      worker.onmessage = (e: MessageEvent<BuildReply>) => { worker.terminate(); if (e.data.error || !e.data.written) reject(new Error(e.data.error ?? 'nothing written')); else resolve(e.data); };
+      worker.onerror = (e) => { worker.terminate(); reject(new Error(e.message)); };
+      worker.postMessage({ id: 0, recipe: work, quality: 'full', detail: detailNow(), files: true } satisfies BuildRequest);
+    });
+    let bytes = 0;
+    for (const file of reply.written!) {
+      const url = URL.createObjectURL(new Blob([file.bytes as BlobPart], { type: file.name.endsWith('.json') ? 'application/json' : 'model/gltf-binary' }));
+      el('a', { href: url, download: file.name }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      bytes += file.bytes.length;
+      // (a browser asked for many downloads at once drops some: one at a time, a moment apart)
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    const t = reply.triangles![0];
+    toast(`${reply.written!.length} file${reply.written!.length > 1 ? 's' : ''}, ${(bytes / 1048576).toFixed(1)} MB; ${t.join(' / ')} triangles a piece at ${view.detail} detail`);
+  } catch (e) { toast(`Nothing to export: ${e instanceof Error ? e.message : 'the build failed'}`); }
+  exporting = false;
 };
 const doShare = async () => toast((await copy(shareUrl(work, location.href))) ? 'Link copied' : 'Could not copy');
 const doCopy = async () => toast((await copy(minimalJson(work, 2))) ? 'Recipe copied' : 'Could not copy');
@@ -261,9 +302,11 @@ $('stage').append(topBar([
   { label: 'Copy recipe', icon: 'copy', run: doCopy, title: 'Copy the recipe as JSON' },
   { label: 'Share', icon: 'link', run: doShare, title: 'Copy a link that carries this recipe' },
   { label: 'Code', icon: 'code', run: doCode, title: 'Copy a snippet that builds this rock in three.js' },
-  { label: 'Export GLB', icon: 'down', run: download, title: 'Download the rock as a GLB with its levels of detail and maps' },
+  { label: 'Game ready', icon: 'game', run: () => toggleGame(), key: 'game', title: 'Show the lighter, game-ready rock: each level of detail at the share of its triangles chosen in View, Detail (50% unless another is chosen). Press again for the full rock. Export writes whichever is shown.' },
+  { label: 'Export', icon: 'down', run: download, key: 'export', title: 'Download the files a game ships: every piece as a GLB with its four levels of detail and maps (and kit.json for a kit), as shown: full, or game ready. A game loads these and builds nothing.' },
   { label: 'Keys', icon: 'help', run: () => shortcuts.toggle(), title: 'Keyboard shortcuts (?)' },
 ]));
+gameButton();
 const undo = () => { if (past.canUndo) restore(past.undo()); };
 const redo = () => { if (past.canRedo) restore(past.redo()); };
 const step = (d: number) => { const i = entries.findIndex((r) => r.id === work.id); if (entries.length) select(entries[(i + d + entries.length) % entries.length].id); };
@@ -280,7 +323,8 @@ const palette = createPalette((): Command[] => [
   { id: 'copy', title: 'Copy the recipe', group: 'Recipe', run: doCopy },
   { id: 'share', title: 'Copy a share link', group: 'Recipe', run: doShare },
   { id: 'code', title: 'Copy code', group: 'Recipe', run: doCode },
-  { id: 'export', title: 'Export GLB', group: 'Recipe', run: download },
+  { id: 'export', title: 'Export (GLB files)', group: 'Recipe', run: download },
+  { id: 'game', title: 'Game ready: lighter rock, on or off', group: 'View', run: () => toggleGame() },
   { id: 'keys', title: 'Keyboard shortcuts', group: 'Help', hint: '?', run: () => shortcuts.open() },
 ]);
 addEventListener('keydown', (e) => {
@@ -364,6 +408,10 @@ const api = {
   screenshot: () => { stage?.render(); return stage?.canvas.toDataURL('image/png') ?? ''; },
   /** The GLB of the full build. */
   exportGLB: async () => (await whenBuilt()).reply.glb!,
+  /** How much of each level's triangle budget full builds and exports spend, as the Detail menu names it ('50%'). */
+  details: DETAILS, setDetail: async (v: string) => { setDetail(v); await whenBuilt(); },
+  /** Turns Game ready on or off, as its button does; resolves when the rock shown is built. */
+  setGameReady: async (on: boolean) => { if ((view.detail !== '100%') !== on) toggleGame(); await whenBuilt(); },
 };
 (window as unknown as { cragStudio: typeof api }).cragStudio = api;
 
