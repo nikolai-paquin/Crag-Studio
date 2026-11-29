@@ -10,3 +10,4 @@ export { CAVE_ROLES, type CaveRole, type Port } from './cave';
 export { DRIP_ROLES, type DripRole } from './dripstone';
 export { GROWN } from './shape';
 export { collide, hull, type Collision } from './hull';
+export { buildGround, type Ground, type GroundOptions } from './ground';

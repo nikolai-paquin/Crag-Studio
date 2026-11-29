@@ -150,3 +150,42 @@ describe('createColumnField', () => {
     field.dispose();
   });
 });
+
+describe('stone ground', () => {
+  it('makes a repeating lit material from a baked ground', async () => {
+    const { buildGround } = await import('@crag/core'), { createGroundMaterial } = await import('../src/index');
+    const ground = buildGround(recipe, { size: 64 }), made = createGroundMaterial(ground);
+    expect(made.span).toBe(ground.span);
+    expect(made.material.map!.wrapS).toBe(THREE.RepeatWrapping); expect(made.material.map!.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(made.material.normalMap && made.material.aoMap && made.material.roughnessMap).toBeTruthy();
+    made.dispose();
+  });
+  it('stands stones only round the eye, never more than the cap, the same for the same eye, and moves with it', async () => {
+    const { createScatter } = await import('../src/index');
+    const scatter = createScatter([rock], { radius: 20, density: 2, most: 1500, ground: (x) => 0.1 * x, mask: (x) => (x > -1000 ? 1 : 0) });
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500), count = () => scatter.stones();
+    camera.position.set(5, 2, 5); camera.updateMatrixWorld(true);
+    scatter.update(camera);
+    const first = count();
+    // (a ring of 20 m at 2 a square metre would be about 2,500: the cap holds it to 1,500 or fewer, thinned evenly)
+    expect(first).toBeGreaterThan(900); expect(first).toBeLessThanOrEqual(1500);
+    expect(scatter.triangles()).toBeGreaterThan(first * 4);
+    const m = new THREE.Matrix4(), at = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    let worst = 0, drawCalls = 0;
+    scatter.group.children.forEach((child) => { const mesh = child as THREE.InstancedMesh; if (mesh.count) drawCalls++; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); m.decompose(at, q, s); worst = Math.max(worst, Math.hypot(at.x - 5, at.z - 5)); expect(at.y).toBeLessThan(0.1 * at.x + 0.01); expect(s.x).toBeGreaterThan(0.1); } });
+    expect(worst).toBeLessThanOrEqual(20); expect(drawCalls).toBeLessThanOrEqual(2);
+    // (the same eye, the same stones; an eye 200 m off, other stones, about as many)
+    const other = createScatter([rock], { radius: 20, density: 2, most: 1500, ground: (x) => 0.1 * x });
+    other.update(camera);
+    expect(other.stones()).toBe(first);
+    camera.position.set(205, 2, 5); camera.updateMatrixWorld(true);
+    scatter.update(camera);
+    expect(Math.abs(count() - first)).toBeLessThan(0.2 * first);
+    (scatter.group.children[1] as THREE.InstancedMesh).getMatrixAt(0, m); m.decompose(at, q, s);
+    expect(Math.hypot(at.x - 205, at.z - 5)).toBeLessThanOrEqual(20);
+    // (and none where the mask says none)
+    const none = createScatter([rock], { radius: 20, density: 2, mask: () => 0 });
+    none.update(camera);
+    expect(none.stones()).toBe(0);
+  });
+});
