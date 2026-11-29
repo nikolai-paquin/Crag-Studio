@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "laterite",
+  "name": "Laterite",
+  "kind": "boulder",
+  "seed": 249,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "weather": {
+    "round": 0.95,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#a24a2c",
+    "colourDark": "#5e2a1a",
+    "pits": 0.9,
+    "pebbles": 0.4,
+    "tintVary": 0.3,
+    "bands": 0,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.15,
+    "chips": 8,
+    "chipDepth": 0.3
+  }
+}

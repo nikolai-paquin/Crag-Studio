@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "serpentinite",
+  "name": "Serpentinite",
+  "kind": "boulder",
+  "seed": 269,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "weather": {
+    "round": 0.95,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#3f6a4c",
+    "colourDark": "#1c3324",
+    "sheen": 0.8,
+    "veins": 0.7,
+    "veinColour": "#b5cfae",
+    "tintVary": 0.3,
+    "bands": 0.2,
+    "stain": 0.1
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.15,
+    "chips": 8,
+    "chipDepth": 0.3
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "greywacke",
+  "name": "Greywacke",
+  "kind": "boulder",
+  "seed": 231,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.35,
+    "bedVary": 0.8,
+    "dip": 4,
+    "jointA": 1.4,
+    "jointB": 1.6
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.3,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#6b6c66",
+    "colourDark": "#3d3e3a",
+    "speckle": 0.15,
+    "tintVary": 0.15,
+    "bands": 0.3,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "felsite",
+  "name": "Felsite",
+  "kind": "boulder",
+  "seed": 329,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.9,
+    "jointA": 1.2,
+    "jointB": 1.4,
+    "jointAngle": 68
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.3
+  },
+  "surface": {
+    "colour": "#c9b5a2",
+    "colourDark": "#8f7a68",
+    "tintVary": 0.15,
+    "bands": 0.3,
+    "stain": 0.4
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.4,
+    "chips": 14,
+    "chipDepth": 0.5
+  }
+}

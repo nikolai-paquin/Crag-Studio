@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "metaconglomerate",
+  "name": "Metaconglomerate",
+  "kind": "boulder",
+  "seed": 275,
+  "form": {
+    "width": 1.8,
+    "height": 0.99,
+    "depth": 1.44,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.22,
+    "bedVary": 0.8,
+    "dip": 40,
+    "strike": 20,
+    "jointA": 0.8,
+    "jointB": 0.9
+  },
+  "weather": {
+    "round": 0.35,
+    "open": 0.3,
+    "recess": 0.45
+  },
+  "surface": {
+    "colour": "#8a8078",
+    "colourDark": "#4a443e",
+    "pebbles": 1,
+    "fold": 0.3,
+    "tintVary": 0.08,
+    "bands": 0.3,
+    "stain": 0.2
+  },
+  "break": {
+    "loss": 0.041,
+    "rough": 0.032,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "hyaloclastite",
+  "name": "Hyaloclastite",
+  "kind": "boulder",
+  "seed": 226,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 1.8,
+    "jointB": 2
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#8a7a4c",
+    "colourDark": "#4f4428",
+    "pebbles": 0.9,
+    "pits": 0.4,
+    "tintVary": 0.3,
+    "bands": 0,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.5,
+    "chips": 12,
+    "chipDepth": 0.5
+  }
+}

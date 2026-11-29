@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "anthracite",
+  "name": "Anthracite",
+  "kind": "boulder",
+  "seed": 344,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.1
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 1.8,
+    "jointB": 1.8
+  },
+  "weather": {
+    "round": 0.05,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#161618",
+    "colourDark": "#060607",
+    "sheen": 1,
+    "tintVary": 0.03,
+    "bands": 0.2,
+    "stain": 0
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.8,
+    "chips": 12,
+    "chipDepth": 0.5
+  }
+}

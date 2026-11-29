@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "rhomb-porphyry",
+  "name": "Rhomb porphyry",
+  "kind": "boulder",
+  "seed": 223,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.9,
+    "jointA": 1.2,
+    "jointB": 1.4,
+    "jointAngle": 68
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.3
+  },
+  "surface": {
+    "colour": "#6e5a52",
+    "colourDark": "#3d302c",
+    "pebbles": 0.8,
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.4,
+    "chips": 14,
+    "chipDepth": 0.5
+  }
+}

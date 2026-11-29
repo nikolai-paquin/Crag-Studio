@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "aplite",
+  "name": "Aplite",
+  "kind": "boulder",
+  "seed": 214,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.8,
+    "jointA": 2.6,
+    "jointB": 2.8,
+    "jointAngle": 76
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.15
+  },
+  "surface": {
+    "colour": "#d6cdc4",
+    "colourDark": "#a39a90",
+    "speckle": 0.1,
+    "tintVary": 0.08,
+    "bands": 0.05,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.25,
+    "chips": 10,
+    "chipDepth": 0.4
+  }
+}

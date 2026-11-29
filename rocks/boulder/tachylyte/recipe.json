@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "tachylyte",
+  "name": "Tachylyte (basalt glass)",
+  "kind": "boulder",
+  "seed": 227,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 1.8,
+    "jointB": 1.8
+  },
+  "weather": {
+    "round": 0.05,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#26241f",
+    "colourDark": "#0f0e0c",
+    "sheen": 0.9,
+    "tintVary": 0.05,
+    "bands": 0,
+    "stain": 0
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.8,
+    "chips": 20,
+    "chipDepth": 0.7
+  }
+}

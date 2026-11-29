@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "migmatite",
+  "name": "Migmatite",
+  "kind": "boulder",
+  "seed": 266,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.8,
+    "jointA": 2.6,
+    "jointB": 2.8,
+    "jointAngle": 76
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.15
+  },
+  "surface": {
+    "colour": "#b0aaa2",
+    "colourDark": "#3e3c3c",
+    "bands": 1,
+    "fold": 1,
+    "veins": 0.5,
+    "veinColour": "#e6ddd2",
+    "speckle": 0.3,
+    "tintVary": 0.3,
+    "stain": 0.2
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.25,
+    "chips": 10,
+    "chipDepth": 0.4
+  }
+}

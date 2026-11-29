@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "calcarenite",
+  "name": "Calcarenite",
+  "kind": "boulder",
+  "seed": 252,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.35,
+    "bedVary": 0.8,
+    "dip": 4,
+    "jointA": 1.4,
+    "jointB": 1.6
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.3,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#dccfb0",
+    "colourDark": "#a89a78",
+    "crossBed": 0.7,
+    "pits": 0.3,
+    "tintVary": 0.15,
+    "bands": 0.4,
+    "stain": 0.4
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

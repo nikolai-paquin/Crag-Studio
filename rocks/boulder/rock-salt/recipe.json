@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "rock-salt",
+  "name": "Rock salt (evaporite)",
+  "kind": "boulder",
+  "seed": 255,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "weather": {
+    "round": 0.95,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#e6cfc6",
+    "colourDark": "#b89488",
+    "sheen": 0.7,
+    "veins": 0.3,
+    "veinColour": "#f7f2ee",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.15,
+    "chips": 8,
+    "chipDepth": 0.3
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "marl",
+  "name": "Marl",
+  "kind": "boulder",
+  "seed": 237,
+  "form": {
+    "width": 1.8,
+    "height": 0.99,
+    "depth": 1.44,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.14,
+    "bedVary": 0.9,
+    "dip": 3,
+    "jointA": 1.0,
+    "jointB": 1.2
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.3,
+    "recess": 0.7
+  },
+  "surface": {
+    "colour": "#c9c2ac",
+    "colourDark": "#8f886f",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0.4
+  },
+  "break": {
+    "loss": 0.15,
+    "rough": 0.2,
+    "chips": 6,
+    "chipDepth": 0.3
+  }
+}

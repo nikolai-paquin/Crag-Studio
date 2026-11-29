@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "greenschist",
+  "name": "Greenschist",
+  "kind": "boulder",
+  "seed": 362,
+  "form": {
+    "width": 1.8,
+    "height": 0.99,
+    "depth": 1.44,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.22,
+    "bedVary": 0.8,
+    "dip": 40,
+    "strike": 20,
+    "jointA": 0.8,
+    "jointB": 0.9
+  },
+  "weather": {
+    "round": 0.35,
+    "open": 0.3,
+    "recess": 0.45
+  },
+  "surface": {
+    "colour": "#6a8262",
+    "colourDark": "#3a4a36",
+    "sheen": 0.5,
+    "fold": 0.4,
+    "tintVary": 0.112,
+    "bands": 0.6,
+    "stain": 0.2
+  },
+  "break": {
+    "loss": 0.08,
+    "rough": 0.15,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

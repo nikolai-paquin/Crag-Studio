@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "anorthosite",
+  "name": "Anorthosite",
+  "kind": "boulder",
+  "seed": 215,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.8,
+    "jointA": 2.6,
+    "jointB": 2.8,
+    "jointAngle": 76
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.15
+  },
+  "surface": {
+    "colour": "#c9cccf",
+    "colourDark": "#8a8e93",
+    "speckle": 0.3,
+    "sheen": 0.4,
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.2
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.25,
+    "chips": 10,
+    "chipDepth": 0.4
+  }
+}

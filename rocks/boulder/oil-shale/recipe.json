@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "oil-shale",
+  "name": "Oil shale",
+  "kind": "boulder",
+  "seed": 246,
+  "form": {
+    "width": 1.8,
+    "height": 0.99,
+    "depth": 1.44,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.14,
+    "bedVary": 0.9,
+    "dip": 3,
+    "jointA": 1.0,
+    "jointB": 1.2
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.3,
+    "recess": 0.7
+  },
+  "surface": {
+    "colour": "#3a362e",
+    "colourDark": "#1e1c18",
+    "sheen": 0.3,
+    "tintVary": 0.15,
+    "bands": 0.8,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.15,
+    "rough": 0.2,
+    "chips": 6,
+    "chipDepth": 0.3
+  }
+}

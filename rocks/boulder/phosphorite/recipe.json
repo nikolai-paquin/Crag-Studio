@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "phosphorite",
+  "name": "Phosphorite",
+  "kind": "boulder",
+  "seed": 258,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.35,
+    "bedVary": 0.8,
+    "dip": 4,
+    "jointA": 1.4,
+    "jointB": 1.6
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.3,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#6a5a48",
+    "colourDark": "#3a3026",
+    "pebbles": 0.4,
+    "tintVary": 0.2,
+    "bands": 0.3,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "oolite",
+  "name": "Oolite",
+  "kind": "boulder",
+  "seed": 250,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.35,
+    "bedVary": 0.8,
+    "dip": 4,
+    "jointA": 1.4,
+    "jointB": 1.6
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.3,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#d9cba6",
+    "colourDark": "#a3936c",
+    "speckle": 0.3,
+    "crossBed": 0.4,
+    "tintVary": 0.15,
+    "bands": 0.3,
+    "stain": 0.5
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

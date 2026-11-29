@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "phyllite",
+  "name": "Phyllite",
+  "kind": "boulder",
+  "seed": 268,
+  "form": {
+    "width": 1.8,
+    "height": 0.99,
+    "depth": 1.44,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.22,
+    "bedVary": 0.8,
+    "dip": 40,
+    "strike": 20,
+    "jointA": 0.8,
+    "jointB": 0.9
+  },
+  "weather": {
+    "round": 0.35,
+    "open": 0.3,
+    "recess": 0.45
+  },
+  "surface": {
+    "colour": "#7c8088",
+    "colourDark": "#464a52",
+    "sheen": 1,
+    "fold": 0.7,
+    "tintVary": 0.1,
+    "bands": 0.5,
+    "stain": 0.15
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.25,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

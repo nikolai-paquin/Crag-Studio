@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "gritstone",
+  "name": "Gritstone",
+  "kind": "boulder",
+  "seed": 332,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.35,
+    "bedVary": 0.8,
+    "dip": 4,
+    "jointA": 1.4,
+    "jointB": 1.6
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.3,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#a08a6a",
+    "colourDark": "#62533c",
+    "speckle": 0.3,
+    "pebbles": 0.2,
+    "crossBed": 0.6,
+    "tintVary": 0.2,
+    "bands": 0.4,
+    "stain": 0.6,
+    "lichen": 0.2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 8,
+    "chipDepth": 0.4
+  }
+}

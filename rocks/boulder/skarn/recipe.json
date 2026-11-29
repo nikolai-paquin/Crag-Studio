@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "skarn",
+  "name": "Skarn",
+  "kind": "boulder",
+  "seed": 371,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.8,
+    "jointA": 2.6,
+    "jointB": 2.8,
+    "jointAngle": 76
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.15
+  },
+  "surface": {
+    "colour": "#7a8a52",
+    "colourDark": "#6a3a34",
+    "speckle": 0.6,
+    "pebbles": 0.4,
+    "veins": 0.3,
+    "veinColour": "#e9e2d4",
+    "tintVary": 0.5,
+    "bands": 0.2,
+    "stain": 0.2
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.25,
+    "chips": 10,
+    "chipDepth": 0.4
+  }
+}

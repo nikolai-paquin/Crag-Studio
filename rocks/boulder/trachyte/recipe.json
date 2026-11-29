@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "trachyte",
+  "name": "Trachyte",
+  "kind": "boulder",
+  "seed": 601,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 0.9,
+    "jointA": 1.2,
+    "jointB": 1.4,
+    "jointAngle": 68
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.3
+  },
+  "surface": {
+    "colour": "#b3aa9c",
+    "colourDark": "#7a7266",
+    "speckle": 0.2,
+    "sheen": 0.2,
+    "tintVary": 0.15,
+    "bands": 0.15,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.4,
+    "chips": 14,
+    "chipDepth": 0.5
+  }
+}

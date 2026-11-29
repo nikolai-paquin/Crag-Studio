@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "granulite",
+  "name": "Granulite",
+  "kind": "boulder",
+  "seed": 264,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.8,
+    "jointA": 2.6,
+    "jointB": 2.8,
+    "jointAngle": 76
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.15
+  },
+  "surface": {
+    "colour": "#a39a8c",
+    "colourDark": "#5c564c",
+    "speckle": 0.5,
+    "bands": 0.5,
+    "fold": 0.2,
+    "tintVary": 0.15,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.25,
+    "chips": 10,
+    "chipDepth": 0.4
+  }
+}

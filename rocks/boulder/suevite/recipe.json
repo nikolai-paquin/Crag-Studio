@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "suevite",
+  "name": "Suevite (impact rock)",
+  "kind": "boulder",
+  "seed": 278,
+  "form": {
+    "width": 2.2,
+    "height": 1.54,
+    "depth": 1.87,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 1.8,
+    "jointB": 2
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#a39c8a",
+    "colourDark": "#5a5548",
+    "pebbles": 0.8,
+    "pits": 0.5,
+    "tintVary": 0.35,
+    "bands": 0,
+    "stain": 0.3
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.5,
+    "chips": 12,
+    "chipDepth": 0.5
+  }
+}

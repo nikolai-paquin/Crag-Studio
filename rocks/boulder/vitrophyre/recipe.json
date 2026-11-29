@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "vitrophyre",
+  "name": "Vitrophyre",
+  "kind": "boulder",
+  "seed": 728,
+  "form": {
+    "width": 1.8,
+    "height": 1.26,
+    "depth": 1.53,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 1.8,
+    "jointB": 1.8
+  },
+  "weather": {
+    "round": 0.05,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#2e2a2a",
+    "colourDark": "#141212",
+    "sheen": 0.8,
+    "speckle": 0.15,
+    "tintVary": 0.05,
+    "bands": 0,
+    "stain": 0
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.8,
+    "chips": 20,
+    "chipDepth": 0.7
+  }
+}
