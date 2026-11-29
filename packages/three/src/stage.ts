@@ -36,6 +36,10 @@ export interface Stage {
   setIdleTurn(on: boolean): void;
   /** Hides what lies under the ground line (the part of a piece that is buried when it is stood on land). */
   setGroundCut(on: boolean): void;
+  /** Draws one frame from a place in the specimen's own space, looking at another, with a lamp at the eye: for
+   * looking along the inside of a cave piece, which the turning view cannot enter. The next ordinary frame returns
+   * to the turning view. */
+  lookFrom(eye: [number, number, number], at: [number, number, number]): void;
   /** Calls fn after every frame drawn (none is drawn while nothing changes). Returns a function that stops it. */
   onFrame(fn: (dt: number, t: number) => void): () => void;
   /** Draws one frame now. */
@@ -272,6 +276,26 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
     setIdleTurn(on) { idle = on && !still && !motionOff(); since = IDLE; schedule(); },
     onFrame(fn) { frames.add(fn); return () => frames.delete(fn); },
     render() { resize(); turn = turnTo; tilt = tiltTo; zoom = zoomTo; place(); if (!lost) draw(); dirty = false; for (const fn of frames) fn(0, clock); },
+    lookFrom(eye, at) {
+      resize();
+      pivot.rotation.y = 0;
+      // (the specimen stands with the middle of its footprint on the pivot: the eye is given in its own space)
+      const ox = specimen ? specimen.position.x : 0, oz = specimen ? specimen.position.z : 0;
+      camera.position.set(eye[0] + ox, eye[1], eye[2] + oz);
+      camera.lookAt(at[0] + ox, at[1], at[2] + oz);
+      // (a wide view, as an eye in a passage has; the turning view's own is put back after)
+      camera.near = 0.05; camera.far = 400; camera.fov = 68;
+      camera.updateProjectionMatrix();
+      // (a lamp carried at the eye: the stage's own lights stand outside the rock)
+      const lamp = new THREE.PointLight(0xfff1dc, 5, 0, 1.4);
+      lamp.position.set(eye[0] + ox, eye[1] + 0.2, eye[2] + oz);
+      scene.add(lamp);
+      if (!lost) draw();
+      scene.remove(lamp);
+      lamp.dispose();
+      camera.fov = FOV;
+      dirty = true;
+    },
     stats: () => ({ triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }),
     dispose() {
       disposed = true;

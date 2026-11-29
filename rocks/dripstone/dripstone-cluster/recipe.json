@@ -1,0 +1,4 @@
+{ "version": 1, "id": "dripstone-cluster", "name": "Dripstone cluster", "kind": "dripstone", "seed": 5,
+  "form": { "width": 0.7, "height": 2.2, "bury": 0.3, "group": 3 },
+  "break": { "rough": 0.3 },
+  "surface": { "colour": "#cfc0a2", "colourDark": "#8a6f4a", "tintVary": 0.2, "bands": 0.3, "stain": 0.5, "sheen": 0.5 } }

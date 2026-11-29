@@ -6,3 +6,5 @@ export { build, fingerprint, type BuildOptions, type Level, type Piece, type Roc
 export type { Maps } from './bake';
 export { closed, flatShare, silhouette, type Closed } from './check';
 export { heightAt, stand, type Land, type Standing, type StandOptions, type StandPiece } from './stand';
+export { CAVE_ROLES, type CaveRole, type Port } from './cave';
+export { DRIP_ROLES, type DripRole } from './dripstone';

@@ -10,6 +10,8 @@ import { bake, type Maps } from './bake';
 import { contour, type Solid } from './contour';
 import { closed } from './check';
 import { createColumns } from './columns';
+import { createCave, type Port } from './cave';
+import { createDripstone } from './dripstone';
 import { blockAt, createField, createGrain, createMass, maxRecess, maxRound, reachOf, roughReach, type Field, type HeldField } from './mass';
 import { createRandom } from './random';
 import { BUDGET, kitOf, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
@@ -28,6 +30,8 @@ export interface Piece {
   name: string;
   levels: Level[];
   bounds: { min: [number, number, number]; max: [number, number, number] };
+  /** A cave piece only: its openings (cave.ts), the front one first. */
+  ports?: Port[];
 }
 
 export interface Rock {
@@ -63,8 +67,11 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   // same of it: where it lies, the field the mesh is cut from, the finer field and the grain the maps are baked
   // from, and what the colour needs to know.
   const fabricSeed = rng.fork('fabric').next(), columnar = (r.fabric.columns ?? 0) > 0;
-  const columns = columnar ? createColumns(r, fabricSeed, which) : null, mass = columns ? null : createMass(r, fabricSeed, which);
-  const body = (columns ?? mass)!;
+  // (and a cave is a body of its own again: rock round a hollow, seen from within)
+  type Face = Parameters<typeof createMass>[2];
+  const cave = r.kind === 'cave' ? createCave(r, fabricSeed, which) : null, drip = r.kind === 'dripstone' ? createDripstone(r, fabricSeed, which) : null;
+  const columns = !cave && !drip && columnar ? createColumns(r, fabricSeed, which as Face) : null, mass = cave || drip || columns ? null : createMass(r, fabricSeed, which as Face);
+  const body = (cave ?? drip ?? columns ?? mass)!;
   // (everything below works in the piece's own space, its middle at x = 0: the rock is read at its place along the formation)
   const at = body.shift, size = sizeClass(r), min = [body.bounds.min[0] - at, body.bounds.min[1], body.bounds.min[2]], max = [body.bounds.max[0] - at, body.bounds.max[1], body.bounds.max[2]];
   const moved = (f: HeldField): HeldField => { if (!at) return f; const g = ((x: number, y: number, z: number) => f(x + at, y, z)) as HeldField; g.hold = (x, y, z) => f.hold(x + at, y, z); g.release = () => f.release(); return g; };
@@ -72,7 +79,22 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const h = span / (full ? GRID[size] : size === 'cliff' ? 48 : 40);
   const rough = r.break.rough, solution = r.weather.solution ?? 0;
   let coarse: HeldField, fine: HeldField, reach: number, pad: number, about: About, planes: number[][];
-  if (columns) {
+  if (drip) {
+    // (dripstone: grown, not broken. Its rings lie level; nothing in it is a plane the rock breaks along.)
+    reach = drip.reach;
+    coarse = drip.field({ fine: false });
+    fine = drip.field({ fine: true });
+    pad = 2 * h;
+    about = { seed: drip.seed, bedN: [0, 1, 0], along: [1, 0, 0], block: drip.block };
+    planes = [[0, 1, 0]];
+  } else if (cave) {
+    reach = cave.reach;
+    coarse = cave.field({ fine: false });
+    fine = cave.field({ fine: true });
+    pad = 2 * h;
+    about = { seed: cave.seed, bedN: [0, 1, 0], along: [0, 0, 1], block: cave.block };
+    planes = [[0, 1, 0], [1, 0, 0], [0, 0, 1]];
+  } else if (columns) {
     // (the cracks between columns and across them: up to two centimetres, more where water has widened them)
     const gap = r.weather.open * Math.min(0.02, 0.04 * (r.fabric.columns ?? 0.5)) + solution * 0.05;
     reach = Math.min(columns.reach, 0.3);
@@ -98,7 +120,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     about = { seed: m.seed, bedN: m.fam[0].n, along: m.fam[1].n, block: (x, y, z, out) => blockAt(m, x, y, z, out) };
     planes = [...m.fam.map((f) => [...f.n]), ...m.chips.map((c) => [...c.n])];
   }
-  const grainThere = createGrain(about, r.break.rough * 0.0012, columns ? 0 : r.surface.bands * 0.003, r.surface.pits ?? 0), grain: Field = at ? (x, y, z) => grainThere(x + at, y, z) : grainThere;
+  const grainThere = createGrain(about, r.break.rough * 0.0012, columns || cave || drip ? 0 : r.surface.bands * 0.003, r.surface.pits ?? 0), grain: Field = at ? (x, y, z) => grainThere(x + at, y, z) : grainThere;
   const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
   if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
   mark('contour');
@@ -133,7 +155,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   }
   return {
     id: r.id, kind: r.kind, size,
-    pieces: [{ name: kit.length > 1 ? `${r.id}-${which.name}` : r.id, levels, bounds: bounds(whole) }],
+    pieces: [{ name: kit.length > 1 ? `${r.id}-${which.name}` : r.id, levels, bounds: bounds(whole), ...(cave ? { ports: cave.ports } : {}) }],
     facts: { blocks: body.kept, planes, dense: whole.indices.length / 3, ms: now() - started, steps },
   };
 }

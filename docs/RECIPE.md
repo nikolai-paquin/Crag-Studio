@@ -14,7 +14,7 @@ A rock is one small JSON file, `rocks/<kind>/<id>/recipe.json`, under 2 KB. The 
 | `version` | 1 |
 | `id` | Lower-case words joined by hyphens; the folder's name. |
 | `name` | What the studio shows. |
-| `kind` | `boulder`, `cliff` or `outcrop`. The last kind (`cave`) arrives with its milestone. |
+| `kind` | `boulder`, `cliff`, `outcrop`, `cave` or `dripstone`. |
 | `seed` | A whole number from 0 to 4294967295. Every random choice comes from it. |
 
 Each layer draws its random numbers from its own branch of the seed, so changing one layer does not reshuffle the others.
@@ -42,6 +42,44 @@ An **outcrop** is rock in place standing out of the ground (a knob, a tor): a st
 | `taper` | outcrop only, 0 to 1 (0.55) | How much narrower it is at its top than at the ground: 0 a straight-sided stack, 1 a point. Each block is let in or left out a little by lot, so the outline is not a cone's. |
 
 An outcrop is held to the budgets of a block (4 to 12 m) whatever its size.
+
+A **cave** is a length of passage with the rock round it, seen from within: a thick shell about a hollow, closed like any other piece. Its origin is on the passage floor at the middle of its front opening, and the passage runs back along -z. One recipe gives ten pieces, all of one passage's width and height:
+
+| Piece | What it is | Openings |
+|---|---|---|
+| `mouth` | Flares toward the open air, with rock standing wide round it | back |
+| `tunnel` | A straight length | front, back |
+| `chamber` | The passage swollen to about twice its width and height | front, back |
+| `pillar` | A chamber with a column of rock left standing in it | front, back |
+| `squeeze` | Narrows to a crawl in its middle | front, back |
+| `rise` | Its floor climbs half the passage's height (walked the other way, a descent) | front, back (higher) |
+| `end` | The passage closing in a rounded wall | front |
+| `bend-left`, `bend-right` | A quarter turn | front, side |
+| `fork` | A straight length with a side passage leaving to the left | front, back, left side |
+
+Every opening is the same plain arch, square to the passage there, so any piece meets any other. A built cave piece carries its `ports`: where each opening's floor line is, and the way it looks out of the piece. A cave piece is held to a cliff piece's budgets. It has few fields:
+
+| Field | Range (default) | What it does |
+|---|---|---|
+| `form.width`, `form.height` | 1.5 to 10 m (4.5), 1.5 to 8 m (3.2) | The passage's own width and height (they wander by up to a third along it). |
+| `form.depth` | 4 to 12 m (8) | The length of each piece. |
+| `form.bury` | 0.3 to 2 m (0.8) | The thickness of rock under the floor. |
+| `fabric.beds` | 0.2 to 4 m (0.9) | Bed thickness: the walls stand in and out by beds. |
+| `break.rough` | 0 to 1 (0.3) | Roughness of the walls at a hand's breadth. |
+| `weather.recess` | 0 to 1 (0.5) | How far the soft beds are eaten back into slots along the walls. |
+| `weather.solution` | 0 to 1 (0.6) | Scallops on the walls, baked into the maps. |
+
+The surface fields are as for other rock.
+
+**Dripstone** is the stone that grows where water drips in a cave. It is not broken rock, so it has no fabric and no weathering. One recipe gives three pieces: a `stalagmite`, standing on the floor; a `stalactite`, hanging from the roof (its origin is where it meets the roof, and it hangs below that); and a `column`, the two grown together, 1.3 heights tall. Standing forms reach `bury` below the floor line and hanging ones `bury` above the roof line. It is sized as a boulder is. Its fields:
+
+| Field | Range (default) | What it does |
+|---|---|---|
+| `form.width` | 0.15 to 3 m (0.7) | A stalagmite's width at its foot. A stalactite is about six tenths of it. |
+| `form.height` | 0.3 to 6 m (2.2) | A stalagmite's height. |
+| `form.bury` | 0.05 to 1 m (0.3) | How far it goes into the floor or the roof. |
+| `form.group` | 1 to 4 (1) | How many growths run together in each piece. 1 gives the three single pieces above. 2 to 4 gives two pieces instead: a `cluster` of that many stalagmites on one foot, and a `fringe` of that many stalactites along a line in the roof. A cluster or a fringe is held to a block's budgets, not a boulder's (the owner's word, 2026-11-28). A fringe of four did not keep its shape at its coarsest level in any trial: three is the most that has. |
+| `break.rough` | 0 to 1 (0.6) | How ringed and lumpy it is. Above about 0.3 the coarsest level of detail may no longer keep its shape. |
 
 ## fabric: how the rock is built
 

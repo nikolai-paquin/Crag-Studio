@@ -8,6 +8,7 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **Reference photographs** are fetched (seventeen, see below). Still missing: a natural slate cliff, a sandstone boulder close up, a house-sized fallen block. Say if I should list candidates for those.
 - **`docs/ROCK-LIST.md`:** which of the rock still to make you want, and in what order. Much of it is beyond the approved plan.
 - **What M3 left out**, each wanting your yes or no: granite's sheeting and spalling; boulders of slate (the slate kit stands on a slope with no fallen stones at its foot).
+- **The cave walls** (first entry below) are smoother and plainer than their photographs, the limestone most of all. Say if I should work on them before standing caves.
 - **The outcrops' roundness** (first entry below): at `corestone` 1 they are very smooth, smoother than their photographs. 0.6 to 0.8 keeps some of the blocks' shape. Yours to say.
 - **The gate's floor on flat faces** now falls with `corestone` (first entry below). It was my number; say if it should stay fixed.
 - **The fallen slate slabs come out mostly ground-coloured** on the slope: they are thin, and the foot blend covers nearly their whole height. Say if the blend should stand off thin stones.
@@ -17,6 +18,28 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 - **`loop/limits.json`** and **the accent**, as before.
 
 ## For the owner
+
+- 2026-11-28 · **Caves and dripstone (T-404, T-406, T-407): a cave kind of ten parts that all join, two caves, and a dripstone kind of five forms. The gate passes (3,156 checks, strict, exit 0, on a quiet machine, read before writing this). M4 is not finished: nothing is stood from Terrain's cave list yet.**
+
+  **A cave piece** (`packages/core/src/cave.ts`) is a thick shell of rock about a hollow, closed like any other piece: its outside is in the hill, its openings are flat rings that stand against the next piece. The passage is an arch with a nearly flat floor; its width, height and line wander, soft beds are eaten back into slots along the walls, and the maps add scallops.
+  **Ten parts from one recipe** ("Go ahead and build out a lot of cave parts now"): mouth, tunnel, chamber, pillar (a chamber with a column left standing), squeeze, rise, end, bend-left, bend-right, fork. Every opening of every part is the same plain arch, square to the passage, so any part meets any other; a test reads all 19 openings against one arch. Each built part carries its `ports` (where each opening is and which way it looks), and the export writes them to `kit.json`.
+  **Two caves:** `limestone-cave` (4.5 m by 3.2 m, pale, slotted) and `lava-tube` (6 m wide, dark, pitted, with low benches; a recipe only).
+  **Dripstone** ("Yes, dripstone", `packages/core/src/dripstone.ts`) is grown, not broken, so it is a small kind of its own with four fields. `cave-dripstone` gives a stalagmite, a stalactite and a column. `dripstone-cluster` gives a cluster and a fringe of three growths each.
+  **Your budget for clusters and fringes** ("Give them 150 triangles"): held to the block's numbers, recorded in `CLAUDE.md` with the date. With a boulder's 80 triangles at the lowest level they could not keep their shape. With 150, three growths hold (cluster 4.0% volume drift and 0.23% box; fringe 3.2% and 0.80%). **A fringe of four still does not**: its box moves 2.4% to 3.6% at both seeds tried. The recipe and the docs say three.
+  **What the sheet shows** (`loop/shots/review-m4.png`, from the mouth row down):
+  - A walk through the limestone cave from 6 m outside to its end wall: an irregular opening in a pale face, a passage with buttresses and alcoves, a wide chamber the passage leaves by an arch, a column standing floor to roof, a squeeze pinching to a crawl, a rise, a rounded end.
+  - The limestone walls are smooth and plain, most of all in the chambers, and the floor is featureless; the photographs show far more broken, ledged rock. Thin seam lines show where parts join, and the passage returns to a plain arch at every join.
+  - The lava tube is nearer its photograph than the limestone is to its own.
+  - Dripstone: smooth cream cones with darker rings, much plainer than the photograph's curtains and flowstone. The fringe's joined roots show as a squared block at its top; that part is inside the roof when placed.
+  **Faults found on the way, each now held by a test:**
+  - At a fork's openings the rounding between its two passages widened the arch by 12 cm, so a fork would not have met its neighbours.
+  - A fork's floor sank below its line where the two floors met.
+  - A fringe's stalactites did not touch, so only the connected part was built (two of three). They are joined by a bar of stone inside the roof.
+  - A fine point at a dripstone's tip was carried outward by the simplifier, making the lowest level a hand taller. Each growth ends in a small flat.
+  **For looking inside:** the stage can draw one frame from a place within a piece with a lamp at the eye; the studio's kit view joins a cave's straight-through parts from mouth to end; `scripts/look.mjs <folder> limestone-cave 35 "kit&inside"` takes the sheet's pictures.
+  **A check of mine adjusted again:** the gate's flat-face floor does not apply to dripstone, which is grown and has no flat faces.
+  **Numbers:** cave parts 1,970 to 2,639 KB of 3,584, built in 7 to 15 s of 25 (the forks slowest). Single dripstone 443 to 502 KB of 1,229, under a second. Cluster and fringe about 1,400 KB of 3,072, 4 s. The core is 29.9 KB gzipped and the adapter 5.8 KB, of 120. The gate now holds 25 more pieces and takes about half an hour on a quiet machine.
+  **Not done in M4:** standing cave parts from Terrain's cave list (T-405); ledge and fin pieces (T-403).
 
 - 2026-11-28 · **After "Yes, stand them" (T-402): `stand()` stands an outcrop on each rock Terrain marks as lying on a face. The gate passes (2,008 checks, strict, exit 0, read before writing this). M4 is not finished.**
 
@@ -393,6 +416,10 @@ Where the loop and the owner talk. The loop writes under "For the owner"; the ow
 
 ## From the owner
 
+- 2026-11-28 · On clusters and fringes of dripstone: "Give them 150 triangles". Held to the block's budgets; recorded in `CLAUDE.md`.
+- 2026-11-28 · "Yes, dripstone". Done as T-406 and T-407.
+- 2026-11-28 · "Go ahead and build out a lot of cave parts now". Ten parts and a second cave, T-404.
+- 2026-11-28 · On which part of M4 next: "Caves". Begun as T-404.
 - 2026-11-28 · On standing outcrops next: "Yes, stand them". Done as T-402.
 - 2026-11-28 · On the rounder outcrops: "Great add them in now". Committed as T-401 once the gate passed.
 - 2026-11-28 · On the first outcrops: "Make the outcrops rounder, less blocky, and get rid of the lines they have". Done in T-401.

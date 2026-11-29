@@ -11,6 +11,8 @@ export interface BuildReply {
   id: number; error?: string; rock?: Rock; ms?: number;
   /** With every piece asked for: the pieces after the first, and where each of them all stands along the row, metres. */
   others?: Rock[]; places?: number[];
+  /** A cave's pieces stand one behind another: how far back each goes, metres along z, and how far up. */
+  back?: number[]; up?: number[];
   /** A full build only: the GLB, the rock's fingerprint, and for each level whether it is closed and how well it keeps level 0's outline. */
   glb?: Uint8Array; fingerprint?: string; closed?: boolean[]; outline?: number[];
 }
@@ -28,6 +30,18 @@ scope.onmessage = async (e) => {
       reply.others = kit.slice(1).map((k) => build(recipe, { quality, piece: k.name }));
       const joined = kit.filter((k) => !k.turned), width = normalise(recipe).form.width, end = joined[joined.length - 1].at;
       reply.places = kit.map((k) => (k.role === 'corner' ? end + 2.6 * width : k.turned ? end + 0.94 * width : k.at));
+      // (dripstone: the hanging forms lifted to the height of a roof, so that they hang in view above the floor)
+      if (recipe.kind === 'dripstone') { const form = normalise(recipe).form; reply.up = kit.map((k) => (k.role === 'stalactite' || k.role === 'fringe' ? 1.3 * form.height : 0)); }
+      if (recipe.kind === 'cave') {
+        // (a cave: the straight-through pieces joined into one passage from mouth to end, each a depth behind the
+        // last and standing as high as the rises before it have climbed; the bends and the fork by themselves to one side)
+        const form = normalise(recipe).form, through = kit.filter((k) => !['bend-left', 'bend-right', 'fork'].includes(k.role));
+        let climbed = 0;
+        const at = new Map(through.map((k, i) => { const here = [0, -i * form.depth, climbed]; if (k.role === 'rise') climbed += 0.5 * form.height; return [k.name, here] as const; }));
+        let aside = 0;
+        const where = kit.map((k) => at.get(k.name) ?? [(++aside + 1) * 3.4 * form.width, 0, 0]);
+        reply.places = where.map((w) => w[0]); reply.back = where.map((w) => w[1]); reply.up = where.map((w) => w[2]);
+      }
     }
     const transfer: Transferable[] = [];
     if (quality === 'full') {

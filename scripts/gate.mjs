@@ -158,7 +158,8 @@ for (const { kind, id, file } of chosen) {
   check(rock.pieces[0].bounds.min[1] <= -bury + 1e-6, `${label}: reaches below its ground line`, `${(-rock.pieces[0].bounds.min[1]).toFixed(2)} m, at least ${bury} m`);
   const flat = core.flatShare(levels[0], rock.facts.planes);
   // (the floor is for angular rock. Rock weathered into corestones is rounded on purpose: its floor falls with `corestone`, to nothing at 1)
-  const flatFloor = BUDGET.flatShare * (1 - (core.normalise(input).weather.corestone ?? 0));
+  // (and dripstone is grown, not broken: it has no flat faces to count)
+  const flatFloor = input.kind === 'dripstone' ? 0 : BUDGET.flatShare * (1 - (core.normalise(input).weather.corestone ?? 0));
   check(flat >= flatFloor, `${label}: flat faces along its beds and joints`, `${(flat * 100).toFixed(0)}% of level 0's surface, at least ${(flatFloor * 100).toFixed(0)}%`);
 
   // The GLB: within its size, readable, the same bytes twice.

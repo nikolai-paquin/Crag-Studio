@@ -1,0 +1,6 @@
+{ "version": 1, "id": "lava-tube", "name": "Lava tube", "kind": "cave", "seed": 29,
+  "form": { "width": 6, "height": 3.6, "depth": 9, "bury": 0.8 },
+  "fabric": { "beds": 0.5 },
+  "break": { "rough": 0.5 },
+  "weather": { "recess": 0.25, "solution": 0.15 },
+  "surface": { "colour": "#5a4a40", "colourDark": "#241c18", "tintVary": 0.2, "bands": 0.35, "stain": 0.2, "pits": 0.7, "sheen": 0.35 } }

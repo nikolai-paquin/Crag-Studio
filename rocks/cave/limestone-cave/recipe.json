@@ -1,0 +1,6 @@
+{ "version": 1, "id": "limestone-cave", "name": "Limestone cave", "kind": "cave", "seed": 17,
+  "form": { "width": 4.5, "height": 3.2, "depth": 8, "bury": 0.8 },
+  "fabric": { "beds": 0.9 },
+  "break": { "rough": 0.3 },
+  "weather": { "recess": 0.6, "solution": 0.7 },
+  "surface": { "colour": "#b9b4a8", "colourDark": "#7d7a70", "tintVary": 0.1, "bands": 0.1, "stain": 0.5, "pits": 0.3 } }

@@ -48,7 +48,8 @@ describe('build', () => {
     });
     it('keeps a share of its surface along its beds, joints and broken faces', () => {
       // (but for rock weathered into corestones, which is rounded on purpose: the floor falls with `corestone`)
-      expect(flatShare(levels[0], rock.facts.planes)).toBeGreaterThanOrEqual(0.2 * (1 - (normalise(recipe).weather.corestone ?? 0)));
+      // (and for dripstone, which is grown and has no flat faces)
+      expect(flatShare(levels[0], rock.facts.planes)).toBeGreaterThanOrEqual(recipe.kind === 'dripstone' ? 0 : 0.2 * (1 - (normalise(recipe).weather.corestone ?? 0)));
     });
     it('builds the same bytes every time, and a preview too', () => {
       expect(fingerprint(build(recipe))).toBe(fingerprint(rock));

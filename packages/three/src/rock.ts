@@ -97,12 +97,12 @@ export function createRock(rock: Rock): RockObject {
   return group;
 }
 
-/** Several built pieces of one kit as one object, each moved along x to `xs[i]`: a row of walls, for looking at
- * how they join. It answers as one rock does (levels, maps laid bare, wireframe). */
-export function createKit(rocks: readonly Rock[], xs: readonly number[]): RockObject {
+/** Several built pieces of one kit as one object, each moved along x to `xs[i]` (and along z to `zs[i]` and up to
+ * `ys[i]`, for a cave's pieces, which join end to end and may climb): a row of walls or a length of passage, for looking at how they join. It answers as one rock does (levels, maps laid bare, wireframe). */
+export function createKit(rocks: readonly Rock[], xs: readonly number[], zs: readonly number[] = [], ys: readonly number[] = []): RockObject {
   const group = new THREE.Group() as RockObject, parts = rocks.map(createRock);
   group.name = `${rocks[0]?.id ?? 'kit'} kit`;
-  parts.forEach((p, i) => { p.position.x = xs[i] ?? 0; group.add(p); });
+  parts.forEach((p, i) => { p.position.x = xs[i] ?? 0; p.position.z = zs[i] ?? 0; p.position.y = ys[i] ?? 0; group.add(p); });
   Object.defineProperty(group, 'levelCount', { value: Math.max(1, ...parts.map((p) => p.levelCount)) });
   group.setLevel = (level) => { for (const p of parts) p.setLevel(level); };
   group.setShow = (show) => { for (const p of parts) p.setShow(show); };

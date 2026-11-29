@@ -15,6 +15,9 @@
 - A slate slab, for the slate kit's talus.
 - A new kind, `outcrop`: rock in place standing out of the ground, a stack of blocks narrowing by `taper`. `weather.corestone` weathers each block into a rounded stone joined smoothly to its neighbours (any kind may use it). A granite tor and a sandstone knob.
 - Standing: an outcrop piece on each rock of the land's list that lies on a face. The slope page takes `&outcrop=`.
+- A new kind, `cave`: a passage with the rock round it, in ten parts that all join (mouth, tunnel, chamber, pillar, squeeze, rise, end, two bends, a fork), each carrying its `ports`. A limestone cave and a lava tube.
+- A new kind, `dripstone`: a stalagmite, a stalactite and a column; with `group`, a cluster and a fringe.
+- The stage can draw a frame from inside a piece (`lookFrom`); `createKit` takes places along z and y as well as x.
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)

@@ -39,7 +39,7 @@ const params = new URLSearchParams(location.search);
 const shot = params.has('shot');
 const LEVELS = ['auto', '0', '1', '2', '3'] as const;
 /** What the Piece menu offers: the first piece, the whole kit in a row, or any piece a kit can have. */
-const PIECES = ['first', 'row', 'wall-a', 'wall-b', 'wall-c', 'wall-d', 'cap', 'nose', 'corner'] as const;
+const PIECES = ['first', 'row', 'wall-a', 'wall-b', 'wall-c', 'wall-d', 'cap', 'nose', 'corner', 'mouth', 'tunnel', 'chamber', 'pillar', 'squeeze', 'rise', 'end', 'bend-left', 'bend-right', 'fork', 'stalagmite', 'stalactite', 'column', 'cluster', 'fringe'] as const;
 const view = {
   light: (LIGHTINGS as readonly string[]).includes(params.get('light') ?? '') ? (params.get('light') as Lighting) : 'studio' as Lighting,
   level: (LEVELS as readonly string[]).includes(params.get('level') ?? '') ? params.get('level')! : shot ? '0' : 'auto',
@@ -80,7 +80,7 @@ const keyNow = () => minimalJson(work) + (view.kit ? '|kit' : view.piece ? `|${v
 const pieceAsked = () => (view.kit ? '*' : view.piece || undefined);
 function show(rock: Rock, reply?: BuildReply) {
   if (!stage) return;
-  const next = reply?.others?.length ? createKit([rock, ...reply.others], reply.places ?? []) : createRock(rock);
+  const next = reply?.others?.length ? createKit([rock, ...reply.others], reply.places ?? [], reply.back ?? [], reply.up ?? []) : createRock(rock);
   next.setLevel(rock.pieces[0].levels.length > 1 && view.level !== 'auto' ? Number(view.level) : 'auto');
   if (rock.pieces[0].levels[0].maps) next.setShow(view.show);
   next.setWireframe(view.wire);
@@ -222,7 +222,7 @@ function select(id: string) {
 }
 
 // The list, grouped by kind, with a filter.
-const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders', cliff: 'Cliffs', outcrop: 'Outcrops' };
+const list = $('list'), KIND_NAMES: Record<Kind, string> = { boulder: 'Boulders', cliff: 'Cliffs', outcrop: 'Outcrops', cave: 'Caves', dripstone: 'Dripstone' };
 const items = new Map<string, HTMLButtonElement>();
 for (const kind of KINDS) {
   const mine = entries.filter((r) => r.kind === kind);
@@ -328,6 +328,16 @@ const api = {
   pieces: () => kitOf(normalise(work)).map((k) => k.name),
   setPiece: async (name: string) => { if (!kitOf(normalise(work)).some((k) => k.name === name)) throw new Error(`No piece called "${name}".`); setKit(false, name); await whenBuilt(); },
   /** Turns the rock and moves the camera: turn and tilt in degrees, zoom in times the fitted view. Resolves after a frame is drawn. */
+  /** A picture from inside a cave piece (or in front of a mouth): the eye 1.6 m above the floor at `z` along the
+   * piece (0 its front, negative into it) and `lift` above its floor line, `x` to the side, looking down the
+   * passage or to one side. Returns a PNG as a data address. */
+  inside: (z: number, lift = 0, x = 0, turn = 0) => {
+    if (!stage) return '';
+    // (`turn` 0 looks down the passage, 1 a quarter turn to the left, -1 to the right)
+    const ahead: [number, number] = turn > 0 ? [-6, 0] : turn < 0 ? [6, 0] : [0, -6];
+    stage.lookFrom([x, 1.6 + lift, z], [x + ahead[0], 1.5 + lift, z + ahead[1]]);
+    return stage.canvas.toDataURL('image/png');
+  },
   look: (v: { turn?: number; tilt?: number; zoom?: number }) => new Promise<void>((resolve) => {
     stage?.setView({ turn: v.turn === undefined ? undefined : (v.turn * Math.PI) / 180, tilt: v.tilt === undefined ? undefined : (v.tilt * Math.PI) / 180, zoom: v.zoom });
     stage?.setIdleTurn(false);

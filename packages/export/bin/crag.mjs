@@ -38,7 +38,7 @@ for (const part of kit) {
   const all = await exporter.exportGLB(rock, input, options);
   writeFileSync(join(resolve(out), `${name}.glb`), all.glb);
   console.log(`  wrote ${join(out, `${name}.glb`)} (${kb(all.glb.length)})`);
-  listed.push({ name: part.name, file: `${name}.glb`, role: part.role, at: part.at, min: piece.bounds.min.map((v) => +v.toFixed(3)), max: piece.bounds.max.map((v) => +v.toFixed(3)) });
+  listed.push({ name: part.name, file: `${name}.glb`, role: part.role, at: part.at, min: piece.bounds.min.map((v) => +v.toFixed(3)), max: piece.bounds.max.map((v) => +v.toFixed(3)), ...(piece.ports ? { ports: piece.ports.map((q) => ({ x: +q.x.toFixed(3), y: +q.y.toFixed(3), z: +q.z.toFixed(3), out: q.out })) } : {}) });
   if (separate) for (const { level } of all.levels) {
     const one = await exporter.exportGLB(rock, input, { ...options, levels: [level] });
     writeFileSync(join(resolve(out), `${name}_LOD${level}.glb`), one.glb);

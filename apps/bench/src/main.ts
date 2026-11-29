@@ -67,7 +67,7 @@ async function main() {
   // of a row are spaced by that and overlap by whatever they are built beyond it)
   const pieces: StandPiece[] = rocks.map((r, i) => {
     const b = r.pieces[0].bounds, { source, part } = parts[i];
-    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, front: b.max[2], role: kitOf(source).length > 1 ? part.role : 'wall' }
+    return r.kind === 'cliff' ? { id: r.pieces[0].name, kind: 'cliff', width: source.form.width, height: source.form.height, depth: source.form.depth, bury: source.form.bury, front: b.max[2], role: kitOf(source).length > 1 ? (part.role as StandPiece['role']) : 'wall' }
       : { id: r.pieces[0].name, kind: 'boulder', width: b.max[0] - b.min[0], height: b.max[1], depth: b.max[2] - b.min[2] };
   });
   const stood: Standing[] = stand(land, pieces, { around: { x: focus.x, z: focus.z, radius }, talus: params.has('talus') ? Number(params.get('talus')) : 0.6, vary: 1 });

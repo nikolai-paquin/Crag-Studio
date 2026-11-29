@@ -60,11 +60,11 @@ Each line says what it would take:
 
 | Shape | For | Needs |
 |---|---|---|
-| Mouth, tunnel (straight, bend, fork), end | Cave systems | kind (`cave`), stand from Terrain's cave lines |
-| Chamber wall, ceiling and floor | Large caverns | kind |
-| Stalactite, stalagmite, column, flowstone, curtain | Limestone caves | kind (dripstone is grown, not broken: new code) |
+| ~~Mouth, tunnel (straight, bend, fork), end~~ (made 2026-11-28) | Cave systems | made; still to stand from Terrain's cave lines |
+| ~~Chamber~~ (made 2026-11-28, with a pillared one, a squeeze and a rise); larger caverns | Large caverns | made up to about twice the passage's size |
+| ~~Stalactite, stalagmite, column~~ (made 2026-11-28, with a cluster and a fringe); flowstone, curtain | Limestone caves | the kind exists; flowstone and curtains are new code |
 | Rock shelter | Overhangs people can stand under | code (with the overhang above) |
-| Lava tube | Volcanic ground | recipe once tunnels exist |
+| ~~Lava tube~~ (made 2026-11-28) | Volcanic ground | done |
 | Sea cave | Coasts | recipe once tunnels exist |
 
 ### Mountains

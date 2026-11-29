@@ -11,7 +11,7 @@
 // Fields are added as the milestone that makes them do something arrives; none is listed here that has no effect.
 
 export const RECIPE_VERSION = 1;
-export const KINDS = ['boulder', 'cliff', 'outcrop'] as const;
+export const KINDS = ['boulder', 'cliff', 'outcrop', 'cave', 'dripstone'] as const;
 export type Kind = (typeof KINDS)[number];
 export const LAYERS = ['form', 'fabric', 'break', 'weather', 'surface'] as const;
 export type Layer = (typeof LAYERS)[number];
@@ -36,6 +36,9 @@ export interface Form { width: number; height: number; depth: number; bury: numb
    * ends are joints made to stand against a neighbour, a cap for the rim of a face, a nose whose ends turn back into
    * the hill, and a corner for an outward bend. */
   variants?: number;
+  /** Dripstone only: how many growths run together in each piece. 1 gives the single growths (a stalagmite, a
+   * stalactite, a column); 2 to 4 gives a cluster and a fringe of that many. */
+  group?: number;
   /** An outcrop only: how much narrower it is at its top than at the ground, 0 (a straight-sided stack) to 1 (a point). */
   taper?: number }
 /** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
@@ -105,6 +108,26 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
       num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 2.6), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.3), num('wander', 0, 1, 0.5), num('persist', 0, 1, 0.75), num('lean', 0, 25, 5), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.3), int('depth', 1, 3, 2), num('rough', 0, 1, 0.3), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
     weather: [num('round', 0, 1, 0.9), num('open', 0, 1, 0.5), num('recess', 0, 1, 0.3), num('solution', 0, 1, 0), num('corestone', 0, 1, 0.6)],
+    surface: SURFACE,
+  },
+  // A cave: a length of passage with the rock round it, seen from within (cave.ts). Its width and height are the
+  // passage's own, its depth the length of each piece, its bury the thickness of rock under the floor. One recipe
+  // gives a mouth, a tunnel and an end. Only the fields that shape a passage are listed.
+  cave: {
+    form: [num('width', 1.5, 10, 4.5), num('height', 1.5, 8, 3.2), num('depth', 4, 12, 8), num('bury', 0.3, 2, 0.8)],
+    fabric: [num('beds', 0.2, 4, 0.9)],
+    break: [num('rough', 0, 1, 0.3)],
+    weather: [num('recess', 0, 1, 0.5), num('solution', 0, 1, 0.6)],
+    surface: SURFACE,
+  },
+  // Dripstone: the stone that grows where water drips in a cave (dripstone.ts). Its width is one stalagmite's at its
+  // foot and its height one stalagmite's; a recipe gives a stalagmite, a stalactite and a column, or with `group` a
+  // cluster and a fringe. It has no beds or joints, so no fabric and no weathering: `rough` is how ringed and lumpy it is.
+  dripstone: {
+    form: [num('width', 0.15, 3, 0.7), num('height', 0.3, 6, 2.2), num('bury', 0.05, 1, 0.3), int('group', 1, 4, 1)],
+    fabric: [],
+    break: [num('rough', 0, 1, 0.6)],
+    weather: [],
     surface: SURFACE,
   },
   // A cliff piece: a length of wall with its face at z = 0 looking along +z, its back and foot in the ground.
@@ -183,7 +206,11 @@ export function normalise(input: unknown): Recipe {
 
 /** The size class a piece is budgeted by, from its largest dimension in metres. */
 export type SizeClass = 'stone' | 'boulder' | 'block' | 'cliff';
-export const sizeClass = (r: Recipe): SizeClass => { if (r.kind === 'cliff') return 'cliff'; if (r.kind === 'outcrop') return 'block'; const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
+export const sizeClass = (r: Recipe): SizeClass => { if (r.kind === 'cliff' || r.kind === 'cave') return 'cliff'; if (r.kind === 'outcrop') return 'block';
+  // (dripstone has no depth: it is as large as its column is tall, or as its stalagmite is wide if that is more)
+  // (a cluster or a fringe, several growths in one piece, is held to a block's budgets: set by the owner on 2026-11-28)
+  if (r.kind === 'dripstone' && (r.form.group ?? 1) > 1) return 'block';
+  if (r.kind === 'dripstone') { const m = Math.max(r.form.height * 1.3, 1.3 * r.form.width); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; } const m = Math.max(r.form.width, r.form.height, r.form.depth); return m < 1 ? 'stone' : m < 4 ? 'boulder' : 'block'; };
 
 /** The owner's budgets (PLAN.md, section 5): triangles at each of the four levels, and the side of level 0's maps in
  * pixels. */
@@ -202,13 +229,20 @@ export const mapSize = (size: SizeClass, level: number) => (level >= 3 ? Math.mi
  * turn back into the hill (a piece to stand by itself or end a row) or are joints (a piece to stand in a row). */
 export interface KitPiece { name: string; at: number; turned: boolean;
   /** What the piece is for: a wall stands in a row; a cap is a wall for the rim of a face, its top rounding over and
-   * falling back into the ground behind; a nose ends a row; a corner is a half-round buttress for an outward bend. */
-  role: 'wall' | 'cap' | 'nose' | 'corner' }
+   * falling back into the ground behind; a nose ends a row; a corner is a half-round buttress for an outward bend.
+   * A cave's pieces are listed in cave.ts: a mouth, a tunnel, bends, a fork, chambers, a rise, a squeeze, an end. */
+  role: 'wall' | 'cap' | 'nose' | 'corner' | 'mouth' | 'tunnel' | 'bend-left' | 'bend-right' | 'fork' | 'chamber' | 'pillar' | 'rise' | 'squeeze' | 'end' | 'stalagmite' | 'stalactite' | 'column' | 'cluster' | 'fringe' }
 
 /** The pieces a recipe gives. A boulder, or a cliff of one variant, is one piece called "piece". A cliff of several
  * is a kit: its walls ("wall-a", "wall-b", ...), cut side by side from the formation so each joins the next exactly,
  * a "cap", a "nose" and a "corner". */
 export function kitOf(r: Recipe): KitPiece[] {
+  // (a cave's pieces, the straight-through ones first in an order that makes a cave walked from mouth to end; each is
+  // read at its own place along the cave, well apart, so that no two wander alike)
+  if (r.kind === 'cave') return (['mouth', 'tunnel', 'chamber', 'pillar', 'squeeze', 'rise', 'end', 'bend-left', 'bend-right', 'fork'] as const).map((role, i): KitPiece => ({ name: role, at: i * 1.7 * r.form.depth, turned: false, role }));
+  // (dripstone's forms, set a little apart for looking at together: the single growths, or with `group` above 1 the
+  // pieces of several growths)
+  if (r.kind === 'dripstone') return ((r.form.group ?? 1) > 1 ? (['cluster', 'fringe'] as const) : (['stalagmite', 'stalactite', 'column'] as const)).map((role, i): KitPiece => ({ name: role, at: i * 4.5 * r.form.width, turned: false, role }));
   const n = r.kind === 'cliff' ? Math.round(r.form.variants ?? 1) : 1;
   if (n <= 1) return [{ name: 'piece', at: 0, turned: true, role: 'nose' }];
   const W = r.form.width, walls = Array.from({ length: n }, (_, i): KitPiece => ({ name: `wall-${'abcd'[i]}`, at: i * W, turned: false, role: 'wall' }));

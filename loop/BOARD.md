@@ -8,7 +8,6 @@ Task line: `T-id · type/difficulty · what · files · acceptance`. Status is t
 ## Queue
 
 - T-403 · fabric/hard · Ledge and fin pieces for the outcrop kind · `packages/core/src/mass.ts`, `recipe.ts` · closed at every level, within budget; beside `outcrop-ledge` and `fin-hogback-2`
-- T-404 · fabric/hard · A `cave` kind: mouth, tunnel, end · `packages/core/src` · closed, within the cliff-or-cave budget; beside the cave photographs
 - T-405 · stand/hard · Stand cave pieces from the formations in Terrain's `lines.json` · `packages/core/src/stand.ts` · unit test (in the canyon it waits on the Terrain asks)
 
 Carried over, none of it blocking:
@@ -21,6 +20,9 @@ Carried over, none of it blocking:
 - T-301 · surface/normal · Speckle, sheen and pits; crystals no finer than the maps can hold · `packages/core/src/surface.ts`, `mass.ts` · unit test; GLBs within budget
 - T-302 · weather/normal · Solution: joints widened into clefts, runnels down a cliff's face in the maps · `packages/core/src/mass.ts`, `build.ts` · unit test
 - T-303 · fabric/hard · Columnar rock: a body of its own · `packages/core/src/columns.ts`, `build.ts` · unit tests; closed at every level
+- T-407 · fabric/normal · Dripstone clusters and fringes, held to a block's budgets by the owner's word · `packages/core/src/dripstone.ts`, `rocks/dripstone/dripstone-cluster` · unit tests; three growths hold their shape at 142 triangles
+- T-406 · fabric/hard · A `dripstone` kind: stalagmite, stalactite, column · `packages/core/src/dripstone.ts`, `rocks/dripstone/cave-dripstone` · unit tests; closed; lowest level keeps outline, box and volume
+- T-404 · fabric/hard · A `cave` kind of ten parts that all join, with ports; a limestone cave and a lava tube; an inside view · `packages/core/src/cave.ts`, `packages/three/src/stage.ts`, `rocks/cave` · unit tests (19 openings one arch); closed; within the cliff-or-cave budget
 - T-402 · stand/normal · Outcrops stood from Terrain's rock list (records lying on `face`): facing down the slope, near their size, deep-rooted · `packages/core/src/stand.ts`, `apps/studio/src/slope.ts`, `rocks/outcrop` · unit test; pictures on the test slope, alone and among a kit
 - T-401 · fabric/hard · An `outcrop` kind: a tapering stack of blocks, each weathered into a rounded stone (`corestone`); a granite tor and a sandstone knob · `packages/core/src/mass.ts`, `recipe.ts`, `build.ts`, `rocks/outcrop` · unit tests; closed at every level; within the block's budgets; beside four photographs
 - T-312 · stand/hard · Kits cover the test slope: a piece's forward reach, corners only at sharp bends, a shorter step where the face turns, foot pieces stood out to the foot; `scripts/cover.mjs` in the gate at 1%; a slate slab · `packages/core/src/stand.ts`, `scripts/cover.mjs`, `scripts/gate.mjs`, `rocks/boulder/slate-slab` · unit tests; cover 0.0% to 0.3% above the foot on all five kits
