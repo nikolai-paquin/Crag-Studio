@@ -14,6 +14,8 @@ for (const scene of scenes) {
   page.on('pageerror', (e) => console.log('page error', e.message));
   await page.goto(`http://localhost:5211/ground.html?scene=${scene}&shot`);
   await page.waitForFunction(() => window.__ready === true || typeof window.__failed === 'string', null, { timeout: 300000 });
+  const failed = await page.evaluate(() => window.__failed);
+  if (failed) { console.log(scene, 'failed:', failed); await page.close(); continue; }
   const got = await page.evaluate(() => { const g = window.cragGround; const withStones = g.screenshot(); g.stones(false); const bare = g.screenshot(); g.stones(true); return { withStones, bare, results: g.results(), facts: g.facts(), failed: window.__failed }; });
   if (got.failed) { console.log(scene, 'failed:', got.failed); continue; }
   writeFileSync(join(out, `${scene}.png`), Buffer.from(got.withStones.split(',')[1], 'base64'));

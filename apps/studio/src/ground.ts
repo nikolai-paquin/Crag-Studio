@@ -20,7 +20,10 @@ const recipe = (id: string) => { const r = Object.values(files).find((f) => f.id
 /** One recipe's stones in another's rock, keeping the stones' own sharpness (a broken stone stays broken in any rock). */
 const inRock = (stones: string, rock?: string): Recipe => { const a = recipe(stones); if (!rock) return a; const made = dress(a, recipe(rock)); made.weather = { ...made.weather, round: normalise(a).weather.round }; return made; };
 /** Every stone of a recipe (a set's pieces, or its one). */
-const stonesOf = (r: Recipe): Rock[] => kitOf(normalise(r)).map((k) => build(r, { piece: k.name }));
+// (a stone put in another rock now and then fails to close at its seed; the next seed or two is tried before giving up)
+const stonesOf = (r: Recipe): Rock[] => kitOf(normalise(r)).map((k) => {
+  for (let step = 0; ; step++) { try { return build({ ...r, seed: r.seed + step }, { piece: k.name }); } catch (e) { if (step >= 4) throw e; } }
+});
 
 /** A ground as its file gives it. */
 interface GroundFile {

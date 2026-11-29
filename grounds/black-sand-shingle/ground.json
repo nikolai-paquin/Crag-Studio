@@ -3,7 +3,7 @@
   "id": "black-sand-shingle",
   "name": "Black shingle",
   "stones": "shingle",
-  "rock": "basalt-piece",
+  "rock": "diabase",
   "bake": {
     "size": 2048,
     "least": 0.008,
@@ -19,6 +19,7 @@
   "scatter": [
     {
       "stones": "beach-boulders",
+      "rock": "diabase",
       "options": {
         "density": 0.015,
         "levels": [
@@ -33,14 +34,16 @@
       }
     },
     {
-      "stones": "shingle",
+      "stones": "river-cobbles",
+      "rock": "diabase",
       "options": {
         "density": 4,
-        "most": 6000,
-        "least": 0.8,
-        "largest": 1.8
-      },
-      "rock": "basalt-piece"
+        "most": 7000,
+        "least": 0.15,
+        "largest": 0.4,
+        "sink": 0.35,
+        "reach": 240
+      }
     }
   ],
   "land": {

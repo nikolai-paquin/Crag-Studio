@@ -3,29 +3,53 @@
   "id": "chalk-flint-beach",
   "name": "Chalk and flint beach",
   "stones": "river-cobbles",
-  "rock": "flint",
+  "rock": "chert",
   "bake": {
     "size": 2048,
     "least": 0.03,
     "most": 0.16,
     "span": 3.2,
-    "swell": 0.1
+    "swell": 0.1,
+    "cover": 0.9
   },
   "scatter": [
     {
       "stones": "river-cobbles",
+      "rock": "chert",
       "options": {
         "density": 1.2,
-        "most": 7000,
+        "most": 6000,
         "least": 0.5,
-        "largest": 1.3
-      },
-      "rock": "chalk-cliff"
+        "largest": 1.2
+      }
+    },
+    {
+      "stones": "river-cobbles",
+      "rock": "flint",
+      "options": {
+        "density": 0.5,
+        "most": 4000,
+        "least": 0.4,
+        "largest": 0.9,
+        "seed": 6
+      }
+    },
+    {
+      "stones": "river-cobbles",
+      "rock": "chalk-cliff",
+      "options": {
+        "density": 0.5,
+        "most": 4000,
+        "least": 0.5,
+        "largest": 1.4,
+        "seed": 8
+      }
     },
     {
       "stones": "beach-boulders",
+      "rock": "chalk-cliff",
       "options": {
-        "density": 0.03,
+        "density": 0.012,
         "levels": [
           2,
           3
@@ -33,10 +57,9 @@
         "near": 22,
         "shadows": true,
         "least": 0.4,
-        "largest": 1.5,
+        "largest": 1.2,
         "seed": 5
-      },
-      "rock": "chalk-cliff"
+      }
     }
   ],
   "land": {
