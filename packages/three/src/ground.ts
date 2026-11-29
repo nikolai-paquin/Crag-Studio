@@ -24,7 +24,8 @@ export interface GroundMaterialOptions {
   vary?: number;
   /** Texture sharpness at a slant (default 8). */
   anisotropy?: number;
-  /** How deep the stones stand, as a multiple of their true height (default 1; 0 for none). The ground is drawn
+  /** How deep the stones stand, as a multiple of their true height (default 0.7; 0 for none: at the
+   * full height a tall stone's side, seen from low down, is stretched into streaks). The ground is drawn
    * with depth: looking across it, a stone hides the gap behind it and the stones shift against one another as the
    * eye moves, though the land is a flat sheet. It is worked out only near the eye. */
   depth?: number;
@@ -32,6 +33,9 @@ export interface GroundMaterialOptions {
   depthFar?: number;
   /** How strong the stones' shading is (default 1.3). */
   relief?: number;
+  /** How large the patches are that the square is laid in, each with a throw of its own, in squares (default 1.3):
+   * the ground never repeats, since no two patches show the same stones. */
+  patches?: number;
 }
 
 export interface GroundMaterial {
@@ -56,51 +60,85 @@ export function createGroundMaterial(ground: Ground, options: GroundMaterialOpti
   const map = tex(ground.colour, true), normalMap = tex(ground.normal, false), orm = tex(ground.orm, false), heightMap = tex(ground.height, false);
   const relief = options.relief ?? 1.3;
   const material = new THREE.MeshStandardMaterial({ map, normalMap, aoMap: orm, roughnessMap: orm, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(relief, relief), aoMapIntensity: 1.25 });
-  const vary = options.vary ?? 0.5, depth = options.depth ?? 1, far = options.depthFar ?? 35;
+  const vary = options.vary ?? 0.5, depth = options.depth ?? 0.7, far = options.depthFar ?? 35;
   // (how far a texture coordinate moves for the whole height of the ground, when the eye looks along the ground at 45 degrees)
   const lift = (depth * ground.heightRange) / ground.span;
+  // (a patch of the square is about this many squares across: small enough that no stretch of ground shows the same stones twice)
+  const patches = options.patches ?? 1.3;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.cragHeight = { value: heightMap };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCragPlace;\nvarying vec3 vCragUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCragPlace = (modelMatrix * vec4(position, 1.0)).xyz;\n  vCragUp = normalize(mat3(modelMatrix) * normal);');
-    // The depth is found by walking a ray from the eye down through the ground's height a layer at a time until it
-    // is under the surface, then stepping back between the last two layers (the "parallax occlusion mapping" of
+    // Two things are done to the plain repeated square.
+    //
+    // No repeat. A square repeated on a grid shows as a stamp from any distance. Here the ground is cut into
+    // three-cornered patches (the corners of a grid of triangles), and at each corner the square is laid with a
+    // throw of its own, so no two patches show the same stones; a place takes from the three corners of its
+    // triangle (E. Heitz and F. Neyret, "High-performance by-example noise using a histogram-preserving blending
+    // operator", Proceedings of the ACM on Computer Graphics and Interactive Techniques, 2018; M. S. Mikkelsen,
+    // "Practical real-time hex-tiling", Journal of Computer Graphics Techniques, 2022). Where two patches meet they
+    // are not cross-faded, which would show two sets of stones through each other: the higher stone wins, so the
+    // stones of one patch lie among those of the next as stones do.
+    //
+    // Depth. The eye's ray is walked down through the ground's height a layer at a time until it is under the
+    // surface, then the place between the last two layers is halved in on (the "parallax occlusion mapping" of
     // N. Tatarchuk, "Dynamic parallax occlusion mapping with approximate soft shadows", Symposium on Interactive 3D
     // Graphics and Games, 2006; the layered walk is from T. Kaneko and others, "Detailed shape representation with
-    // parallax mapping", ICAT 2001). The colour, the normal and the roughness are then read where the ray landed.
+    // parallax mapping", ICAT 2001). The walk reads the patch the place mostly lies in.
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vCragPlace;
 varying vec3 vCragUp;
 uniform sampler2D cragHeight;
-vec2 cragShift = vec2(0.0);
+vec3 cragNormalT = vec3(0.0, 0.0, 1.0); float cragRough = 1.0, cragAo = 1.0;
 float cragHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 cragThrow(vec2 corner) { return vec2(cragHash(corner), cragHash(corner + vec2(37.2, 91.7))); }
 float cragNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cragHash(i), cragHash(i + vec2(1.0, 0.0)), f.x), mix(cragHash(i + vec2(0.0, 1.0)), cragHash(i + vec2(1.0, 1.0)), f.x), f.y); }`)
-      .replace('#include <map_fragment>', `${depth > 0 ? `{
-    vec3 toEye = cameraPosition - vCragPlace; float away = length(toEye); toEye /= away;
+      .replace('#include <map_fragment>', `{
+    vec2 uv0 = vMapUv, gx = dFdx(uv0), gy = dFdy(uv0);
+    // The triangle a place lies in: the grid is sheared so that its triangles are equal-sided, and the place's
+    // three weights are how near it is to each corner.
+    vec2 sheared = vec2(uv0.x - 0.57735027 * uv0.y, 1.15470054 * uv0.y) * ${(1 / patches).toFixed(4)};
+    vec2 cell = floor(sheared), f = sheared - cell; float third = 1.0 - f.x - f.y;
+    vec2 c1, c2, c3; vec3 w;
+    if (third > 0.0) { c1 = cell; c2 = cell + vec2(0.0, 1.0); c3 = cell + vec2(1.0, 0.0); w = vec3(third, f.y, f.x); }
+    else { c1 = cell + vec2(1.0, 1.0); c2 = cell + vec2(1.0, 0.0); c3 = cell + vec2(0.0, 1.0); w = vec3(-third, 1.0 - f.y, 1.0 - f.x); }
+    vec2 o1 = cragThrow(c1), o2 = cragThrow(c2), o3 = cragThrow(c3);
+${ground.pitch > 0 ? `    // (a pattern's lines must run on from patch to patch: along x a throw is a whole number of its ridges)
+    o1.x = floor(o1.x / ${ground.pitch.toFixed(6)}) * ${ground.pitch.toFixed(6)}; o2.x = floor(o2.x / ${ground.pitch.toFixed(6)}) * ${ground.pitch.toFixed(6)}; o3.x = floor(o3.x / ${ground.pitch.toFixed(6)}) * ${ground.pitch.toFixed(6)};` : ''}
+    vec2 shift = vec2(0.0);
+${depth > 0 ? `    vec3 toEye = cameraPosition - vCragPlace; float away = length(toEye); toEye /= away;
     float near = 1.0 - smoothstep(${(0.6 * far).toFixed(1)}, ${far.toFixed(1)}, away);
     // (how steeply the eye looks down on the ground, by the land's own slope there, and the way along the ground toward the eye)
     vec3 up = normalize(vCragUp); float steep = dot(toEye, up); vec3 along = toEye - up * steep;
     if (near > 0.0 && steep > 0.02) {
-      // (for the whole height; a ray nearly along the ground is held to a slope of one in three)
-      vec2 whole = along.xz / max(steep, 0.33) * ${lift.toFixed(6)} * near;
-      // (enough layers that a single stone is cut by several: too few and a stone shows as a stack of slices)
-      float layers = mix(48.0, 16.0, steep), dl = 1.0 / layers;
-      // (each pixel starts its walk a different part of a layer down, so the layers show as fine grain, not as bands,
-      // and the place found between two layers is then halved in on five times)
-      float level = 1.0 - dl * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-      vec2 stride = whole * dl, uv = vMapUv + whole * (level - 0.5);
-      float h = texture2D(cragHeight, uv).r;
-      for (int i = 0; i < 48; i++) { if (level <= h) break; uv -= stride; level -= dl; h = texture2D(cragHeight, uv).r; }
+      // (the walk reads the patch whose corner is nearest)
+      vec2 mine = uv0 + (w.x >= w.y && w.x >= w.z ? o1 : w.y >= w.z ? o2 : o3);
+      // (for the whole height; a ray nearly along the ground is held to a slope of one in two)
+      vec2 whole = along.xz / max(steep, 0.5) * ${lift.toFixed(6)} * near;
+      // (enough layers that a single stone is cut by several, and the place found between two is then halved in on six times)
+      float layers = mix(56.0, 20.0, steep), dl = 1.0 / layers, level = 1.0;
+      vec2 stride = whole * dl, uv = mine + whole * 0.5;
+      float h = textureGrad(cragHeight, uv, gx, gy).r;
+      for (int i = 0; i < 56; i++) { if (level <= h) break; uv -= stride; level -= dl; h = textureGrad(cragHeight, uv, gx, gy).r; }
       vec2 back = stride * 0.5; float part = dl * 0.5;
-      for (int i = 0; i < 5; i++) { if (level <= h) { uv += back; level += part; } else { uv -= back; level -= part; } h = texture2D(cragHeight, uv).r; back *= 0.5; part *= 0.5; }
-      cragShift = uv - vMapUv;
-    }
-  }` : ''}
-  { vec4 sampledDiffuseColor = texture2D(map, vMapUv + cragShift); diffuseColor *= sampledDiffuseColor; }
+      for (int i = 0; i < 6; i++) { if (level <= h) { uv += back; level += part; } else { uv -= back; level -= part; } h = textureGrad(cragHeight, uv, gx, gy).r; back *= 0.5; part *= 0.5; }
+      shift = uv - mine;
+    }` : ''}
+    vec2 u1 = uv0 + o1 + shift, u2 = uv0 + o2 + shift, u3 = uv0 + o3 + shift;
+    // (the higher stone wins: each patch's say is its nearness, raised so the joins are narrow, times how high its ground stands there)
+    vec3 high = vec3(textureGrad(cragHeight, u1, gx, gy).r, textureGrad(cragHeight, u2, gx, gy).r, textureGrad(cragHeight, u3, gx, gy).r);
+    vec3 say = w * w * w * pow(high + 0.08, vec3(6.0)); say /= say.x + say.y + say.z;
+    vec4 colour = textureGrad(map, u1, gx, gy) * say.x + textureGrad(map, u2, gx, gy) * say.y + textureGrad(map, u3, gx, gy) * say.z;
+    vec3 data = textureGrad(roughnessMap, u1, gx, gy).rgb * say.x + textureGrad(roughnessMap, u2, gx, gy).rgb * say.y + textureGrad(roughnessMap, u3, gx, gy).rgb * say.z;
+    cragNormalT = normalize((textureGrad(normalMap, u1, gx, gy).xyz * say.x + textureGrad(normalMap, u2, gx, gy).xyz * say.y + textureGrad(normalMap, u3, gx, gy).xyz * say.z) * 2.0 - 1.0);
+    cragAo = data.r; cragRough = data.g;
+    diffuseColor *= colour;
+  }
   diffuseColor.rgb *= 1.0 + ${vary.toFixed(3)} * 0.35 * (cragNoise(vCragPlace.xz / 23.0) + 0.5 * cragNoise(vCragPlace.xz / 5.3) - 0.75);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * texture2D(roughnessMap, vRoughnessMapUv + cragShift).g;')
-      .replace('#include <normal_fragment_maps>', 'vec3 mapN = texture2D(normalMap, vNormalMapUv + cragShift).xyz * 2.0 - 1.0; mapN.xy *= normalScale; normal = normalize(tbn * mapN);');
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * cragRough;')
+      .replace('#include <normal_fragment_maps>', 'vec3 mapN = cragNormalT; mapN.xy *= normalScale; normal = normalize(tbn * mapN);')
+      .replace('#include <aomap_fragment>', 'float ambientOcclusion = (cragAo - 1.0) * aoMapIntensity + 1.0; reflectedLight.indirectDiffuse *= ambientOcclusion;');
   };
-  material.customProgramCacheKey = () => `crag-ground-${vary.toFixed(3)}-${lift.toFixed(6)}-${far}`;
+  material.customProgramCacheKey = () => `crag-ground-${vary.toFixed(3)}-${lift.toFixed(6)}-${far}-${patches}-${ground.pitch}`;
   return { material, span: ground.span, dispose() { map.dispose(); normalMap.dispose(); orm.dispose(); heightMap.dispose(); material.dispose(); } };
 }
 

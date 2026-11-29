@@ -48,6 +48,11 @@ export interface Ground {
    * height in red, from 0 (the lowest place) to 255 (`heightRange` metres above it). */
   colour: Uint8Array; normal: Uint8Array; orm: Uint8Array; height: Uint8Array;
   heightRange: number;
+  /** How far along x a pattern pressed into the ground repeats, as a share of the square (a rake's ridge to the
+   * next; 1 for wheel ruts, which do not repeat within it; 0 where there is no pattern). Whatever lays the square
+   * with a throw (the adapter's material does, so the ground never repeats) must throw it along x by whole numbers
+   * of this, or the pattern's lines would break. */
+  pitch: number;
   /** How many stones were laid, and the share of the ground under them. */
   stones: number; cover: number;
 }
@@ -123,8 +128,9 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
         if (q >= 1) continue;
       }
       // (a dome: a rounded stone's is half an egg; a broken one's has a flatter top and steeper sides, and leans)
-      // (the broken one: a flat top with a chamfer round it, a third of the way in)
-      const egg = Math.sqrt(1 - q), edge = (1 - q) / 0.3, flatTop = edge >= 1 ? 1 : edge * (2 - edge), slab = 0.55 * flatTop + 0.45 * egg, skin = 0.07 * vnoise(u * 3.1 + j * 1.7, v * 3.1 - j * 0.9, j * 0.37, s3) + 0.035 * vnoise(u * 9.3 + j, v * 9.3, j * 0.61, s3);
+      // (the broken one: a flat top with a chamfer round it, half the way in: no side is a wall, which would show as a
+      // smear when the ground is drawn with depth)
+      const egg = Math.sqrt(1 - q), edge = (1 - q) / 0.5, flatTop = edge >= 1 ? 1 : edge * (2 - edge), slab = 0.55 * flatTop + 0.45 * egg, skin = 0.07 * vnoise(u * 3.1 + j * 1.7, v * 3.1 - j * 0.9, j * 0.37, s3) + 0.035 * vnoise(u * 9.3 + j, v * 9.3, j * 0.61, s3);
       // (a stone's skin is lumpy, and a broken stone has a crease across it where two of its faces meet)
       const across = P[o + 7] * u - P[o + 8] * v, crease = round < 0.6 ? 0.18 * (1 - round) * (across < 0 ? -across : across) : 0;
       const h = P[o + 9] + P[o + 4] * ((slab + (egg - slab) * round) * (1 + 0.6 * (P[o + 7] * u + P[o + 8] * v)) - crease + skin * (0.4 + 0.6 * (1 - round)) - 0.22);
@@ -167,5 +173,5 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
     orm[i * 4] = Math.round(255 * ao); orm[i * 4 + 1] = Math.round(255 * rgb[3]); orm[i * 4 + 2] = 0; orm[i * 4 + 3] = 255;
     height[i * 4] = Math.round((255 * (tall[i] - low)) / range); height[i * 4 + 1] = who >= 0 ? 255 : 0; height[i * 4 + 2] = 0; height[i * 4 + 3] = 255;
   }
-  return { size: S, span, colour, normal, orm, height, heightRange: range, stones: count, cover: under / n };
+  return { size: S, span, colour, normal, orm, height, heightRange: range, pitch: pattern === 'rake' ? 1 / lines : pattern === 'tracks' ? 1 : 0, stones: count, cover: under / n };
 }

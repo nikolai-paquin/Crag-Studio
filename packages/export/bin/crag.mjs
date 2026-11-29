@@ -35,7 +35,7 @@ if (command === 'ground') {
   mkdirSync(resolve(out), { recursive: true });
   const write = async (name, data) => { const file = `${id}_ground_${name}.${png ? 'png' : 'jpg'}`, bytes = png ? await exporter.encodePNG(data, ground.size, ground.size, 4) : exporter.encodeJPEG(data, ground.size, ground.size, 4, name === 'normal' ? 92 : 86); writeFileSync(join(resolve(out), file), bytes); return { file, bytes: bytes.length }; };
   const files = { colour: await write('colour', ground.colour), normal: await write('normal', ground.normal), orm: await write('orm', ground.orm), height: await write('height', ground.height) };
-  const about = { generator: 'crag', kind: 'ground', id, size: ground.size, span: +ground.span.toFixed(4), heightRange: +ground.heightRange.toFixed(4), stones: ground.stones, cover: +ground.cover.toFixed(3), options,
+  const about = { generator: 'crag', kind: 'ground', id, size: ground.size, span: +ground.span.toFixed(4), heightRange: +ground.heightRange.toFixed(4), pitch: +ground.pitch.toFixed(6), stones: ground.stones, cover: +ground.cover.toFixed(3), options,
     maps: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, v.file])), reading: 'Tile over any area with texture coordinates of the place in metres over span. colour is sRGB; normal has x right, y down the rows, z up; orm has occlusion in red and roughness in green; height is red, 0 to heightRange metres.' };
   writeFileSync(join(resolve(out), `${id}_ground.json`), JSON.stringify(about, null, 2));
   console.log(`${input.name} ground: ${ground.stones} stones on ${ground.span.toFixed(2)} m, ${ground.size} px, ${Object.values(files).map((f) => `${f.file} ${(f.bytes / 1024).toFixed(0)} KB`).join(', ')}`);
