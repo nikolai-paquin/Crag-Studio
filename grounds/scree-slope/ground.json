@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "scree-slope",
+  "name": "Scree slope",
+  "stones": "scree-stones",
+  "rock": "limestone-block",
+  "bake": {
+    "size": 2048,
+    "least": 0.04,
+    "most": 0.45,
+    "span": 5,
+    "swell": 0.2
+  },
+  "scatter": [
+    {
+      "stones": "scree-stones",
+      "rock": "limestone-block",
+      "options": {
+        "density": 1.4,
+        "most": 9000,
+        "least": 0.7,
+        "largest": 2.4
+      },
+      "larger": {
+        "by": 60,
+        "base": 1
+      }
+    },
+    {
+      "stones": "limestone-block",
+      "options": {
+        "density": 0.012,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.3,
+        "largest": 1,
+        "sink": 0.3,
+        "seed": 3
+      },
+      "larger": {
+        "by": 50,
+        "base": 0.6
+      }
+    }
+  ],
+  "land": {
+    "shape": "lobes",
+    "slope": 0.55,
+    "roll": 0.4
+  },
+  "sky": "#c5cfd8"
+}

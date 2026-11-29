@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "dry-riverbed",
+  "name": "Dry riverbed",
+  "stones": "river-cobbles",
+  "bake": {
+    "size": 2048,
+    "least": 0.04,
+    "most": 0.3,
+    "span": 4.8,
+    "swell": 0.14
+  },
+  "scatter": [
+    {
+      "stones": "river-cobbles",
+      "options": {
+        "density": 2.2,
+        "most": 9000
+      }
+    },
+    {
+      "stones": "river-boulders",
+      "options": {
+        "density": 0.05,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.4,
+        "largest": 1.2,
+        "seed": 7
+      }
+    }
+  ],
+  "land": {
+    "shape": "bars",
+    "roll": 0.3
+  },
+  "sky": "#bfd3e6"
+}

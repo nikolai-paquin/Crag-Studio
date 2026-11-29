@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Crag Studio: stone ground</title>
+    <style>
+      html, body { height: 100%; margin: 0; background: #08090a; color: #f7f8f8; font: 13px/1.5 Inter, -apple-system, system-ui, sans-serif; }
+      #stage { position: absolute; inset: 0 0 0 216px; }
+      #side { position: absolute; inset: 0 auto 0 0; width: 216px; box-sizing: border-box; padding: 12px 8px; background: #0d0e10; border-right: 1px solid rgba(255, 255, 255, 0.08); overflow: auto; }
+      #side a.back { display: block; padding: 6px 8px; margin-bottom: 10px; color: #c9ccd1; text-decoration: none; border-radius: 6px; }
+      #side a.back:hover, #side a.back:focus-visible { background: rgba(255, 255, 255, 0.06); outline: none; }
+      #side p { margin: 12px 8px 4px; color: #8a8f98; font-size: 12px; font-weight: 500; }
+      #side button { display: block; width: 100%; padding: 6px 8px; margin: 1px 0; color: #c9ccd1; background: none; border: 0; border-radius: 6px; font: inherit; text-align: left; cursor: pointer; }
+      #side button:hover, #side button:focus-visible { background: rgba(255, 255, 255, 0.06); outline: none; }
+      #side button[aria-current='true'] { color: #f7f8f8; background: rgba(207, 122, 92, 0.16); }
+      #note { position: absolute; left: 228px; bottom: 10px; margin: 0; padding: 8px 12px; color: #c9ccd1; background: rgba(13, 14, 16, 0.82); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-variant-numeric: tabular-nums; max-width: calc(100% - 264px); }
+      #note b { color: #cf7a5c; font-weight: 500; }
+      #note table { border-collapse: collapse; margin: 4px 0; }
+      #note td, #note th { padding: 1px 14px 1px 0; text-align: left; font-weight: 400; }
+      #note th { color: #8a8f98; }
+      #note kbd { padding: 0 5px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; font: inherit; }
+      @media (max-width: 700px) { #side { width: 100%; height: auto; inset: 0 0 auto 0; display: flex; gap: 4px; overflow-x: auto; padding: 6px; } #side p { display: none; } #side a.back { margin: 0; white-space: nowrap; } #side button { width: auto; white-space: nowrap; } #stage { inset: 44px 0 0 0; } #note { left: 12px; max-width: calc(100% - 48px); } }
+    </style>
+  </head>
+  <body>
+    <nav id="side" aria-label="Stone grounds"><a class="back" href="./">← Rocks</a><p>Stone ground</p></nav>
+    <div id="stage" role="img" aria-label="Stone-covered ground: a baked ground with real stones stood round the eye."></div>
+    <div id="note">Baking the ground and building its stones…</div>
+    <script type="module" src="/src/ground.ts"></script>
+  </body>
+</html>

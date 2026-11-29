@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "shingle-beach",
+  "name": "Shingle beach",
+  "stones": "shingle",
+  "bake": {
+    "size": 2048,
+    "least": 0.015,
+    "most": 0.12,
+    "span": 2.4,
+    "swell": 0.07
+  },
+  "scatter": [
+    {
+      "stones": "beach-boulders",
+      "options": {
+        "density": 0.03,
+        "levels": [
+          2,
+          3
+        ],
+        "near": 22,
+        "shadows": true,
+        "least": 0.4,
+        "largest": 1.3
+      }
+    },
+    {
+      "stones": "shingle",
+      "options": {
+        "density": 5,
+        "most": 6000,
+        "least": 1,
+        "largest": 2.2
+      }
+    }
+  ],
+  "land": {
+    "shape": "beach",
+    "slope": 0.06
+  },
+  "sky": "#bcd6ea",
+  "water": 0
+}

@@ -13,5 +13,6 @@ export default defineConfig({
   server: { port: 5211, strictPort: true, fs: { allow: [resolve(__dirname, '../..')] } },
   preview: { port: 5212 },
   worker: { format: 'es' },
-  build: { target: 'es2022' },
+  // (two pages are built: the studio itself and its stone ground page, which the studio's list links to)
+  build: { target: 'es2022', rollupOptions: { input: { main: resolve(__dirname, 'index.html'), ground: resolve(__dirname, 'ground.html') } } },
 });

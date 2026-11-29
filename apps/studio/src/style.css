@@ -266,3 +266,6 @@ body.museum #museum-exit:hover, body.museum #museum-exit:focus-visible { opacity
 
 /* A top-bar button that is on (Game ready): the accent, so its state is plain at a glance. */
 .topbar .chip[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* (a ground in the list is a link to its own page: it looks as the rocks do) */
+a.item { box-sizing: border-box; text-decoration: none; }

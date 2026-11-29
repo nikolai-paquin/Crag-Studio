@@ -269,6 +269,13 @@ for (const kind of KINDS) {
     list.append(b);
   }
 }
+// Stone grounds (gravel, shingle, cobbles, scree) are not rocks but ground baked from rocks' stones: each opens on
+// its own page, where it is laid over a land and walked.
+const groundFiles = Object.values(import.meta.glob('../../../grounds/*/ground.json', { eager: true, import: 'default' }) as Record<string, { id: string; name: string }>).sort((a, b) => a.name.localeCompare(b.name));
+if (groundFiles.length) {
+  list.append(el('p', { className: 'kind' }, 'Stone ground', el('span', { textContent: String(groundFiles.length) })));
+  for (const g of groundFiles) list.append(el('a', { className: 'item', textContent: g.name, href: `ground.html?scene=${g.id}` }));
+}
 const mark = () => { for (const [id, b] of items) b.setAttribute('aria-current', String(id === work.id)); };
 const filter = $('filter') as HTMLInputElement;
 filter.addEventListener('input', () => {
