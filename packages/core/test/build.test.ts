@@ -13,10 +13,11 @@ describe('build', () => {
     expect(recipes.length).toBeGreaterThan(0);
     for (const r of recipes) expect(validate(r), r.id).toEqual([]);
   });
-  // (the landforms and the worked stone, about a hundred recipes, are not built one by one here: the gate builds every
-  // one of them and holds it to all of this and more, and shape.test.ts builds every shape. Building them here as
-  // well took the unit tests from a few minutes to most of an hour.)
-  for (const recipe of recipes.filter((r) => r.kind !== 'landform' && r.kind !== 'masonry' && !(r.form?.variants && r.kind === 'boulder'))) describe(recipe.id, () => {
+  // (only the first twenty-three recipes are built one by one here. The gate builds every recipe there is and holds
+  // it to all of this and more, and shape.test.ts builds every shape; building two hundred here as well took the
+  // unit tests from a few minutes to most of an hour.)
+  const FIRST = ['basalt-knob', 'basalt-piece', 'block', 'cobble', 'granite-boulder', 'great-block', 'house-block', 'limestone-block', 'pebble', 'sandstone-boulder', 'slate-slab', 'lava-tube', 'limestone-cave', 'basalt-kit', 'canyon-kit', 'canyon-wall', 'granite-kit', 'limestone-kit', 'slate-kit', 'cave-dripstone', 'dripstone-cluster', 'granite-tor', 'sandstone-knob'];
+  for (const recipe of recipes.filter((r) => FIRST.includes(r.id))) describe(recipe.id, () => {
     const rock = build(recipe), levels = rock.pieces[0].levels, budget = BUDGET[rock.size];
     it('has four levels within budget, each closed and facing out', () => {
       expect(levels.length).toBe(4);

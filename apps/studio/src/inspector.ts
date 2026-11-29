@@ -19,6 +19,9 @@ export interface InspectorApi {
   randomise(): void;
   reset(): void;
   setSeed(seed: number): void;
+  /** The kinds of rock a shape can be given (each a recipe to take the rock from), and giving it one. */
+  rocks: readonly { id: string; name: string }[];
+  setRock(id: string): void;
   view: {
     light: string; lights: readonly string[]; level: string; levels: readonly string[]; show: string; shows: readonly string[]; wire: boolean; whole: boolean; piece: string; pieces: readonly string[]; detail: string; details: readonly string[];
     setLight(v: string): void; setLevel(v: string): void; setShow(v: string): void; setWire(v: boolean): void; setWhole(v: boolean): void; setPiece(v: string): void; setDetail(v: string): void;
@@ -181,7 +184,13 @@ export function createInspector(host: HTMLElement, api: InspectorApi): Inspector
     const actions = el('div', { className: 'actions' },
       el('button', { type: 'button', className: 'button', onclick: api.randomise, title: 'A new seed (R)' }, 'Randomise', el('kbd', {}, 'R')),
       el('button', { type: 'button', className: 'button quiet', onclick: api.reset, title: "Restore the rock's recipe file" }, 'Reset'));
-    return group('Rock', seedRow, actions);
+    // The kind of rock: any of the rocks there are, put on this shape (the shape, its seed and its blocks' sizes stay).
+    const rockSelect = el('select', { id: 'rock-type' }, el('option', { value: '', textContent: 'Choose…' }), ...api.rocks.map((r) => el('option', { value: r.id, textContent: r.name })));
+    rockSelect.addEventListener('change', () => { if (rockSelect.value) api.setRock(rockSelect.value); });
+    const rockLabel = el('label', { htmlFor: 'rock-type' }, 'Rock type');
+    rockLabel.dataset.help = 'Gives this shape another kind of rock: its colours and surface, how its beds lie, how worn and how rough it is. The shape, its seed, the size of its blocks and its covers (moss, snow, a water line) stay as they are. Undo takes it back.';
+    const rockRow = el('div', { className: 'row' }, rockLabel, rockSelect);
+    return group('Rock', rockRow, seedRow, actions);
   };
 
   const viewGroup = () => {

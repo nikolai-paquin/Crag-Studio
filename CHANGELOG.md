@@ -25,6 +25,8 @@
 - Sets of stones: `variants` on a boulder or a landform gives up to four stones from one recipe.
 - Covers on any rock: moss, snow, wet, desert varnish, salt, soot, a water line. Veins and ore. Pebbles, folding, cross-bedding, ropes, flint.
 - For games: a collision shape (box and convex hull) and an average colour in every GLB and in `kit.json`; `standLine()` stands a kit along a line; `standCave()` stands a cave from a record; `createColumnField()` draws far basalt as instanced prisms.
+- Any shape in any rock: `dress(shape, rock)` in core and the studio's Rock type menu put one recipe's rock on another's shape.
+- 82 boulders of rock types from Wikipedia's list of rock types (andesite to taconite).
 - Recipes: about ninety more, in `rocks/landform`, `rocks/masonry`, `rocks/boulder` and `rocks/cave` (`docs/ROCK-LIST.md` says which answers which need).
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 

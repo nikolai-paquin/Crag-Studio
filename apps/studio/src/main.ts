@@ -7,7 +7,7 @@
 // everything still for a screenshot and sets window.__ready when the full build is drawn; #r=<payload> carries an
 // edited recipe. Scripts drive it through window.cragStudio (see api below).
 // The page's shape follows Foliage's studio, and the script API Terrain's (same author, MIT).
-import { defaults, kitOf, KINDS, normalise, schema, validate, type Kind, type Recipe, type Rock } from '@crag/core';
+import { defaults, dress, kitOf, KINDS, normalise, schema, validate, type Kind, type Recipe, type Rock } from '@crag/core';
 import { createKit, createRock, createStage, LIGHTINGS, SHOWS, type Lighting, type RockObject, type Show } from '@crag/three';
 import { createInspector, type Where } from './inspector';
 import { createPalette, type Command } from './palette';
@@ -166,12 +166,22 @@ function label() {
 }
 stage?.onFrame(() => { if (object) { const c = cells.get('Triangles')!, v = fmt.format(object.triangles()); if (c.textContent !== v) c.textContent = v; } });
 
+// The kinds of rock a shape can be given. Each is a recipe the rock is taken from: every boulder that is one stone
+// of one kind of rock (not a set, and not one of the boulders that are there for their size or their cover), and a
+// few rocks that have no boulder of their own, taken from the landform that shows them.
+const NOT_A_TYPE = ['block', 'pebble', 'cobble', 'great-block', 'house-block', 'erratic', 'tide-rock', 'mossy-boulder', 'quartz-vein-boulder', 'basalt-knob'];
+const TYPE_FROM: Record<string, string> = { 'quartzite-crag': 'Quartzite', 'shale-bank': 'Shale', 'chalk-cliff': 'Chalk', 'schist-fin': 'Schist', 'gneiss-crag': 'Gneiss', 'scoria-heap': 'Scoria', 'tuff-cones': 'Tuff', 'slickrock-dome': 'Slickrock sandstone', 'dolomite-ledges': 'Dolomite', 'glacier-serac': 'Glacier ice', 'reef-rock': 'Reef rock', 'badlands-ridge': 'Clay', 'pahoehoe-lava': 'Pahoehoe lava', 'travertine-terrace': 'Travertine', 'packed-snow': 'Packed snow' };
+const rockTypes = entries.filter((r) => TYPE_FROM[r.id] || (r.kind === 'boulder' && !(r.form?.variants && r.form.variants > 1) && !NOT_A_TYPE.includes(r.id)))
+  .map((r) => ({ id: r.id, name: TYPE_FROM[r.id] ?? r.name.replace(/ (boulder|block|slab|piece)$/i, '') })).sort((a, b) => a.name.localeCompare(b.name));
+const setRock = (id: string) => { const from = fileOf(id); if (from) change((r) => Object.assign(r, dress(r, from)), 'rock'); };
+
 // Editing, with undo.
 const inspector = createInspector($('panel'), {
   edit(where, key, value) { change((r) => { if (where === 'root') (r as unknown as Record<string, unknown>)[key] = value; else (r[where] as unknown as Record<string, unknown>)[key] = value; }, `${where}.${key}`); },
   randomise: () => change((r) => { r.seed = Math.floor(Math.random() * 4294967296); }, 'seed'),
   reset: () => { const f = fileOf(work.id); if (f) change((r) => Object.assign(r, structuredClone(f)), ''); },
   setSeed: (n) => change((r) => { r.seed = n; }, 'seed'),
+  rocks: rockTypes, setRock,
   view: {
     get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get piece() { return view.kit ? 'row' : view.piece || 'first'; }, pieces: PIECES, get whole() { return view.whole; }, get detail() { return view.detail; }, details: DETAILS,
     setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setPiece: (v) => pickPiece(v), setDetail: (v) => setDetail(v),
@@ -410,6 +420,8 @@ const api = {
   exportGLB: async () => (await whenBuilt()).reply.glb!,
   /** How much of each level's triangle budget full builds and exports spend, as the Detail menu names it ('50%'). */
   details: DETAILS, setDetail: async (v: string) => { setDetail(v); await whenBuilt(); },
+  /** The kinds of rock a shape can be given, and giving the rock shown one (by the id of the recipe it is taken from). */
+  rockTypes: () => rockTypes, setRock: async (id: string) => { setRock(id); await whenBuilt(); },
   /** Turns Game ready on or off, as its button does; resolves when the rock shown is built. */
   setGameReady: async (on: boolean) => { if ((view.detail !== '100%') !== on) toggleGame(); await whenBuilt(); },
 };

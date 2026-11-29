@@ -167,6 +167,10 @@ A boulder or a landform with `form.variants` of 2 to 4 gives that many different
 
 All in `surface`, all 0 (none) to 1, on any kind: `moss`, `snow`, `wet`, `varnish` (desert varnish), `salt`, `soot`, and `waterline` (metres above the ground line: dark below, a pale rim at it). `veins` with `veinColour`, and `ore` to make them shine. `pebbles` (conglomerate), `fold` (gneiss), `crossBed` (dune sandstone), `ropes` (pahoehoe), `flint` (chalk).
 
+## Any shape in any rock
+
+The studio's **Rock type** menu (top of the inspector) gives the shape on show another kind of rock: a sea stack in marble, shale or gneiss, a cliff kit in chalk. In code it is `dress(shape, rock)` in `@crag/core`, which takes two recipes and returns the first with the second's rock on it. From the rock it takes the surface (colours, banding, speckle, sheen, pits, veins, pebbles and the like), how the beds lie and how regular the joints are, how thin the beds are beside the joints' spacing, the weathering and the roughness. The shape keeps its form, its seed, the sizes of its own blocks, and its covers (moss, snow, wet, varnish, salt, soot, lichen, the water line), which come of where a rock stands. Fields the shape's kind does not have are left out, so it works between any two kinds. The menu lists every boulder that is one stone of one kind of rock, and a few rocks taken from landforms. A rock put on a shape is not checked against the budgets until it is saved as a recipe and gated: a busy rock on a large shape may come out over the file size.
+
 ## A kit
 
 A cliff recipe with `variants` above 1 gives several pieces, all cut from one rock (the same beds, at the same heights, in the same colours):

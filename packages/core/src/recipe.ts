@@ -307,3 +307,40 @@ export function kitOf(r: Recipe): KitPiece[] {
   // (the cap is cut next along from the last wall, so it joins that wall exactly; the nose and the corner further on)
   return [...walls, { name: 'cap', at: n * W, turned: false, role: 'cap' }, { name: 'nose', at: (n + 2) * W, turned: true, role: 'nose' }, { name: 'corner', at: (n + 4) * W, turned: true, role: 'corner' }];
 }
+
+/**
+ * One recipe's shape in another recipe's rock: the first recipe (a sea stack, an arch, a wall) with the second's
+ * kind of rock put on it (marble, shale, gneiss). The shape keeps its form, its seed and the sizes of its own blocks;
+ * from the rock it takes
+ *   surface   what the rock is: colours, banding, speckle, sheen, pits, veins, pebbles and the rest. The covers stay
+ *             the shape's own (moss, snow, wet, varnish, salt, soot, lichen, the water line), since they come of
+ *             where a rock stands and not of what it is: a sea stack keeps its tide line in any rock
+ *   fabric    how the beds lie and how regular the joints are (dip, strike, the angle between the joint sets, how
+ *             unequal, wandering and persistent they are), and how thin the beds are beside the joints' spacing, so
+ *             a thin-bedded rock stays thin-bedded on a shape whose blocks are larger than the rock's own
+ *   weather   rounding, opening of joints, recess of soft beds, solution
+ *   break     roughness
+ * each only where the shape's kind has that field, and kept within that field's range. Nothing else is touched.
+ */
+/** The fields of a surface that are covers lying on the rock, not the rock itself. */
+export const COVERS: readonly string[] = ['moss', 'snow', 'wet', 'varnish', 'salt', 'soot', 'lichen', 'waterline'];
+export function dress(shape: Recipe, rock: Recipe): Recipe {
+  const mine = schema(shape.kind), from = normalise(rock), now = normalise(shape), made = JSON.parse(JSON.stringify(shape)) as Recipe, out = made as unknown as Record<Layer, Record<string, unknown>>;
+  const fit = (layer: Layer, key: string, value: unknown) => {
+    const f = mine[layer].find((x) => x.key === key);
+    if (!f || value === undefined) return;
+    (out[layer] ??= {})[key] = typeof value === 'number' ? Math.min(f.max ?? Infinity, Math.max(f.min ?? -Infinity, f.type === 'int' ? Math.round(value) : +value.toFixed(3))) : value;
+  };
+  // (the surface is the rock's, and a field the rock does not set goes back to none; the shape's covers are kept)
+  const covers = Object.fromEntries(Object.entries(shape.surface ?? {}).filter(([key]) => COVERS.includes(key)));
+  out.surface = {};
+  for (const [key, value] of Object.entries(rock.surface ?? {})) if (!COVERS.includes(key)) fit('surface', key, value);
+  Object.assign(out.surface, covers);
+  const fabric = from.fabric as unknown as Record<string, number | undefined>, weather = from.weather as unknown as Record<string, number | undefined>;
+  for (const key of ['bedVary', 'dip', 'strike', 'jointAngle', 'jointVary', 'wander', 'persist', 'lean']) fit('fabric', key, fabric[key]);
+  if (fabric.beds && fabric.jointA && now.fabric.jointA) fit('fabric', 'beds', now.fabric.jointA * (fabric.beds / fabric.jointA));
+  for (const key of ['round', 'open', 'recess', 'solution']) fit('weather', key, weather[key]);
+  fit('break', 'rough', from.break?.rough);
+  return made;
+}
+
