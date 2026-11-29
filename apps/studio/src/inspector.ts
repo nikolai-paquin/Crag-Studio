@@ -22,6 +22,8 @@ export interface InspectorApi {
   /** The kinds of rock a shape can be given (each a recipe to take the rock from), and giving it one. */
   rocks: readonly { id: string; name: string }[];
   setRock(id: string): void;
+  /** Which of `rocks` a recipe's rock is (its id), or '' if it is none of them. */
+  rockOf(recipe: Recipe): string;
   view: {
     light: string; lights: readonly string[]; level: string; levels: readonly string[]; show: string; shows: readonly string[]; wire: boolean; whole: boolean; piece: string; pieces: readonly string[]; detail: string; details: readonly string[];
     setLight(v: string): void; setLevel(v: string): void; setShow(v: string): void; setWire(v: boolean): void; setWhole(v: boolean): void; setPiece(v: string): void; setDetail(v: string): void;
@@ -141,6 +143,7 @@ export interface Inspector {
 }
 
 export function createInspector(host: HTMLElement, api: InspectorApi): Inspector {
+  let rockC: HTMLSelectElement | null = null, lastRock = '';
   const open = new Map<string, boolean>();
   let bound: { where: Where; key: string; c: Control; spec: Spec }[] = [];
   let builtKind: Kind | null = null;
@@ -185,8 +188,9 @@ export function createInspector(host: HTMLElement, api: InspectorApi): Inspector
       el('button', { type: 'button', className: 'button', onclick: api.randomise, title: 'A new seed (R)' }, 'Randomise', el('kbd', {}, 'R')),
       el('button', { type: 'button', className: 'button quiet', onclick: api.reset, title: "Restore the rock's recipe file" }, 'Reset'));
     // The kind of rock: any of the rocks there are, put on this shape (the shape, its seed and its blocks' sizes stay).
-    const rockSelect = el('select', { id: 'rock-type' }, el('option', { value: '', textContent: 'Choose…' }), ...api.rocks.map((r) => el('option', { value: r.id, textContent: r.name })));
-    rockSelect.addEventListener('change', () => { if (rockSelect.value) api.setRock(rockSelect.value); });
+    // (the first line stands for a rock that is none of the listed ones: one whose surface has been edited by hand)
+    const rockSelect = rockC = el('select', { id: 'rock-type' }, el('option', { value: '', textContent: 'Its own' }), ...api.rocks.map((r) => el('option', { value: r.id, textContent: r.name })));
+    rockSelect.addEventListener('change', () => { if (rockSelect.value) api.setRock(rockSelect.value); else rockSelect.value = lastRock; });
     const rockLabel = el('label', { htmlFor: 'rock-type' }, 'Rock type');
     rockLabel.dataset.help = 'Gives this shape another kind of rock: its colours and surface, how its beds lie, how worn and how rough it is. The shape, its seed, the size of its blocks and its covers (moss, snow, a water line) stay as they are. Undo takes it back.';
     const rockRow = el('div', { className: 'row' }, rockLabel, rockSelect);
@@ -205,6 +209,7 @@ export function createInspector(host: HTMLElement, api: InspectorApi): Inspector
   };
 
   const sync = (recipe: Recipe) => {
+    if (rockC) rockC.value = lastRock = api.rockOf(recipe);
     const r = recipe as unknown as Record<string, Record<string, Value> | Value>;
     for (const { where, key, c, spec } of bound) {
       const v = where === 'root' ? r[key] : (r[where] as Record<string, Value> | undefined)?.[key];
