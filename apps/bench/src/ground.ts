@@ -29,21 +29,28 @@ interface Scene {
   height: (x: number, z: number) => number;
   sky: string; water?: number;
 }
+// The land's own relief, which stone ground never lacks. A beach is built by waves into ridges along the shore (a
+// storm berm high up, lower ones below) with cusps scalloped along the water's edge; a riverbed into bars and
+// channels; a gravel lot is dished and humped where wheels go; a scree lies in lobes down the slope.
+const beachRelief = (x: number, z: number) => 0.55 * Math.exp(-((x - 16) * (x - 16)) / 30) + 0.3 * Math.exp(-((x - 7) * (x - 7)) / 9) + 0.16 * Math.sin(x / 1.7 + 0.6 * Math.sin(z / 6)) * Math.exp(-(x * x) / 300) + 0.22 * Math.max(0, 1 - Math.abs(x - 3) / 5) * Math.cos(z / 2.6) + 0.1 * Math.sin(z / 11 + x / 5);
+const barRelief = (x: number, z: number) => 0.45 * Math.sin(x / 9 + 1.5 * Math.sin(z / 23)) * Math.cos(z / 31) + 0.2 * Math.sin((x + z) / 4.3) * Math.sin((x - z) / 6.1) + 0.12 * Math.sin(x / 1.9) * Math.cos(z / 2.7);
+const lotRelief = (x: number, z: number) => 0.07 * Math.sin(x / 3.1) * Math.cos(z / 4.3) + 0.05 * Math.sin((x + z) / 1.9) - 0.09 * Math.exp(-(((x - 4) * (x - 4)) / 6 + (Math.sin(z / 7) * Math.sin(z / 7)) * 20));
+const lobeRelief = (x: number, z: number) => 0.6 * Math.sin(z / 7 + 0.5 * Math.sin(x / 9)) * Math.cos(x / 13) + 0.25 * Math.sin(z / 2.3 + x / 5) + 0.15 * Math.sin(x / 1.7) * Math.sin(z / 2.1);
 const roll = (x: number, z: number) => 0.5 * Math.sin(x / 31) * Math.cos(z / 27) + 0.25 * Math.sin((x + z) / 13);
 const SCENES: Record<string, Scene> = {
-  gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { least: 0.012, most: 0.045, span: 2.8, pattern: 'tracks', relief: 0.05 }, scatter: [], height: () => 0, sky: '#c9d3da' },
-  rake: { name: 'Raked gravel', ground: () => recipe('gravel-stones'), bake: { least: 0.008, most: 0.022, span: 1.4, pattern: 'rake', relief: 0.03 },
+  gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { least: 0.006, most: 0.022, span: 1.6, pattern: 'tracks', relief: 0.035, swell: 0.012 }, scatter: [], height: lotRelief, sky: '#c9d3da' },
+  rake: { name: 'Raked gravel', ground: () => recipe('gravel-stones'), bake: { size: 2048, least: 0.004, most: 0.011, span: 1.32, pattern: 'rake', relief: 0.045, pitch: 0.11, swell: 0 },
     scatter: [{ stones: () => recipe('granite-boulder'), options: { density: 0.004, levels: [1, 3], near: 14, sink: 0.2, shadows: true, least: 0.5, largest: 1.1 } }], height: () => 0, sky: '#d9dde6' },
-  river: { name: 'Dry riverbed', ground: () => recipe('river-cobbles'), bake: { least: 0.05, most: 0.3, span: 4.8 },
+  river: { name: 'Dry riverbed', ground: () => recipe('river-cobbles'), bake: { size: 2048, least: 0.04, most: 0.3, span: 4.8, swell: 0.14 },
     scatter: [{ stones: () => recipe('river-cobbles'), options: { density: 2.2, most: 9000 } }, { stones: () => recipe('river-boulders'), options: { density: 0.05, levels: [2, 3], near: 22, shadows: true, least: 0.4, largest: 1.2, seed: 7 } }],
-    height: (x, z) => 0.3 * roll(x, z), sky: '#bfd3e6' },
-  beach: { name: 'Shingle beach', ground: () => recipe('shingle'), bake: { least: 0.02, most: 0.09, span: 1.8 },
+    height: (x, z) => 0.3 * roll(x, z) + barRelief(x, z), sky: '#bfd3e6' },
+  beach: { name: 'Shingle beach', ground: () => recipe('shingle'), bake: { size: 2048, least: 0.015, most: 0.12, span: 2.4, swell: 0.07 },
     scatter: [{ stones: () => recipe('beach-boulders'), options: { density: 0.03, levels: [2, 3], near: 22, shadows: true, least: 0.4, largest: 1.3 } }, { stones: () => recipe('shingle'), options: { density: 5, most: 6000, least: 1, largest: 2.2 } }],
-    height: (x) => 0.06 * x + 0.15 * Math.sin(x / 9), sky: '#bcd6ea', water: 0 },
-  scree: { name: 'Scree slope', ground: () => inRock('scree-stones', 'limestone-block'), bake: { least: 0.06, most: 0.5, span: 7 },
+    height: (x, z) => 0.06 * x + beachRelief(x, z), sky: '#bcd6ea', water: 0 },
+  scree: { name: 'Scree slope', ground: () => inRock('scree-stones', 'limestone-block'), bake: { size: 2048, least: 0.04, most: 0.45, span: 5, swell: 0.2 },
     scatter: [{ stones: () => inRock('scree-stones', 'limestone-block'), options: { density: 1.4, most: 9000, least: 0.7, largest: 2.4, size: (x) => 1 + Math.max(0, -x) / 60 } },
       { stones: () => recipe('limestone-block'), options: { density: 0.012, levels: [2, 3], near: 22, shadows: true, least: 0.3, largest: 1, sink: 0.3, size: (x) => 0.6 + Math.max(0, -x) / 50, seed: 3 } }],
-    height: (x, z) => 0.55 * x + 0.4 * roll(x, z), sky: '#c5cfd8' },
+    height: (x, z) => 0.55 * x + 0.4 * roll(x, z) + lobeRelief(x, z), sky: '#c5cfd8' },
 };
 
 const params = new URLSearchParams(location.search), shot = params.has('shot');
@@ -74,12 +81,12 @@ async function main() {
     scatters = []; which = name; current = SCENES[name];
     const t0 = performance.now(), ground = buildGround(current.ground(), { size: 1024, ...current.bake }), t1 = performance.now();
     material = createGroundMaterial(ground);
-    // The land: 800 m a side, a vertex every 4 m, its texture coordinates its place in metres over the ground's span.
-    const N = 200, W = 800, pos = new Float32Array((N + 1) * (N + 1) * 3), uv = new Float32Array((N + 1) * (N + 1) * 2), index: number[] = [];
+    // The land: 800 m a side, a vertex every 2 m (fine enough for a beach's ridges), its texture coordinates its place in metres over the ground's span.
+    const N = 400, W = 800, pos = new Float32Array((N + 1) * (N + 1) * 3), uv = new Float32Array((N + 1) * (N + 1) * 2), index: number[] = [];
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = (i / N - 0.5) * W, z = (j / N - 0.5) * W, k = j * (N + 1) + i; pos[k * 3] = x; pos[k * 3 + 1] = current.height(x, z); pos[k * 3 + 2] = z; uv[k * 2] = x / ground.span; uv[k * 2 + 1] = z / ground.span; }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; index.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(index); g.computeVertexNormals();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(index), 1)); g.computeVertexNormals();
     land = new THREE.Mesh(g, material.material); land.receiveShadow = true; scene.add(land);
     if (current.water !== undefined) { water = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2f6f7a', roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.82 })); water.position.y = current.water; scene.add(water); }
     let kinds = 0;

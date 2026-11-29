@@ -32,8 +32,11 @@ export interface GroundOptions {
   cover?: number;
   /** A pattern pressed into the ground: 'rake' (parallel ridges a hand apart) or 'tracks' (two wheel ruts). */
   pattern?: 'none' | 'rake' | 'tracks';
-  /** How deep the pattern is, metres (default 0.03). */
-  relief?: number;
+  /** How deep the pattern is, metres (default 0.03), and for a rake how far apart its ridges are, metres (default 0.14). */
+  relief?: number; pitch?: number;
+  /** How far the ground swells up and down within the square, metres (default half the largest stone's width):
+   * stones lie in heaps and hollows a few stones across, not on a plane. */
+  swell?: number;
   seed?: number;
 }
 
@@ -57,12 +60,17 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   const round = r.weather.round ?? 0.5, flat = Math.min(1.2, Math.max(0.15, f.height / f.width)), long = Math.min(1.5, Math.max(0.5, f.depth / f.width));
   const s1 = (seed ^ 0x1b873593) | 0, s2 = (seed ^ 0x7ed55d16) | 0, s3 = (seed ^ 0x45d9f3b3) | 0;
   // The pattern: a height added to the ground everywhere, which the stones ride on. It repeats with the square.
-  const lines = Math.max(1, Math.round(span / 0.14));
-  const pressed = (x: number, _z: number): number => {
-    if (pattern === 'rake') { const t = (x / span) * lines, g = 2 * (t - Math.floor(t)) - 1; return relief * (1 - g * g); }
+  const lines = Math.max(1, Math.round(span / (options.pitch ?? 0.14)));
+  // The swell: broad humps and hollows that repeat with the square (whole numbers of waves each way), on which the
+  // pattern and the stones lie.
+  const swell = options.swell ?? 0.5 * most, TWO_PI = 6.283185307179586, p1 = 6.2832 * unit1(11, s3), p2 = 6.2832 * unit1(12, s3), p3 = 6.2832 * unit1(13, s3), p4 = 6.2832 * unit1(14, s3);
+  const swelled = (x: number, z: number) => { const u = (x / span) * TWO_PI, v = (z / span) * TWO_PI; return swell * (0.3 * sin(2 * u + p1) * sin(v + p2) + 0.25 * sin(3 * v + u + p3) + 0.2 * sin(3 * u - 2 * v + p4) + 0.12 * sin(5 * u + 4 * v + p1 + p3)); };
+  const pattern1 = (x: number, _z: number): number => {
+    if (pattern === 'rake') { const t = (x / span) * lines, g = 2 * (t - Math.floor(t)) - 1, a = g < 0 ? -g : g; return relief * (1 - a * a * a); }
     if (pattern === 'tracks') { let d = 0; for (const at of [0.32, 0.68]) { const off = Math.abs(x / span - at) * span, w = 0.16; if (off < w) d -= relief * (1 - (off / w) * (off / w)); } return d + relief; }
     return 0;
   };
+  const pressed = (x: number, z: number) => pattern1(x, z) + (swell ? swelled(x, z) : 0);
   // Lay the stones: sizes first (far more small than large), then each, largest first, at the first of a few
   // places tried where it is not too far into a stone already there.
   const sizes: number[] = [];
@@ -116,7 +124,10 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
       }
       // (a dome: a rounded stone's is half an egg; a broken one's has a flatter top and steeper sides, and leans)
       // (the broken one: a flat top with a chamfer round it, a third of the way in)
-      const egg = Math.sqrt(1 - q), edge = (1 - q) / 0.3, flatTop = edge >= 1 ? 1 : edge * (2 - edge), slab = 0.55 * flatTop + 0.45 * egg, h = P[o + 9] + P[o + 4] * ((slab + (egg - slab) * round) * (1 + 0.6 * (P[o + 7] * u + P[o + 8] * v)) - 0.22);
+      const egg = Math.sqrt(1 - q), edge = (1 - q) / 0.3, flatTop = edge >= 1 ? 1 : edge * (2 - edge), slab = 0.55 * flatTop + 0.45 * egg, skin = 0.07 * vnoise(u * 3.1 + j * 1.7, v * 3.1 - j * 0.9, j * 0.37, s3) + 0.035 * vnoise(u * 9.3 + j, v * 9.3, j * 0.61, s3);
+      // (a stone's skin is lumpy, and a broken stone has a crease across it where two of its faces meet)
+      const across = P[o + 7] * u - P[o + 8] * v, crease = round < 0.6 ? 0.18 * (1 - round) * (across < 0 ? -across : across) : 0;
+      const h = P[o + 9] + P[o + 4] * ((slab + (egg - slab) * round) * (1 + 0.6 * (P[o + 7] * u + P[o + 8] * v)) - crease + skin * (0.4 + 0.6 * (1 - round)) - 0.22);
       if (h > best) { best = h; who = j; bu = u * P[o + 2]; bv = v * P[o + 3]; }
     }
     tall[i] = best; owner[i] = who; localU[i] = bu; localV[i] = bv;
