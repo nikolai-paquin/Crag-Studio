@@ -3,16 +3,16 @@
   "id": "desert-pavement-stones",
   "name": "Desert pavement stones",
   "kind": "boulder",
-  "seed": 158,
+  "seed": 458,
   "form": {
-    "width": 0.2,
-    "height": 0.09,
-    "depth": 0.16,
+    "width": 0.22,
+    "height": 0.12,
+    "depth": 0.18,
     "bury": 0.02,
     "variants": 3
   },
   "fabric": {
-    "beds": 0.2,
+    "beds": 0.3,
     "jointA": 0.4,
     "jointB": 0.4
   },

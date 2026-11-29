@@ -16,7 +16,7 @@ describe('build', () => {
   // (the landforms and the worked stone, about a hundred recipes, are not built one by one here: the gate builds every
   // one of them and holds it to all of this and more, and shape.test.ts builds every shape. Building them here as
   // well took the unit tests from a few minutes to most of an hour.)
-  for (const recipe of recipes.filter((r) => r.kind !== 'landform' && r.kind !== 'masonry' && !(r.form.variants && r.kind === 'boulder'))) describe(recipe.id, () => {
+  for (const recipe of recipes.filter((r) => r.kind !== 'landform' && r.kind !== 'masonry' && !(r.form?.variants && r.kind === 'boulder'))) describe(recipe.id, () => {
     const rock = build(recipe), levels = rock.pieces[0].levels, budget = BUDGET[rock.size];
     it('has four levels within budget, each closed and facing out', () => {
       expect(levels.length).toBe(4);
