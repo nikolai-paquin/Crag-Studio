@@ -10,7 +10,7 @@
 // b to measure again. Scripts drive it through window.cragGround.
 import * as THREE from 'three';
 import { build, buildGround, dress, kitOf, normalise, type GroundOptions, type Recipe, type Rock } from '@crag/core';
-import { createGroundMaterial, createScatter, type GroundMaterial, type Scatter, type ScatterOptions } from '@crag/three';
+import { createGroundMaterial, createScatter, type GroundMaterial, type GroundMaterialOptions, type Scatter, type ScatterOptions } from '@crag/three';
 
 const files = import.meta.glob('../../../rocks/**/recipe.json', { eager: true, import: 'default' }) as Record<string, Recipe>;
 const recipe = (id: string) => { const r = Object.values(files).find((f) => f.id === id); if (!r) throw new Error(`No recipe called ${id}.`); return r; };
@@ -22,7 +22,7 @@ const stonesOf = (r: Recipe): Rock[] => kitOf(normalise(r)).map((k) => build(r, 
 interface Scene {
   name: string;
   /** The recipe the ground is baked from, and how. */
-  ground: () => Recipe; bake: GroundOptions;
+  ground: () => Recipe; bake: GroundOptions; material?: GroundMaterialOptions;
   /** The stones stood on it: each a recipe and how it is scattered. */
   scatter: { stones: () => Recipe; options: ScatterOptions }[];
   /** The land's height, metres. */
@@ -34,11 +34,19 @@ interface Scene {
 // channels; a gravel lot is dished and humped where wheels go; a scree lies in lobes down the slope.
 const beachRelief = (x: number, z: number) => 0.55 * Math.exp(-((x - 16) * (x - 16)) / 30) + 0.3 * Math.exp(-((x - 7) * (x - 7)) / 9) + 0.16 * Math.sin(x / 1.7 + 0.6 * Math.sin(z / 6)) * Math.exp(-(x * x) / 300) + 0.22 * Math.max(0, 1 - Math.abs(x - 3) / 5) * Math.cos(z / 2.6) + 0.1 * Math.sin(z / 11 + x / 5);
 const barRelief = (x: number, z: number) => 0.45 * Math.sin(x / 9 + 1.5 * Math.sin(z / 23)) * Math.cos(z / 31) + 0.2 * Math.sin((x + z) / 4.3) * Math.sin((x - z) / 6.1) + 0.12 * Math.sin(x / 1.9) * Math.cos(z / 2.7);
-const lotRelief = (x: number, z: number) => 0.07 * Math.sin(x / 3.1) * Math.cos(z / 4.3) + 0.05 * Math.sin((x + z) / 1.9) - 0.09 * Math.exp(-(((x - 4) * (x - 4)) / 6 + (Math.sin(z / 7) * Math.sin(z / 7)) * 20));
+// (a lot is never level: broad humps and dishes where it was spread and where it has settled, shallow potholes a
+// pace or two across where water stands, and low ridges of gravel pushed aside)
+const lotRelief = (x: number, z: number) => {
+  const broad = 0.16 * Math.sin(x / 6.3 + 0.8 * Math.sin(z / 9.1)) * Math.cos(z / 7.7) + 0.09 * Math.sin((x + z) / 3.4) * Math.sin((x - z) / 4.9);
+  const hole = Math.sin(x / 2.9 + 1.3 * Math.sin(z / 5.3)) * Math.sin(z / 3.7 + 0.9 * Math.sin(x / 6.1)), pot = hole > 0.55 ? -0.13 * (hole - 0.55) / 0.45 : 0;
+  return broad + pot + 0.05 * Math.sin(x / 1.3 + z / 2.1) * Math.sin(z / 1.7) + 0.025 * Math.sin(x / 0.6) * Math.cos(z / 0.75);
+};
 const lobeRelief = (x: number, z: number) => 0.6 * Math.sin(z / 7 + 0.5 * Math.sin(x / 9)) * Math.cos(x / 13) + 0.25 * Math.sin(z / 2.3 + x / 5) + 0.15 * Math.sin(x / 1.7) * Math.sin(z / 2.1);
 const roll = (x: number, z: number) => 0.5 * Math.sin(x / 31) * Math.cos(z / 27) + 0.25 * Math.sin((x + z) / 13);
 const SCENES: Record<string, Scene> = {
-  gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { least: 0.006, most: 0.022, span: 1.6, swell: 0.012 }, scatter: [], height: lotRelief, sky: '#c9d3da' },
+  gravel: { name: 'Gravel lot', ground: () => inRock('scree-stones', 'greywacke'), bake: { size: 2048, least: 0.006, most: 0.034, span: 1.8, swell: 0.045, cover: 0.95 }, material: { depth: 1.3, relief: 1.6 },
+    // (a few larger stones lying on the gravel, a thumb to a fist across: the scree's stones, small)
+    scatter: [{ stones: () => inRock('scree-stones', 'greywacke'), options: { density: 5, most: 7000, least: 0.08, largest: 0.3, sink: 0.35, reach: 260 } }], height: lotRelief, sky: '#c9d3da' },
   rake: { name: 'Raked gravel', ground: () => recipe('gravel-stones'), bake: { size: 2048, least: 0.004, most: 0.011, span: 1.32, pattern: 'rake', relief: 0.045, pitch: 0.11, swell: 0 },
     scatter: [{ stones: () => recipe('granite-boulder'), options: { density: 0.004, levels: [1, 3], near: 14, sink: 0.2, shadows: true, least: 0.5, largest: 1.1 } }], height: () => 0, sky: '#d9dde6' },
   river: { name: 'Dry riverbed', ground: () => recipe('river-cobbles'), bake: { size: 2048, least: 0.04, most: 0.3, span: 4.8, swell: 0.14 },
@@ -80,7 +88,7 @@ async function main() {
     material?.dispose(); for (const s of scatters) { scene.remove(s.group); s.dispose(); }
     scatters = []; which = name; current = SCENES[name];
     const t0 = performance.now(), ground = buildGround(current.ground(), { size: 1024, ...current.bake }), t1 = performance.now();
-    material = createGroundMaterial(ground);
+    material = createGroundMaterial(ground, current.material);
     // The land: 800 m a side, a vertex every 2 m (fine enough for a beach's ridges), its texture coordinates its place in metres over the ground's span.
     const N = 400, W = 800, pos = new Float32Array((N + 1) * (N + 1) * 3), uv = new Float32Array((N + 1) * (N + 1) * 2), index: number[] = [];
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = (i / N - 0.5) * W, z = (j / N - 0.5) * W, k = j * (N + 1) + i; pos[k * 3] = x; pos[k * 3 + 1] = current.height(x, z); pos[k * 3 + 2] = z; uv[k * 2] = x / ground.span; uv[k * 2 + 1] = z / ground.span; }
