@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "wave-cut-platform",
+  "name": "Wave-cut platform",
+  "kind": "landform",
+  "seed": 63,
+  "form": {
+    "shape": "pavement",
+    "width": 12,
+    "height": 0.6,
+    "depth": 9,
+    "bury": 0.5
+  },
+  "fabric": {
+    "beds": 0.4,
+    "jointA": 2.2,
+    "jointB": 3,
+    "jointAngle": 70
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.2
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.6,
+    "recess": 0.1,
+    "hollows": 0.6
+  },
+  "surface": {
+    "colour": "#5d564e",
+    "colourDark": "#38332e",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0.3,
+    "wet": 0.7,
+    "salt": 0.3,
+    "pits": 0.5
+  }
+}

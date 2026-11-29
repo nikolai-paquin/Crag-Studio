@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "varnished-wall",
+  "name": "Varnished wall",
+  "kind": "landform",
+  "seed": 116,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 9,
+    "depth": 4,
+    "bury": 0.6,
+    "overhang": 0.2
+  },
+  "fabric": {
+    "beds": 3,
+    "bedVary": 0.8,
+    "jointA": 4,
+    "jointB": 2.4
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.7,
+    "recess": 0.15
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 1,
+    "varnish": 1
+  }
+}

@@ -10,7 +10,11 @@ import * as THREE from 'three';
 /** One level of detail of a loaded piece. */
 export interface LoadedLevel { geometry: THREE.BufferGeometry; material: THREE.MeshStandardMaterial; triangles: number }
 /** One piece of a loaded rock: its levels, fullest first, and its box in its own space, metres. */
-export interface LoadedPiece { name: string; levels: LoadedLevel[]; bounds: { min: [number, number, number]; max: [number, number, number] } }
+export interface LoadedPiece { name: string; levels: LoadedLevel[]; bounds: { min: [number, number, number]; max: [number, number, number] };
+  /** A shape to collide with, if the file has one: the piece's box, and a convex hull as corners and triangles. */
+  collision?: { box: { min: number[]; max: number[] }; hull: { positions: Float32Array; indices: Uint16Array } };
+  /** The piece's average colour, sRGB 0 to 255, if the file has it: for whatever stands in for the piece far off. */
+  colour?: [number, number, number] }
 /** A rock loaded from a GLB. `source` marks it apart from a rock built here. */
 export interface LoadedRock { source: 'glb'; id: string; kind: string; pieces: LoadedPiece[]; dispose(): void }
 
@@ -76,7 +80,9 @@ export async function loadRock(glb: ArrayBuffer | Uint8Array, options: LoadOptio
     const levels: LoadedLevel[] = [];
     for (const node of [first, ...lower]) levels.push(await level(node));
     const box = levels[0].geometry.boundingBox!;
-    pieces.push({ name: String(first.name).replace(/_LOD\d+$/, ''), levels, bounds: { min: [box.min.x, box.min.y, box.min.z], max: [box.max.x, box.max.y, box.max.z] } });
+    const facts = first.extras?.crag as { collision?: { box: { min: number[]; max: number[] }; hull: { positions: number[]; indices: number[] } }; colour?: [number, number, number] } | undefined;
+    pieces.push({ name: String(first.name).replace(/_LOD\d+$/, ''), levels, bounds: { min: [box.min.x, box.min.y, box.min.z], max: [box.max.x, box.max.y, box.max.z] },
+      ...(facts?.collision ? { collision: { box: facts.collision.box, hull: { positions: Float32Array.from(facts.collision.hull.positions), indices: Uint16Array.from(facts.collision.hull.indices) } } } : {}), ...(facts?.colour ? { colour: facts.colour } : {}) });
   }
   return {
     source: 'glb', id: String(root.name), kind: String(root.extras.kind ?? ''), pieces,

@@ -50,7 +50,7 @@ export interface StandPiece { id: string; kind: 'boulder' | 'cliff' | 'outcrop';
 
 /** One piece stood: where its origin goes (x east, y up, z south), its turn about the upright (radians, by which
  * its own +z comes to face `turn` round from south toward east), and its scale along its own three axes. */
-export interface Standing { piece: string; kind: 'boulder' | 'cliff' | 'outcrop'; x: number; y: number; z: number; turn: number; scale: [number, number, number];
+export interface Standing { piece: string; kind: 'boulder' | 'cliff' | 'outcrop' | 'cave'; x: number; y: number; z: number; turn: number; scale: [number, number, number];
   /** A cliff piece only: which row of pieces along a face it stands in. Listed in order along the row. */
   row?: number }
 
@@ -295,5 +295,95 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
       });
     });
   }
+  return out;
+}
+
+export interface LineOptions {
+  /** The ground's height at a place, metres (level ground at 0 if not given). */
+  ground?: (x: number, z: number) => number;
+  /** True if the line's last point joins its first (an island's shore, a mesa's rim). */
+  closed?: boolean;
+  /** How far each piece is from the last, as a share of its width (default 0.9, so neighbours overlap a little). */
+  step?: number;
+  /** How much the pieces differ as stood, 0 (the default) to 1, as in stand(). */
+  vary?: number;
+  /** How far each piece is sunk below the ground at its place, metres (default 0). */
+  sink?: number;
+  /** A tall face: how many rows stand one above another (default 1). Each row above the first stands higher by
+   * `rise` of a piece's height (default 0.75, so a row's foot is hidden behind the top of the row below) and further
+   * back by `back` metres (default a third of a piece's depth), and its pieces are slid half a step along, so no
+   * joint between two pieces runs up through two rows. Only the top row has noses and corners' tops showing. */
+  tiers?: number; rise?: number; back?: number;
+}
+
+/**
+ * Stands a kit's walls along a line: for a game that has its own land and knows where its cliffs run. `points` are
+ * the line's corners (x east, z south), and the faces look to its `side` as the line is walked from its first point
+ * (so a shore walked with the sea on the right takes 'right'). Walls take turns along it, each most of a width from
+ * the last, each at the height of the lower ground under its two ends; a nose ends each end of an open line; a
+ * corner piece stands at every bend that turns the face outward by 60 degrees or more.
+ */
+export function standLine(points: readonly (readonly [number, number])[], side: 'left' | 'right', pieces: readonly StandPiece[], options: LineOptions = {}): Standing[] {
+  const walls = pieces.filter((p) => p.kind === 'cliff' && (p.role ?? 'wall') === 'wall'), nose = pieces.find((p) => p.kind === 'cliff' && p.role === 'nose'), corner = pieces.find((p) => p.kind === 'cliff' && p.role === 'corner');
+  const out: Standing[] = [];
+  if (!walls.length || points.length < 2) return out;
+  const ground = options.ground ?? (() => 0), share = options.step ?? 0.9, vary = options.vary ?? 0, sink = options.sink ?? 0, sign = side === 'left' ? 1 : -1;
+  const pts = options.closed ? [...points, points[0]] : points, legs: { x: number; z: number; ux: number; uz: number; len: number }[] = [];
+  for (let i = 0; i + 1 < pts.length; i++) { const dx = pts[i + 1][0] - pts[i][0], dz = pts[i + 1][1] - pts[i][1], len = hyp(dx, dz); if (len > 1e-6) legs.push({ x: pts[i][0], z: pts[i][1], ux: dx / len, uz: dz / len, len }); }
+  if (!legs.length) return out;
+  // (the side a face looks to: the line's direction turned a quarter turn. With x east and z south, walking along
+  // +x has +z, south, on the right.)
+  const facing = (l: { ux: number; uz: number }) => [sign * l.uz, -sign * l.ux];
+  const put = (piece: StandPiece, x: number, z: number, fx: number, fz: number, k: number) => {
+    // (the ground under its two ends, the lower of them: a piece on falling ground stands on the low side, its
+    // other end going into the hill)
+    const half = 0.5 * piece.width, ax = -fz, az = fx, y = Math.min(ground(x, z), ground(x + ax * half, z + az * half), ground(x - ax * half, z - az * half)) - sink;
+    const lot = unit3(k, 3, 7, 0x51ed270b), wide = 1 + vary * 0.12 * (lot - 0.5), deep = 1 + vary * 0.2 * (unit3(k, 5, 1, 0x2f8a6d15) - 0.5);
+    out.push({ piece: piece.id, kind: 'cliff', x, y, z, turn: Math.atan2(fx, fz) + vary * 0.08 * (unit3(k, 9, 2, 0x7c3b9e61) - 0.5), scale: [wide, 1, deep], row: 0 });
+  };
+  let k = 0;
+  const tiers = Math.max(1, Math.round(options.tiers ?? 1)), rise = (options.rise ?? 0.75) * walls[0].height, setBack = options.back ?? walls[0].depth / 3;
+  for (let tier = 0; tier < tiers; tier++) legs.forEach((l, i) => {
+    const [fx, fz] = facing(l), first = i === 0 && !options.closed, last = i === legs.length - 1 && !options.closed;
+    // A bend: how far the face turns outward from this leg to the next (positive when the line turns away from the side the faces look to, so the rock's corner points outward).
+    const next = legs[(i + 1) % legs.length], bends = (i + 1 < legs.length || options.closed) && next !== l, crossed = bends ? sign * (l.ux * next.uz - l.uz * next.ux) : 0, cosine = bends ? l.ux * next.ux + l.uz * next.uz : 1;
+    const sharp = bends && crossed > 0 && cosine < 0.5 && !!corner;
+    // (walls are spaced evenly so the leg is covered end to end, never by more than the step)
+    const width = walls[0].width, count = Math.max(1, Math.ceil((l.len - 0.2 * width) / (share * width))), gap = l.len / count;
+    for (let j = 0; j < count; j++) {
+      // (an upper row is slid half a step along, and stands back and up by its tier)
+      const at = Math.min(l.len, (j + 0.5 + (tier & 1 ? 0.5 : 0)) * gap), end = (first && j === 0) || (last && j === count - 1);
+      const piece = end && nose ? nose : vary > 0 ? walls[Math.floor(unit3(k, i, j, 0x4cf5ad43) * walls.length) % walls.length] : walls[k % walls.length];
+      put(piece, l.x + l.ux * at - fx * setBack * tier, l.z + l.uz * at - fz * setBack * tier, fx, fz, k++);
+      const stood = out[out.length - 1]; stood.y += rise * tier; stood.row = tier;
+    }
+    if (sharp) { const [nx, nz] = facing(next), bx = fx + nx, bz = fz + nz, bl = hyp(bx, bz) || 1; put(corner!, next.x - (bx / bl) * setBack * tier, next.z - (bz / bl) * setBack * tier, bx / bl, bz / bl, k++); const stood = out[out.length - 1]; stood.y += rise * tier; stood.row = tier; }
+  });
+  return out;
+}
+
+/** A cave as Terrain lists one (its lines.json): where its mouth is, the way it looks out (radians round from north,
+ * clockwise), how wide it is across and how far it reaches into the hill, metres. */
+export interface CaveMouth { x: number; z: number; facing: number; across: number; reach: number;
+  /** The floor's height at the mouth, metres (the ground's there, if a land is given and this is not). */
+  y?: number }
+
+/**
+ * Stands a cave's pieces from one of Terrain's cave records: the mouth at the mouth, looking out, then lengths of
+ * tunnel one behind another into the hill for as far as the cave reaches, and an end. `pieces` are the cave kit's,
+ * named by role ("mouth", "tunnel", "end" and any others to take turns as the tunnel: "chamber", "squeeze",
+ * "pillar"). All are scaled alike to the cave's width, by no more than a quarter either way. The floor is level.
+ */
+export function standCave(mouth: CaveMouth, pieces: readonly { id: string; role: string; width: number; depth: number }[], land?: Land): Standing[] {
+  const find = (role: string) => pieces.find((p) => p.role === role), first = find('mouth'), tunnel = find('tunnel'), end = find('end');
+  if (!first || !tunnel || !end) return [];
+  const k = Math.min(1.25, Math.max(0.75, mouth.across / first.width)), fx = Math.sin(mouth.facing), fz = -Math.cos(mouth.facing), turn = Math.atan2(fx, fz);
+  const y = mouth.y ?? (land ? heightAt(land, mouth.x, mouth.z) : 0), between = ['tunnel', 'chamber', 'tunnel', 'squeeze', 'pillar'].map(find).filter((p): p is NonNullable<typeof p> => !!p);
+  const out: Standing[] = [];
+  let back = 0;
+  const put = (p: { id: string; depth: number }) => { out.push({ piece: p.id, kind: 'cave', x: mouth.x - fx * back, y, z: mouth.z - fz * back, turn, scale: [k, k, k] }); back += p.depth * k; };
+  put(first);
+  for (let i = 0; back + end.depth * k < mouth.reach && i < 40; i++) put(between[i % between.length]);
+  put(end);
   return out;
 }

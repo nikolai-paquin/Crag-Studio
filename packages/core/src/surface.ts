@@ -11,6 +11,13 @@
 // - pits are darker inside than the rock round them, and a rock with a sheen is smoother all over.
 // The mottle and the streaks are lattice noise (K. Perlin, "An image synthesizer", SIGGRAPH 1985); nothing finer is
 // baked, since the fine grain is to come from a tiling ground pack at run time (PLAN.md, section 3, "Near detail").
+// - what the rock is made of, where that shows: pebbles set in it (conglomerate), bands folded (gneiss) or swept in
+//   tilted sets (dune sandstone), dark nodules in lines along the beds (the flint of chalk), and veins, which are
+//   thin sheets of another mineral cutting through everything else;
+// - covers, lying on the rock whatever it is: desert varnish and soot on its faces, a water line with dark wet rock
+//   below it, salt low down, moss on its tops and snow on anything that faces up.
+// Desert varnish and how it lies follow R. I. Dorn, "Rock varnish" (in "Geochemical Sediments and Landscapes",
+// 2007); the rest are plain observation of where water, salt and plants are found on rock.
 // Colours are mixed in linear light and stored as sRGB (IEC 61966-2-1, 1999).
 import { createPits } from './mass';
 import type { V } from './kit';
@@ -22,6 +29,21 @@ const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055
 export const toSrgb8 = (c: number) => { const v = c <= 0 ? 0 : c >= 1 ? 1 : c; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)); };
 // (linear light: a dull yellow-green and a pale grey)
 const GREEN_LICHEN = [0.22, 0.24, 0.05], PALE_LICHEN = [0.33, 0.34, 0.3];
+// (linear light: moss, snow, varnish, soot, salt, flint)
+const MOSS = [0.06, 0.11, 0.025], SNOW = [0.86, 0.88, 0.92], VARNISH = [0.035, 0.022, 0.016], SOOT = [0.012, 0.012, 0.013], SALT = [0.72, 0.71, 0.67], FLINT = [0.03, 0.03, 0.035];
+
+/** A pebble at a place, for a rock that has them: 0 between pebbles, rising to 1 at the middle of one. Space is cut
+ * into cells and each holds one pebble or none, of its own size, a little off its cell's middle. `out` takes a
+ * number of the pebble's own, for its colour. The colour and the grain both read it, so a pebble is a bump where it is a blot. */
+export function pebbleAt(x: number, y: number, z: number, seed: number, size: number, out?: Float64Array): number {
+  const i = Math.floor(x / size), j = Math.floor(y / size), k = Math.floor(z / size), h = hash3(i, j, k, seed);
+  if ((h & 255) > 190) return 0;
+  const cx = (i + 0.5 + (((h >>> 8) & 255) / 255 - 0.5) * 0.3) * size, cy = (j + 0.5 + (((h >>> 16) & 255) / 255 - 0.5) * 0.3) * size, cz = (k + 0.5 + ((h >>> 24) / 255 - 0.5) * 0.3) * size;
+  const rad = size * (0.22 + 0.16 * ((h & 63) / 63)), d2 = ((x - cx) * (x - cx) + (y - cy) * (y - cy) * 1.6 + (z - cz) * (z - cz)) / (rad * rad);
+  if (out) out[0] = (h >>> 12 & 1023) / 1023;
+  return d2 >= 1 ? 0 : 1 - d2;
+}
+
 const hex = (h: string) => [1, 3, 5].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255));
 
 /** Writes linear red, green, blue and roughness into `out` for a point just inside the surface, whose outward
@@ -40,6 +62,9 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
   const block = new Int32Array(3), s1 = (m.seed ^ 0x27d4eb2f) | 0, s2 = (m.seed ^ 0x165667b1) | 0, s3 = (m.seed ^ 0x3c6ef372) | 0, s4 = (m.seed ^ 0x510e527f) | 0, s5 = (m.seed ^ 0x1f83d9ab) | 0;
   const bedN = m.bedN, along = m.along, speckle = r.surface.speckle ?? 0, sheen = r.surface.sheen ?? 0, pits = r.surface.pits ?? 0, pitted = pits > 0 ? createPits(m.seed) : null;
   const s6 = (m.seed ^ 0x5be0cd19) | 0, s7 = (m.seed ^ 0x6a09e667) | 0, s8 = (m.seed ^ 0x3956c25b) | 0, s9 = (m.seed ^ 0x59f111f1) | 0, lichen = r.surface.lichen ?? 0;
+  const q = r.surface, moss = q.moss ?? 0, snow = q.snow ?? 0, wet = q.wet ?? 0, varnish = q.varnish ?? 0, salt = q.salt ?? 0, soot = q.soot ?? 0, waterline = q.waterline ?? 0;
+  const veins = q.veins ?? 0, ore = q.ore ?? 0, vein = hex(q.veinColour ?? '#e8e2d2'), pebbles = q.pebbles ?? 0, fold = q.fold ?? 0, crossBed = q.crossBed ?? 0, flint = q.flint ?? 0;
+  const pebble = Math.max(0.05, 3 * cellA), which = new Float64Array(1), covered = moss + snow + wet + varnish + salt + soot + waterline > 0;
   return (x, y, z, nx, ny, nz, out) => {
     m.block(x, y, z, block);
     // (the rock is mostly its lighter colour, the darker one coming through in patches and bands: so its average sits
@@ -47,18 +72,40 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
     const mottle = 0.72 + 0.22 * vnoise(x * 2.1, y * 2.1, z * 2.1, s1) + 0.12 * vnoise(x * 7.3, y * 7.3, z * 7.3, s2);
     const bed = unit1(block[0], s3) - 0.5, piece = unit3(block[0], block[1], block[2], s3) - 0.5;
     // (the laminae: height through the bed, tilted by the bed's own angle, read at two thicknesses)
-    const t = bedN[0] * x + bedN[1] * y + bedN[2] * z + (unit1(block[0], s4) - 0.5) * 0.5 * (along[0] * x + along[1] * y + along[2] * z);
+    let t = bedN[0] * x + bedN[1] * y + bedN[2] * z + (unit1(block[0], s4) - 0.5) * 0.5 * (along[0] * x + along[1] * y + along[2] * z);
+    // (folded bands wander up and down as they run; cross-beds are tilted far more, each set its own way, and sweep)
+    if (fold > 0) t += fold * (0.22 * vnoise(x * 1.1, y * 1.1, z * 1.1, s6) + 0.07 * vnoise(x * 3.7, y * 3.7, z * 3.7, s7));
+    if (crossBed > 0) t += crossBed * ((unit1(block[0], s9) - 0.5) * 1.1 * (along[0] * x + along[1] * y + along[2] * z) + 0.12 * vnoise(x * 0.6, y * 0.6, z * 0.6, s8));
     // (thin ones of uneven thickness, and broader bands a hand or two thick, both soft-edged)
     const fine = t * 60 + 2.5 * vnoise(x * 1.7, y * 1.7, z * 1.7, s4), broad = t * 7 + 0.8 * vnoise(x * 0.9, y * 0.9, z * 0.9, s5);
     const soft = (v: number, s: number) => { const i = Math.floor(v), f = v - i, e = f * f * (3 - 2 * f); return unit1(i, s) * (1 - e) + unit1(i + 1, s) * e - 0.5; };
     const lamina = 0.35 * soft(fine, s4) + 0.65 * soft(broad, s5);
-    const k = Math.min(1, Math.max(0, mottle + vary * (0.7 * bed + 0.25 * piece) + bands * 0.55 * lamina));
+    const k = Math.min(1, Math.max(0, mottle + vary * (0.7 * bed + 0.25 * piece) + bands * (0.55 + 0.5 * fold + 0.3 * crossBed) * lamina));
     const gain = 1 + vary * (0.3 * bed + 0.12 * piece);
     // (stains: only on steep faces, in streaks that run down)
     const steep = 1 - Math.min(1, Math.abs(ny) * 1.6), streak = vnoise(x * 5.1 + nz * 3, y * 0.45, z * 5.1 + nx * 3, s5) * 0.6 + vnoise(x * 13, y * 1.1, z * 13, s2) * 0.4;
     const stained = stain * steep * Math.min(1, Math.max(0, (streak + 0.15) * 2.4));
     for (let c = 0; c < 3; c++) out[c] = (dark[c] + (light[c] - dark[c]) * k) * gain * (1 - 0.55 * stained);
-    let rough = 0.88 - 0.1 * (k - 0.5) - 0.12 * stained;
+    let rough = 0.88 - 0.1 * (k - 0.5) - 0.12 * stained, shine = 0;
+    if (pebbles > 0) {
+      // (each pebble a stone of its own colour: paler, darker or redder than the paste it sits in, and smoother)
+      const p = pebbleAt(x, y, z, s6, pebble, which);
+      if (p > 0.08) { const w = which[0], tone = 0.55 + 0.9 * w; for (let c = 0; c < 3; c++) out[c] += pebbles * ((c === 0 && w > 0.7 ? 1.25 : 1) * (dark[c] + (light[c] - dark[c]) * w) * tone - out[c]); rough -= 0.2 * pebbles; }
+    }
+    if (flint > 0) {
+      // (flint: dark knobbly nodules, a hand or two across, in lines along the bedding about a pace apart)
+      const line = t / 0.9, near = Math.abs(line - Math.floor(line) - 0.5) * 0.9, lump = vnoise(x * 5.5, y * 5.5, z * 5.5, s7);
+      if (near < 0.05 + 0.04 * lump && lump > 0.55 - 0.5 * flint) { for (let c = 0; c < 3; c++) out[c] = FLINT[c]; rough = 0.5; }
+    }
+    if (veins > 0) {
+      // Veins: two sets of thin sheets, each set parallel and slanting its own way across the beds, wavering, some
+      // thick and some hair-thin; the second set is sparser. Ore shines.
+      for (let set = 0; set < 2; set++) {
+        const a = set ? -0.5 * x + 0.7 * y + 0.51 * z : 0.64 * x + 0.45 * y + 0.62 * z, apart = (set ? 1.7 : 1) * (2.4 - 1.9 * veins);
+        const at = a / apart + 0.35 * vnoise(x * 0.8, y * 0.8, z * 0.8, set ? s8 : s9), i = Math.floor(at), wide = (0.006 + 0.03 * veins * unit1(i + set * 77, s6) * unit1(i + set * 77, s6)) * (0.6 + 0.6 * vnoise(x * 2.3, y * 2.3, z * 2.3, s7));
+        if (unit1(i + set * 31, s7) < 0.25 + 0.75 * veins && Math.abs(at - i - 0.5) * apart < wide) { for (let c = 0; c < 3; c++) out[c] = vein[c] * (0.85 + 0.3 * vnoise(x * 9, y * 9, z * 9, s2)); rough = 0.55 - 0.25 * ore; shine = ore; }
+      }
+    }
     if (speckle > 0) {
       // (the cells lie askew, along neither beds nor joints: the same turn the broken faces' lattice has)
       const qx = 0.6 * x + 0.64 * y + 0.48 * z, qy = -0.8 * x + 0.48 * y + 0.36 * z, qz = -0.6 * y + 0.8 * z;
@@ -80,6 +127,33 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
       }
     }
     if (pitted) { const p = pits * pitted(x, y, z); for (let c = 0; c < 3; c++) out[c] *= 1 - 0.45 * p; rough += 0.08 * p; }
-    out[3] = Math.min(1, Math.max(0.3, Math.max(0.55, rough) - 0.3 * sheen));
+    let finish = Math.min(1, Math.max(0.3, Math.max(0.55, rough) - 0.3 * sheen - 0.25 * shine));
+    if (covered) {
+      const steepness = 1 - Math.min(1, Math.abs(ny) * 1.6), patch = vnoise(x * 1.3, y * 1.3, z * 1.3, s8) + 0.5 * vnoise(x * 4.1, y * 4.1, z * 4.1, s9);
+      const lay = (colour: number[], share: number) => { const w = share <= 0 ? 0 : share >= 1 ? 1 : share; for (let c = 0; c < 3; c++) out[c] += (colour[c] - out[c]) * w; return w; };
+      if (varnish > 0) {
+        // (desert varnish: a dark skin on steep faces that have stood long, in broad curtains hung from the top,
+        // glossier than the rock)
+        const curtain = vnoise(x * 0.9 + nz * 2, y * 0.12, z * 0.9 + nx * 2, s6) * 0.7 + vnoise(x * 3.3, y * 0.4, z * 3.3, s7) * 0.3, w = lay(VARNISH, 0.85 * varnish * steepness * (curtain + 0.25 + 0.5 * varnish) * 2.2);
+        finish -= 0.2 * w;
+      }
+      if (soot > 0) { const w = lay(SOOT, 0.9 * soot * (0.55 + 0.6 * patch + (ny < 0 ? 0.5 : 0))); finish += (0.95 - finish) * w; }
+      if (waterline > 0) {
+        // (rock standing in water: dark and wet below the line, a pale rim of dried scum at it, damp a little above)
+        const line = waterline + 0.04 * vnoise(x * 2.2, 0.3, z * 2.2, s6), under = y < line ? 1 : y < line + 0.25 ? 1 - (y - line) / 0.25 : 0, rim = Math.abs(y - line - 0.03);
+        for (let c = 0; c < 3; c++) out[c] *= 1 - 0.5 * under;
+        finish += (0.3 - finish) * 0.8 * under;
+        if (rim < 0.035) { lay(SALT, 0.5 * (1 - rim / 0.035)); finish = Math.max(finish, 0.7); }
+      }
+      if (wet > 0) { const w = wet * (0.6 + 0.4 * Math.min(1, Math.max(0, patch + 0.6))); for (let c = 0; c < 3; c++) out[c] *= 1 - 0.42 * w; finish += (0.3 - finish) * 0.85 * w; }
+      if (salt > 0) { const low = y < 0.3 ? 1 : y < 2.2 ? 1 - (y - 0.3) / 1.9 : 0, w = lay(SALT, salt * low * (patch + 0.2 + 0.6 * salt) * 1.6); finish += (0.9 - finish) * w; }
+      if (moss > 0) {
+        // (moss: on what faces up and in the damp near the ground, in cushions with ragged edges)
+        const up = ny > 0.25 ? Math.min(1, (ny - 0.25) / 0.4) : 0, damp = y < 0.6 ? 0.5 * (1 - (y < 0 ? 0 : y) / 0.6) : 0, w = lay(MOSS, ((up + damp) * (0.5 + moss) + patch - (1.25 - 1.3 * moss)) / 0.25);
+        if (w > 0) { const tuft = 0.75 + 0.5 * vnoise(x * 37, y * 37, z * 37, s6); for (let c = 0; c < 3; c++) out[c] *= 1 + (tuft - 1) * w; finish += (0.97 - finish) * w; }
+      }
+      if (snow > 0) { const w = lay(SNOW, (ny - (0.85 - 0.75 * snow) + 0.12 * patch) / 0.12); finish += (0.6 - finish) * w; }
+    }
+    out[3] = Math.min(1, Math.max(0.2, finish));
   };
 }

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "cut-bank",
+  "name": "Cut bank",
+  "kind": "landform",
+  "seed": 52,
+  "form": {
+    "shape": "face",
+    "width": 11,
+    "height": 3.2,
+    "depth": 3.5,
+    "bury": 0.6,
+    "undercut": 0.8
+  },
+  "fabric": {
+    "beds": 0.12,
+    "bedVary": 0.8,
+    "jointA": 1.2,
+    "jointB": 1.5
+  },
+  "break": {
+    "loss": 0.5,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.5,
+    "recess": 0.9
+  },
+  "surface": {
+    "colour": "#5d564e",
+    "colourDark": "#38332e",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0.3,
+    "waterline": 0.4
+  }
+}

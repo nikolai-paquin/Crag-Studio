@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "ashlar-wall-kit",
+  "name": "Ashlar wall kit",
+  "kind": "masonry",
+  "seed": 71,
+  "form": {
+    "shape": "kit",
+    "width": 6,
+    "height": 4,
+    "depth": 1.4,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.36,
+    "bedVary": 0.15,
+    "jointA": 0.75,
+    "jointVary": 0.35
+  },
+  "break": {
+    "loss": 0.03,
+    "rough": 0.2
+  },
+  "weather": {
+    "round": 0.25,
+    "open": 0.3
+  },
+  "surface": {
+    "colour": "#bfb49e",
+    "colourDark": "#857a66",
+    "tintVary": 0.35,
+    "bands": 0.1,
+    "stain": 0.3,
+    "sheen": 0.3,
+    "lichen": 0.2
+  }
+}

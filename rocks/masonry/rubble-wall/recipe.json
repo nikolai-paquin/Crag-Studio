@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "rubble-wall",
+  "name": "Rubble wall",
+  "kind": "masonry",
+  "seed": 72,
+  "form": {
+    "shape": "wall",
+    "width": 6,
+    "height": 2.6,
+    "depth": 1,
+    "bury": 0.3
+  },
+  "fabric": {
+    "beds": 0.24,
+    "bedVary": 1,
+    "jointA": 0.4,
+    "jointVary": 1
+  },
+  "break": {
+    "loss": 0.08,
+    "rough": 0.45
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.6
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.4,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4
+  }
+}

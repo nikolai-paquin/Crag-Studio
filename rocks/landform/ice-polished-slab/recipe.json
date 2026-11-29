@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "ice-polished-slab",
+  "name": "Ice-polished slab",
+  "kind": "landform",
+  "seed": 46,
+  "form": {
+    "shape": "dome",
+    "width": 10,
+    "height": 1.4,
+    "depth": 7,
+    "bury": 0.5,
+    "lean": 40
+  },
+  "fabric": {
+    "beds": 3,
+    "jointA": 4,
+    "jointB": 5
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.03
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.4,
+    "recess": 0
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.6,
+    "speckle": 0.4,
+    "sheen": 0.7
+  }
+}

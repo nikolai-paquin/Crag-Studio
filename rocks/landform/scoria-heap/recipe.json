@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "scoria-heap",
+  "name": "Scoria heap",
+  "kind": "landform",
+  "seed": 95,
+  "form": {
+    "shape": "cone",
+    "width": 6,
+    "height": 2.6,
+    "depth": 5,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.3
+  },
+  "break": {
+    "rough": 1
+  },
+  "weather": {
+    "round": 0.3
+  },
+  "surface": {
+    "colour": "#6b3a30",
+    "colourDark": "#2e2422",
+    "tintVary": 0.4,
+    "bands": 0,
+    "stain": 0,
+    "pits": 1
+  }
+}

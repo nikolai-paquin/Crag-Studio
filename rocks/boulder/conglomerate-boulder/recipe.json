@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "conglomerate-boulder",
+  "name": "Conglomerate boulder",
+  "kind": "boulder",
+  "seed": 100,
+  "form": {
+    "width": 2,
+    "height": 1.5,
+    "depth": 1.7,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 2.2,
+    "jointB": 2.2
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.4,
+    "chips": 8,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#8c7460",
+    "colourDark": "#4f4136",
+    "tintVary": 0.2,
+    "bands": 0.1,
+    "stain": 0.4,
+    "pebbles": 1
+  }
+}

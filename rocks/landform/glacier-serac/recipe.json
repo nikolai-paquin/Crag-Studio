@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "glacier-serac",
+  "name": "Glacier serac",
+  "kind": "landform",
+  "seed": 109,
+  "form": {
+    "shape": "stack",
+    "width": 5,
+    "height": 8,
+    "depth": 4,
+    "bury": 1,
+    "taper": 0.3,
+    "lean": 6
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.7,
+    "dip": 10,
+    "jointA": 2.4,
+    "jointB": 3
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.7,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#cfe6f2",
+    "colourDark": "#7fb4d6",
+    "tintVary": 0.25,
+    "bands": 0.3,
+    "stain": 0,
+    "sheen": 1
+  }
+}

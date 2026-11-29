@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "erratic",
+  "name": "Erratic",
+  "kind": "boulder",
+  "seed": 47,
+  "form": {
+    "width": 3.4,
+    "height": 2.6,
+    "depth": 2.8,
+    "bury": 0.25
+  },
+  "fabric": {
+    "beds": 2.5,
+    "jointA": 3.6,
+    "jointB": 3.6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.2,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0.1,
+    "corestone": 0.6
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4,
+    "lichen": 0.5
+  }
+}

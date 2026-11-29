@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "moraine-boulders",
+  "name": "Moraine boulders",
+  "kind": "boulder",
+  "seed": 48,
+  "form": {
+    "width": 1.2,
+    "height": 0.8,
+    "depth": 1,
+    "bury": 0.15,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.9,
+    "jointA": 1.6,
+    "jointB": 1.6
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 12,
+    "chipDepth": 0.5
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#9a9895",
+    "colourDark": "#474543",
+    "tintVary": 0.1,
+    "bands": 1,
+    "stain": 0.2,
+    "fold": 0.6,
+    "speckle": 0.2
+  }
+}

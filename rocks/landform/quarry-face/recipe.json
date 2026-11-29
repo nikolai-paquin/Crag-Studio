@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "quarry-face",
+  "name": "Quarry face",
+  "kind": "landform",
+  "seed": 76,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 8,
+    "depth": 5,
+    "bury": 0.6,
+    "bench": 1
+  },
+  "fabric": {
+    "beds": 1.2,
+    "bedVary": 0.2,
+    "jointA": 1.6,
+    "jointB": 1.6,
+    "jointAngle": 90,
+    "jointVary": 0.2
+  },
+  "break": {
+    "loss": 0.35,
+    "rough": 0.08
+  },
+  "weather": {
+    "round": 0.05,
+    "open": 0.3,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#e6e2da",
+    "colourDark": "#b9b3a8",
+    "tintVary": 0.1,
+    "bands": 0.1,
+    "stain": 0.3,
+    "sheen": 0.5,
+    "veins": 0.3,
+    "veinColour": "#7d838c"
+  }
+}

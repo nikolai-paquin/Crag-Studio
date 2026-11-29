@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "sea-stack",
+  "name": "Sea stack",
+  "kind": "landform",
+  "seed": 62,
+  "form": {
+    "shape": "stack",
+    "width": 6,
+    "height": 12,
+    "depth": 5,
+    "bury": 1.5,
+    "taper": 0.3,
+    "undercut": 0.7
+  },
+  "fabric": {
+    "beds": 1.6,
+    "bedVary": 0.9,
+    "dip": 6,
+    "jointA": 2.6,
+    "jointB": 3.2,
+    "jointAngle": 70,
+    "persist": 0.4
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.5
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.6,
+    "recess": 0.35
+  },
+  "surface": {
+    "colour": "#57524c",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.05,
+    "waterline": 1.2,
+    "salt": 0.4,
+    "lichen": 0.4
+  }
+}

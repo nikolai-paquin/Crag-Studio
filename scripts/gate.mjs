@@ -159,7 +159,8 @@ for (const { kind, id, file } of chosen) {
   const flat = core.flatShare(levels[0], rock.facts.planes);
   // (the floor is for angular rock. Rock weathered into corestones is rounded on purpose: its floor falls with `corestone`, to nothing at 1)
   // (and dripstone is grown, not broken: it has no flat faces to count)
-  const flatFloor = input.kind === 'dripstone' ? 0 : BUDGET.flatShare * (1 - (core.normalise(input).weather.corestone ?? 0));
+  // (nor a landform, whose shape comes first and is as often rounded as not: its number is still printed)
+  const flatFloor = input.kind === 'dripstone' || input.kind === 'landform' ? 0 : BUDGET.flatShare * (1 - (core.normalise(input).weather.corestone ?? 0));
   check(flat >= flatFloor, `${label}: flat faces along its beds and joints`, `${(flat * 100).toFixed(0)}% of level 0's surface, at least ${(flatFloor * 100).toFixed(0)}%`);
 
   // The GLB: within its size, readable, the same bytes twice.

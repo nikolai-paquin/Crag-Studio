@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "hogback-fin",
+  "name": "Hogback fin",
+  "kind": "landform",
+  "seed": 15,
+  "form": {
+    "shape": "fin",
+    "width": 11,
+    "height": 4.5,
+    "depth": 2.2,
+    "bury": 1,
+    "lean": 22,
+    "taper": 0.5
+  },
+  "fabric": {
+    "beds": 0.7,
+    "bedVary": 0.6,
+    "dip": 60,
+    "strike": 0,
+    "jointA": 2,
+    "jointB": 1.6
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.6,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.8
+  }
+}

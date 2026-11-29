@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "ore-vein-wall",
+  "name": "Ore vein wall",
+  "kind": "landform",
+  "seed": 85,
+  "form": {
+    "shape": "face",
+    "width": 8,
+    "height": 5,
+    "depth": 3,
+    "bury": 0.5
+  },
+  "fabric": {
+    "beds": 1.4,
+    "jointA": 2,
+    "jointB": 1.6
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.5
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.5,
+    "recess": 0.2
+  },
+  "surface": {
+    "colour": "#6a6258",
+    "colourDark": "#3a342e",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0.3,
+    "veins": 0.8,
+    "veinColour": "#d4a63a",
+    "ore": 1
+  }
+}

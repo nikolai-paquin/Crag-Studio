@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "chalk-cliff",
+  "name": "Chalk cliff",
+  "kind": "landform",
+  "seed": 96,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 10,
+    "depth": 4.5,
+    "bury": 0.6,
+    "undercut": 0.3
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.3,
+    "jointA": 1.6,
+    "jointB": 1.4,
+    "jointAngle": 86
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.25
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.4,
+    "recess": 0.25
+  },
+  "surface": {
+    "colour": "#f0eee6",
+    "colourDark": "#c9c6ba",
+    "tintVary": 0.1,
+    "bands": 0.1,
+    "stain": 0.4,
+    "flint": 0.7
+  }
+}

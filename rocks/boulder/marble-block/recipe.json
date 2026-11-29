@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "marble-block",
+  "name": "Marble block",
+  "kind": "boulder",
+  "seed": 92,
+  "form": {
+    "width": 2.2,
+    "height": 1.5,
+    "depth": 1.6,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1.6,
+    "jointA": 2.4,
+    "jointB": 1.8,
+    "jointAngle": 88,
+    "lean": 1,
+    "wander": 0.2
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.15,
+    "chips": 4,
+    "chipDepth": 0.3
+  },
+  "weather": {
+    "round": 0.2,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#e6e2da",
+    "colourDark": "#b9b3a8",
+    "tintVary": 0.1,
+    "bands": 0.1,
+    "stain": 0.3,
+    "sheen": 0.5,
+    "veins": 0.6,
+    "veinColour": "#7d838c"
+  }
+}

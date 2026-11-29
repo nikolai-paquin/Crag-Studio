@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "gravel-bar",
+  "name": "Gravel bar",
+  "kind": "landform",
+  "seed": 55,
+  "form": {
+    "shape": "cone",
+    "width": 4.2,
+    "height": 0.6,
+    "depth": 3,
+    "bury": 0.1
+  },
+  "fabric": {
+    "beds": 0.4
+  },
+  "break": {
+    "rough": 0.1
+  },
+  "weather": {
+    "round": 1
+  },
+  "surface": {
+    "colour": "#d9d2c4",
+    "colourDark": "#9a8f80",
+    "tintVary": 0.6,
+    "bands": 0.1,
+    "stain": 0.3,
+    "sheen": 0.3,
+    "waterline": 0.05
+  }
+}

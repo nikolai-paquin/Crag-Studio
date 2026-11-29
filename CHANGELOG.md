@@ -19,7 +19,13 @@
 - A new kind, `dripstone`: a stalagmite, a stalactite and a column; with `group`, a cluster and a fringe.
 - The stage can draw a frame from inside a piece (`lookFrom`); `createKit` takes places along z and y as well as x.
 - For games: `loadRock()` reads the exporter's GLB with its levels of detail, so nothing is built at load; `standMany()` draws every copy of a level in one draw call, with a dithered cross-fade between levels and near copies kept in the shadow map; `standRock()` takes a loaded rock. The line bench measures both ways.
-- `detail` (a build option, the command's `--detail`, the studio's Detail menu): a share of each level's triangle budget, for lighter rock. The studio's Export button writes every piece of a kit with its `kit.json`, and a Game ready button beside it shows the lighter rock.
+- `detail` (a build option, the command's `--detail`, the studio's Detail menu): a share of each level's triangle budget, for lighter rock. The studio's Export button writes every piece of a kit with its `kit.json`, and a Game ready button beside it shows the lighter rock. The lowest level is kept whole at any detail, so the far outline holds.
+- A new kind, `landform`: rock in a shape of its own, nineteen shapes (stack, spire, fin, ledge, dome, pavement, arch, hoodoo, cone, face, cluster, split, column, column-length, flowstone, curtain, terrace, crystals, geode), with `undercut`, `overhang`, `bench`, `gully`, `curve`, `hollows` and `flutes`.
+- A new kind, `masonry`: worked stone in courses; a kit of wall, corner, tower, battlement, slit and gate, and ruin, steps, paving, bridge and plinth.
+- Sets of stones: `variants` on a boulder or a landform gives up to four stones from one recipe.
+- Covers on any rock: moss, snow, wet, desert varnish, salt, soot, a water line. Veins and ore. Pebbles, folding, cross-bedding, ropes, flint.
+- For games: a collision shape (box and convex hull) and an average colour in every GLB and in `kit.json`; `standLine()` stands a kit along a line; `standCave()` stands a cave from a record; `createColumnField()` draws far basalt as instanced prisms.
+- Recipes: about ninety more, in `rocks/landform`, `rocks/masonry`, `rocks/boulder` and `rocks/cave` (`docs/ROCK-LIST.md` says which answers which need).
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)

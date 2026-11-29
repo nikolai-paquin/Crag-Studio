@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "cave-curtain",
+  "name": "Cave curtain",
+  "kind": "landform",
+  "seed": 37,
+  "form": {
+    "shape": "curtain",
+    "width": 2.2,
+    "height": 1.8,
+    "depth": 0.6,
+    "bury": 0.2
+  },
+  "fabric": {},
+  "break": {
+    "rough": 0.5
+  },
+  "weather": {},
+  "surface": {
+    "colour": "#cfc0a2",
+    "colourDark": "#8a6f4a",
+    "tintVary": 0.2,
+    "bands": 0.3,
+    "stain": 0.5,
+    "sheen": 0.5
+  }
+}

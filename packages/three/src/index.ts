@@ -5,3 +5,4 @@ export { standMany, type Many, type ManyOptions } from './many';
 export { createStage, LIGHTINGS, type Lighting, type Stage, type StageOptions, type View } from './stage';
 export { createFoot, type Foot, type FootOptions } from './foot';
 export { disposeObject, disposeMaterial } from './dispose';
+export { createColumnField, type ColumnField, type ColumnFieldOptions } from './columns';

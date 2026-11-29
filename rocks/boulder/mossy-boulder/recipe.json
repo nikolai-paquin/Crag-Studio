@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "mossy-boulder",
+  "name": "Mossy boulder",
+  "kind": "boulder",
+  "seed": 115,
+  "form": {
+    "width": 2,
+    "height": 1.4,
+    "depth": 1.7,
+    "bury": 0.2
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4,
+    "moss": 0.9,
+    "lichen": 0.4
+  }
+}

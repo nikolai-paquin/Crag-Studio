@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "slickrock-dome",
+  "name": "Slickrock dome",
+  "kind": "landform",
+  "seed": 99,
+  "form": {
+    "shape": "dome",
+    "width": 12,
+    "height": 4,
+    "depth": 9,
+    "bury": 0.6
+  },
+  "fabric": {
+    "beds": 1.2,
+    "bedVary": 0.8,
+    "dip": 6,
+    "jointA": 5,
+    "jointB": 6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.15,
+    "recess": 0.25,
+    "hollows": 0.15
+  },
+  "surface": {
+    "colour": "#c9764a",
+    "colourDark": "#8a4428",
+    "tintVary": 0.15,
+    "bands": 0.8,
+    "stain": 0.6,
+    "crossBed": 1
+  }
+}

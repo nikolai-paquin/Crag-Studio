@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "dolomite-ledges",
+  "name": "Dolomite ledges",
+  "kind": "landform",
+  "seed": 93,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 8,
+    "depth": 4,
+    "bury": 0.6,
+    "bench": 0.3
+  },
+  "fabric": {
+    "beds": 0.28,
+    "bedVary": 0.6,
+    "jointA": 1.8,
+    "jointB": 1.4
+  },
+  "break": {
+    "loss": 0.35,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.5,
+    "recess": 0.8
+  },
+  "surface": {
+    "colour": "#c2b89e",
+    "colourDark": "#84795f",
+    "tintVary": 0.3,
+    "bands": 0.3,
+    "stain": 0.5,
+    "pits": 0.2
+  }
+}

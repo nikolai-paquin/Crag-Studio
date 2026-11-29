@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "geode",
+  "name": "Geode",
+  "kind": "landform",
+  "seed": 88,
+  "form": {
+    "shape": "geode",
+    "width": 1.1,
+    "height": 1,
+    "depth": 1.1,
+    "bury": 0.05,
+    "hole": 0.25
+  },
+  "fabric": {},
+  "break": {
+    "rough": 0.3
+  },
+  "weather": {},
+  "surface": {
+    "colour": "#a58fd6",
+    "colourDark": "#4a3a70",
+    "tintVary": 0.4,
+    "bands": 0.2,
+    "stain": 0,
+    "sheen": 0.9
+  }
+}

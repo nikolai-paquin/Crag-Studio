@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "fluted-bedrock",
+  "name": "Fluted bedrock",
+  "kind": "landform",
+  "seed": 57,
+  "form": {
+    "shape": "dome",
+    "width": 8,
+    "height": 1.6,
+    "depth": 4.5,
+    "bury": 0.5
+  },
+  "fabric": {
+    "beds": 2,
+    "jointA": 4,
+    "jointB": 4
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.03
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.1,
+    "recess": 0,
+    "flutes": 1,
+    "hollows": 0.3
+  },
+  "surface": {
+    "colour": "#b9b4a8",
+    "colourDark": "#7d7a70",
+    "tintVary": 0.2,
+    "bands": 0.15,
+    "stain": 0.6,
+    "pits": 0.4,
+    "sheen": 0.5,
+    "wet": 0.3
+  }
+}

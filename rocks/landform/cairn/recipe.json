@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "cairn",
+  "name": "Cairn",
+  "kind": "landform",
+  "seed": 82,
+  "form": {
+    "shape": "cone",
+    "width": 1.7,
+    "height": 1.3,
+    "depth": 1.7,
+    "bury": 0.1
+  },
+  "fabric": {
+    "beds": 0.3
+  },
+  "break": {
+    "rough": 0.5
+  },
+  "weather": {
+    "round": 0.4
+  },
+  "surface": {
+    "colour": "#5c6470",
+    "colourDark": "#343a44",
+    "tintVary": 0.1,
+    "bands": 0.1,
+    "stain": 0.15,
+    "sheen": 0.3,
+    "lichen": 0.3
+  }
+}

@@ -108,3 +108,45 @@ describe('standMany', () => {
     many.dispose(true);
   });
 });
+
+describe('what a game wants besides the mesh', () => {
+  it('finds a collision shape and an average colour in the file', async () => {
+    const piece = (await loadRock(written.glb, { picture })).pieces[0], built = rock.pieces[0];
+    expect(piece.collision).toBeTruthy();
+    expect(piece.collision!.box.min[1]).toBeCloseTo(built.bounds.min[1], 3);
+    const corners = piece.collision!.hull.positions.length / 3;
+    expect(corners).toBeGreaterThanOrEqual(8); expect(corners).toBeLessThanOrEqual(46);
+    expect(piece.collision!.hull.indices.length % 3).toBe(0);
+    expect(Math.max(...piece.collision!.hull.indices)).toBe(corners - 1);
+    expect(piece.colour!.length).toBe(3);
+    for (const c of piece.colour!) { expect(c).toBeGreaterThan(20); expect(c).toBeLessThan(235); }
+  });
+});
+
+describe('createColumnField', () => {
+  it('stands columns in a band behind a line, in one draw call, stepped down toward the front', async () => {
+    const { createColumnField } = await import('../src/index');
+    // (a line walked east with the faces to the right, south: the band lies north of it, at negative z)
+    const field = createColumnField([[0, 0], [60, 0]], 'right', { depth: 5, width: 1, height: 8, colour: [87, 82, 76], seed: 3 });
+    expect(field.mesh).toBeInstanceOf(THREE.InstancedMesh);
+    expect(field.columns).toBeGreaterThan(250); expect(field.columns).toBeLessThan(450);
+    expect(field.triangles).toBe(field.columns * 18);
+    expect(field.mesh.geometry.getAttribute('position').count).toBe(54);
+    const m = new THREE.Matrix4(), at = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+    let frontTops = 0, backTops = 0, front = 0, back = 0;
+    for (let i = 0; i < field.columns; i++) {
+      field.mesh.getMatrixAt(i, m); m.decompose(at, q, s);
+      expect(at.z).toBeLessThanOrEqual(0.2); expect(at.z).toBeGreaterThanOrEqual(-5.2); expect(at.x).toBeGreaterThan(-6); expect(at.x).toBeLessThan(66);
+      expect(at.y).toBe(-1);
+      if (at.z > -1.5) { frontTops += s.y; front++; } else if (at.z < -3.5) { backTops += s.y; back++; }
+    }
+    expect(backTops / back).toBeGreaterThan(frontTops / front + 1);
+    // (the same again from the same seed; fewer where places are left out; on the other side with 'left')
+    expect(createColumnField([[0, 0], [60, 0]], 'right', { depth: 5, width: 1, height: 8, seed: 3 }).columns).toBe(field.columns);
+    expect(createColumnField([[0, 0], [60, 0]], 'right', { depth: 5, width: 1, skip: (x) => x > 30 }).columns).toBeLessThan(0.6 * field.columns);
+    const other = createColumnField([[0, 0], [60, 0]], 'left', { depth: 5, width: 1 });
+    other.mesh.getMatrixAt(0, m); m.decompose(at, q, s);
+    expect(at.z).toBeGreaterThanOrEqual(-0.2);
+    field.dispose();
+  });
+});

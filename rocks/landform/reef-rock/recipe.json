@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "reef-rock",
+  "name": "Reef rock",
+  "kind": "landform",
+  "seed": 108,
+  "form": {
+    "shape": "dome",
+    "width": 5,
+    "height": 1.8,
+    "depth": 4,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 2,
+    "jointA": 3,
+    "jointB": 3
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.9
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.2,
+    "recess": 0.1,
+    "hollows": 1
+  },
+  "surface": {
+    "colour": "#d8cfc0",
+    "colourDark": "#9c9080",
+    "tintVary": 0.2,
+    "bands": 0,
+    "stain": 0.2,
+    "pits": 1
+  }
+}

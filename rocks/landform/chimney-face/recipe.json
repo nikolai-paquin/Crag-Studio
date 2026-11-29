@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "chimney-face",
+  "name": "Face with a chimney",
+  "kind": "landform",
+  "seed": 10,
+  "form": {
+    "shape": "face",
+    "width": 11,
+    "height": 9,
+    "depth": 4.5,
+    "bury": 0.6,
+    "gully": 1
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.4,
+    "dip": 6,
+    "jointA": 2.2,
+    "jointB": 2.6,
+    "jointAngle": 74
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.35
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.6,
+    "recess": 0.15
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4
+  }
+}

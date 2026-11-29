@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "granite-spire",
+  "name": "Granite spire",
+  "kind": "landform",
+  "seed": 41,
+  "form": {
+    "shape": "spire",
+    "width": 5,
+    "height": 12,
+    "depth": 4.5,
+    "bury": 1.2,
+    "taper": 0.3
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.4,
+    "dip": 6,
+    "jointA": 2.2,
+    "jointB": 2.6,
+    "jointAngle": 74
+  },
+  "break": {
+    "loss": 0.4,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.6,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4
+  }
+}

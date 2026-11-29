@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "aa-lava",
+  "name": "Aa lava",
+  "kind": "landform",
+  "seed": 102,
+  "form": {
+    "shape": "cone",
+    "width": 10,
+    "height": 1.8,
+    "depth": 7,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.3
+  },
+  "break": {
+    "rough": 1
+  },
+  "weather": {
+    "round": 0
+  },
+  "surface": {
+    "colour": "#2c2826",
+    "colourDark": "#151312",
+    "tintVary": 0.3,
+    "bands": 0,
+    "stain": 0,
+    "pits": 0.9
+  }
+}

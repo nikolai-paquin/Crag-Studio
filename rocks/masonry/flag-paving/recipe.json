@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "flag-paving",
+  "name": "Flag paving",
+  "kind": "masonry",
+  "seed": 78,
+  "form": {
+    "shape": "paving",
+    "width": 4,
+    "height": 0.2,
+    "depth": 4,
+    "bury": 0.1
+  },
+  "fabric": {
+    "beds": 0.7,
+    "bedVary": 0.5,
+    "jointA": 0.9,
+    "jointVary": 0.6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.2
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.5
+  },
+  "surface": {
+    "colour": "#b89a78",
+    "colourDark": "#7a6248",
+    "tintVary": 0.4,
+    "bands": 0.25,
+    "stain": 0.1
+  }
+}

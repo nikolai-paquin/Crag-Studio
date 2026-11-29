@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "slate-shards",
+  "name": "Slate shards",
+  "kind": "boulder",
+  "seed": 25,
+  "form": {
+    "width": 0.6,
+    "height": 0.1,
+    "depth": 0.35,
+    "bury": 0.02,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.12,
+    "bedVary": 0.8,
+    "dip": 4,
+    "jointA": 0.5,
+    "jointB": 0.4,
+    "jointAngle": 58
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.1,
+    "chips": 6,
+    "chipDepth": 0.5
+  },
+  "weather": {
+    "round": 0.05,
+    "open": 0.1
+  },
+  "surface": {
+    "colour": "#5c6470",
+    "colourDark": "#343a44",
+    "tintVary": 0.1,
+    "bands": 0.1,
+    "stain": 0.15,
+    "sheen": 0.8
+  }
+}

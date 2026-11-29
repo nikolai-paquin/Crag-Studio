@@ -44,7 +44,7 @@ A cave's `kit.json` lists its ten pieces (`docs/RECIPE.md`) and gives each its `
 
 **From the studio:** the top bar's **Export** button builds every piece of the rock shown and downloads the same files the command writes: one GLB a piece, and `kit.json` for a kit. Beside it, **Game ready** shows the lighter rock (below) at a press, and Export then writes that. **From the command:** as below.
 
-**Lighter rock.** The budgets are ceilings, and a build spends them. Where a game wants fewer triangles, ask for a share: the studio's **Game ready** button (50%, or the last share chosen), its **Detail** menu (View group: 100%, 75%, 50%, 35%, 25%, 15%) or the command's `--detail 0.5`. Every level then has about that share of its usual triangles (a basalt wall at 50% is 5,700 / 1,900 / 570 / 118 where it was 11,400 / 3,800 / 1,140 / 236). The maps keep their size, so the file shrinks by less than the triangles do. At the default the rock is byte for byte what it always was.
+**Lighter rock.** The budgets are ceilings, and a build spends them. Where a game wants fewer triangles, ask for a share: the studio's **Game ready** button (50%, or the last share chosen), its **Detail** menu (View group: 100%, 75%, 50%, 35%, 25%, 15%) or the command's `--detail 0.5`. Every level then has about that share of its usual triangles (a basalt wall at 50% is 5,700 / 1,900 / 570 / 118 where it was 11,400 / 3,800 / 1,140 / 236). The maps keep their size, so the file shrinks by less than the triangles do. At the default the rock is byte for byte what it always was. The lowest level is not cut with the others: it is 40 to 250 triangles, and it is the outline seen far off.
 
 A full build takes seconds (a cliff piece up to 25 s), so a game does not build rock when it starts. It is built once, exported, and loaded:
 
@@ -67,4 +67,16 @@ cliffs.update(camera);
 `standRock()` takes a loaded rock too. It makes one object for every copy, which suits a few pieces looked at closely.
 
 The line bench (`apps/bench/line.html`, measured by `node scripts/line.mjs <folder>`) stands a hundred basalt walls this way from pre-built files and prints what each way of drawing costs.
+
+### Colliding with it
+
+Every piece's GLB carries, in its first node's `extras.crag`, a shape to collide with: `collision.box` (its box) and `collision.hull` (a closed convex mesh of about forty corners round its lowest level: `positions` and `indices`), and `colour`, the piece's average colour. `kit.json` has the same for each piece. `loadRock()` gives them back as `piece.collision` and `piece.colour`; core's `collide(piece)` makes them from a built piece. A hull is one convex body: a cave piece or an arch wants several, and has only its box and the one hull round all of it.
+
+### Standing a kit along a line
+
+For a game with its own land: `standLine(points, side, pieces, { ground, closed, vary, sink })` in `@crag/core` stands a kit's walls along a line of corners (x east, z south), faces to the side named as the line is walked, a nose at each end of an open line and a corner piece at each sharp outward bend. It returns the same list `stand()` does, for `standRock()` or, piece by piece, `standMany()`. `standCave(mouth, pieces)` does the like for a cave from one of Terrain's cave records: mouth, tunnel for as far as it reaches, end.
+
+### A column field for far cliffs
+
+`createColumnField(points, side, { depth, front, width, height, ground, colour })` in `@crag/three` is the cheap form of columnar basalt: six-sided prisms in a band behind a line, one draw call, eighteen triangles a column, stepped down toward the front, in a colour given to it (a loaded basalt piece's `colour`, so the two read as one rock from far off). It has no maps and no levels of detail; it is for distance and for the gaps between built pieces, not for standing next to. The line bench shows it (`c`) with the first pieces' hulls (`h`).
 

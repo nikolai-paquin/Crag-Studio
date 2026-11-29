@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "tide-rock",
+  "name": "Tide-line rock",
+  "kind": "boulder",
+  "seed": 64,
+  "form": {
+    "width": 2.6,
+    "height": 1.6,
+    "depth": 2.2,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.4,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.3
+  },
+  "surface": {
+    "colour": "#57524c",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 1,
+    "waterline": 0.8,
+    "salt": 0.6
+  }
+}

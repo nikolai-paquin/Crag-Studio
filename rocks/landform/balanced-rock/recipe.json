@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "balanced-rock",
+  "name": "Balanced rock",
+  "kind": "landform",
+  "seed": 28,
+  "form": {
+    "shape": "hoodoo",
+    "width": 3.4,
+    "height": 5,
+    "depth": 3,
+    "bury": 0.8,
+    "taper": 0.7
+  },
+  "fabric": {
+    "beds": 0.8,
+    "jointA": 2.5,
+    "jointB": 2.5
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0.3,
+    "recess": 0.5
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.8
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "buttress",
+  "name": "Buttress",
+  "kind": "landform",
+  "seed": 7,
+  "form": {
+    "shape": "face",
+    "width": 8,
+    "height": 9,
+    "depth": 5,
+    "bury": 0.6,
+    "curve": 1
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.4,
+    "dip": 6,
+    "jointA": 2.2,
+    "jointB": 2.6,
+    "jointAngle": 74
+  },
+  "break": {
+    "loss": 0.25,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.4,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4
+  }
+}

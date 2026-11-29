@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "boulder-jam",
+  "name": "Boulder jam",
+  "kind": "landform",
+  "seed": 30,
+  "form": {
+    "shape": "cluster",
+    "width": 7,
+    "height": 2.4,
+    "depth": 3,
+    "bury": 0.3,
+    "group": 7
+  },
+  "fabric": {
+    "beds": 1.5,
+    "jointA": 2.5,
+    "jointB": 2.5
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.2
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0.1,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.3,
+    "waterline": 0.3
+  }
+}

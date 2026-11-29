@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "packed-snow",
+  "name": "Packed snow drift",
+  "kind": "landform",
+  "seed": 111,
+  "form": {
+    "shape": "dome",
+    "width": 8,
+    "height": 1.6,
+    "depth": 5,
+    "bury": 0.3,
+    "lean": 35
+  },
+  "fabric": {
+    "beds": 0.2,
+    "bedVary": 0.9,
+    "jointA": 6,
+    "jointB": 6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.02
+  },
+  "weather": {
+    "round": 1,
+    "open": 0,
+    "recess": 0.15
+  },
+  "surface": {
+    "colour": "#f4f6f8",
+    "colourDark": "#cfd9e2",
+    "tintVary": 0.05,
+    "bands": 0,
+    "stain": 0,
+    "sheen": 0.3
+  }
+}

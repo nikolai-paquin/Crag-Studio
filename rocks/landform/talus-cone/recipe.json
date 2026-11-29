@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "talus-cone",
+  "name": "Talus cone",
+  "kind": "landform",
+  "seed": 11,
+  "form": {
+    "shape": "cone",
+    "width": 11,
+    "height": 4.5,
+    "depth": 9,
+    "bury": 0.5
+  },
+  "fabric": {
+    "beds": 0.5,
+    "jointA": 0.6,
+    "jointB": 0.7
+  },
+  "break": {
+    "rough": 0.8
+  },
+  "weather": {
+    "round": 0.1
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.5,
+    "bands": 0.25,
+    "stain": 0.2
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "couloir-headwall",
+  "name": "Couloir headwall",
+  "kind": "landform",
+  "seed": 45,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 12,
+    "depth": 5,
+    "bury": 0.6,
+    "gully": 0.9,
+    "curve": -0.4
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.4,
+    "dip": 6,
+    "jointA": 2.2,
+    "jointB": 2.6,
+    "jointAngle": 74
+  },
+  "break": {
+    "loss": 0.5,
+    "rough": 0.5
+  },
+  "weather": {
+    "round": 0.3,
+    "open": 0.7,
+    "recess": 0.2
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4,
+    "snow": 0.55
+  }
+}

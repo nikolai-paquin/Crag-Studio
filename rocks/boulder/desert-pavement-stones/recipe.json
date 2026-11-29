@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "desert-pavement-stones",
+  "name": "Desert pavement stones",
+  "kind": "boulder",
+  "seed": 58,
+  "form": {
+    "width": 0.2,
+    "height": 0.07,
+    "depth": 0.16,
+    "bury": 0.02,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.2,
+    "jointA": 0.4,
+    "jointB": 0.4
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.3,
+    "chips": 8,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#8c7460",
+    "colourDark": "#4f4136",
+    "tintVary": 0.2,
+    "bands": 0.1,
+    "stain": 0.4,
+    "pebbles": 0,
+    "varnish": 1
+  }
+}

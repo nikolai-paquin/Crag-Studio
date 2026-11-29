@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "limestone-pavement",
+  "name": "Limestone pavement",
+  "kind": "landform",
+  "seed": 17,
+  "form": {
+    "shape": "pavement",
+    "width": 10,
+    "height": 0.7,
+    "depth": 8,
+    "bury": 0.5
+  },
+  "fabric": {
+    "beds": 0.5,
+    "jointA": 1.4,
+    "jointB": 2.1,
+    "jointAngle": 72,
+    "jointVary": 0.8
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.2
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0.8,
+    "recess": 0.1,
+    "hollows": 0.3
+  },
+  "surface": {
+    "colour": "#b9b4a8",
+    "colourDark": "#7d7a70",
+    "tintVary": 0.2,
+    "bands": 0.15,
+    "stain": 0.6,
+    "pits": 0.4,
+    "lichen": 0.3
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "rock-pillar",
+  "name": "Rock pillar",
+  "kind": "landform",
+  "seed": 8,
+  "form": {
+    "shape": "stack",
+    "width": 3.2,
+    "height": 9,
+    "depth": 2.8,
+    "bury": 1,
+    "taper": 0.25
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.8,
+    "jointA": 2.4,
+    "jointB": 1.8
+  },
+  "break": {
+    "loss": 0.4,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.6,
+    "recess": 0.6
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.8
+  }
+}

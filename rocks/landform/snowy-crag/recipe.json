@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "snowy-crag",
+  "name": "Snowy crag",
+  "kind": "landform",
+  "seed": 49,
+  "form": {
+    "shape": "stack",
+    "width": 6,
+    "height": 6,
+    "depth": 5,
+    "bury": 1.2,
+    "taper": 0.5
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.4,
+    "dip": 6,
+    "jointA": 2.2,
+    "jointB": 2.6,
+    "jointAngle": 74
+  },
+  "break": {
+    "loss": 0.6,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.6,
+    "recess": 0.4
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4,
+    "snow": 0.8
+  }
+}

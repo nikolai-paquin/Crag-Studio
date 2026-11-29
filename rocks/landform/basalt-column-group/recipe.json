@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "basalt-column-group",
+  "name": "Basalt column group",
+  "kind": "landform",
+  "seed": 32,
+  "form": {
+    "shape": "column",
+    "width": 2.8,
+    "height": 4.4,
+    "depth": 2.8,
+    "bury": 0.4,
+    "group": 4
+  },
+  "fabric": {
+    "beds": 0.8
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05
+  },
+  "weather": {
+    "round": 0.2,
+    "open": 0.3,
+    "recess": 0
+  },
+  "surface": {
+    "colour": "#57524c",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.05,
+    "lichen": 0.4
+  }
+}

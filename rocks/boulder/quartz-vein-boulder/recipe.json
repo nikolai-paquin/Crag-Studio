@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "quartz-vein-boulder",
+  "name": "Quartz-vein boulder",
+  "kind": "boulder",
+  "seed": 86,
+  "form": {
+    "width": 1.8,
+    "height": 1.3,
+    "depth": 1.5,
+    "bury": 0.15
+  },
+  "fabric": {
+    "beds": 1,
+    "jointA": 1.6,
+    "jointB": 1.8
+  },
+  "break": {
+    "loss": 0.1,
+    "rough": 0.4,
+    "chips": 12,
+    "chipDepth": 0.5
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.2
+  },
+  "surface": {
+    "colour": "#6f7376",
+    "colourDark": "#3d4144",
+    "tintVary": 0.15,
+    "bands": 0.7,
+    "stain": 0.2,
+    "sheen": 0.6,
+    "fold": 0.5,
+    "veins": 0.9,
+    "veinColour": "#f2efe8"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "basalt-column-lengths",
+  "name": "Basalt column lengths",
+  "kind": "landform",
+  "seed": 33,
+  "form": {
+    "shape": "column-length",
+    "width": 1.4,
+    "height": 0.7,
+    "depth": 0.7,
+    "bury": 0.05,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.8
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05
+  },
+  "weather": {
+    "round": 0.25,
+    "open": 0.2,
+    "recess": 0
+  },
+  "surface": {
+    "colour": "#57524c",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.05
+  }
+}

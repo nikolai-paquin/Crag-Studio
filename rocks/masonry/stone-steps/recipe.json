@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "stone-steps",
+  "name": "Stone steps",
+  "kind": "masonry",
+  "seed": 77,
+  "form": {
+    "shape": "steps",
+    "width": 2.4,
+    "height": 1.6,
+    "depth": 2.8,
+    "bury": 0.3
+  },
+  "fabric": {
+    "beds": 0.2,
+    "bedVary": 0,
+    "jointA": 0.9,
+    "jointVary": 0.4
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.25
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.4
+  },
+  "surface": {
+    "colour": "#b89a78",
+    "colourDark": "#7a6248",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.2
+  }
+}

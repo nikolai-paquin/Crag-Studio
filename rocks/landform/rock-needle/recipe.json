@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "rock-needle",
+  "name": "Rock needle",
+  "kind": "landform",
+  "seed": 42,
+  "form": {
+    "shape": "spire",
+    "width": 2.6,
+    "height": 10,
+    "depth": 2.4,
+    "bury": 1,
+    "taper": 0.5,
+    "lean": 4
+  },
+  "fabric": {
+    "beds": 1.8,
+    "bedVary": 0.4,
+    "dip": 6,
+    "jointA": 2.2,
+    "jointB": 2.6,
+    "jointAngle": 74
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.35
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.5,
+    "recess": 0.1
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4
+  }
+}

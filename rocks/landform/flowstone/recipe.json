@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "flowstone",
+  "name": "Flowstone",
+  "kind": "landform",
+  "seed": 36,
+  "form": {
+    "shape": "flowstone",
+    "width": 3,
+    "height": 2.6,
+    "depth": 1.5,
+    "bury": 0.3
+  },
+  "fabric": {},
+  "break": {
+    "rough": 0.6
+  },
+  "weather": {},
+  "surface": {
+    "colour": "#cfc0a2",
+    "colourDark": "#8a6f4a",
+    "tintVary": 0.2,
+    "bands": 0.3,
+    "stain": 0.5,
+    "sheen": 0.5
+  }
+}

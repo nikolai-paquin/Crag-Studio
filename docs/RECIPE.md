@@ -131,6 +131,42 @@ The surface fields are as for other rock.
 | `lichen` | 0 to 1 (0) | How much lichen grows on the rock: ragged streaks of dull yellow-green and pale grey, drawn out down the rock. |
 | `pits` | 0 to 1 (0) | How pitted the surface is with small hollows, in patches, as limestone and bubbly basalt are. |
 
+## Landforms: rock in a shape of its own
+
+`kind: "landform"` (`packages/core/src/shape.ts`). The other kinds start from blocks and ask which are left; a landform starts from a shape and cuts the rock's fabric into it: beds as ledges (`weather.recess`), two sets of joints as steps and clefts (`fabric.jointA`, `jointB`, `weather.open`), blocks fallen out (`break.loss`), broken faces (`break.rough`). Everything is carved inward, so the shape's outline is the furthest the rock reaches. `form.shape` picks the shape:
+
+| Shape | What it is | Fields of its own |
+|---|---|---|
+| `stack` | A pillar left standing: a sea stack, a buttress, a crag, a standing stone | `taper`, `lean`, `undercut` (the notch at its foot) |
+| `spire` | A needle; with `group`, up to seven pinnacles on one foot | `taper`, `lean`, `group` |
+| `fin` | A wall of rock on edge: a hogback, a ridge, a tilted slab | `lean`, `taper` |
+| `ledge` | One hard bed standing out of a slope, its top running back into the ground | `undercut` |
+| `dome` | A rounded mass: a whaleback, slickrock, a lava flow's surface | `lean` (one side steeper) |
+| `pavement` | A flat bed of bare rock cut by its joints into clints, with deep clefts between | `weather.open`, `hollows` |
+| `arch` | A fin with an opening through it | `hole` |
+| `hoodoo` | A pillar under a cap; with a large `taper`, a balanced rock | `taper` |
+| `cone` | A heap fallen from a cliff | |
+| `face` | A length of cliff with what the cliff kits cannot do | `overhang`, `undercut`, `bench`, `gully`, `curve` |
+| `cluster` | Up to twelve stones lying together; with `taper`, piled | `group`, `taper` |
+| `split` | A boulder split in two | `hole` (the gap) |
+| `column`, `column-length` | A basalt column standing (with `group`, several side by side), or a fallen length lying | `group` |
+| `flowstone`, `curtain`, `terrace` | Grown stone: a cascade against a wall, a hanging sheet, rimmed pools | `group` (the pools) |
+| `crystals`, `geode` | A cluster of six-sided crystals; a hollow stone lined with them, broken open | `group`, `hole` |
+
+`weather.hollows` eats rounded hollows into any of them; `weather.flutes` runs grooves down them. A landform is budgeted by its largest dimension as a boulder is (under 1 m a stone, under 4 m a boulder, to 12 m a block, over that a cliff piece). The gate's floor for flat faces is not applied to landforms.
+
+## Worked stone
+
+`kind: "masonry"` (`packages/core/src/masonry.ts`): stones laid in courses, each course breaking joint with the one below. `fabric.beds` is a course's height, `fabric.jointA` a stone's length, `form.depth` the wall's thickness; `weather.open` at 1 is a dry wall's deep joint, `break.loss` takes stones out of the face. `form.shape` `kit` gives six pieces of one wall from one recipe (`wall`, `corner`, `tower`, `battlement`, `slit`, `gate`); the others are single pieces (`ruin`, `steps`, `paving`, `bridge`, `plinth`, or any one of the kit's).
+
+## Sets of stones
+
+A boulder or a landform with `form.variants` of 2 to 4 gives that many different stones of the one recipe (`a`, `b`, `c`, `d`), each from a seed of its own: a set to scatter by the thousand. Each is held to the budgets by itself.
+
+## Covers, veins and what the rock is made of
+
+All in `surface`, all 0 (none) to 1, on any kind: `moss`, `snow`, `wet`, `varnish` (desert varnish), `salt`, `soot`, and `waterline` (metres above the ground line: dark below, a pale rim at it). `veins` with `veinColour`, and `ore` to make them shine. `pebbles` (conglomerate), `fold` (gneiss), `crossBed` (dune sandstone), `ropes` (pahoehoe), `flint` (chalk).
+
 ## A kit
 
 A cliff recipe with `variants` above 1 gives several pieces, all cut from one rock (the same beds, at the same heights, in the same colours):

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "bridge-arch",
+  "name": "Bridge arch",
+  "kind": "masonry",
+  "seed": 80,
+  "form": {
+    "shape": "bridge",
+    "width": 10,
+    "height": 4.6,
+    "depth": 3.2,
+    "bury": 0.6
+  },
+  "fabric": {
+    "beds": 0.4,
+    "bedVary": 0.2,
+    "jointA": 0.85,
+    "jointVary": 0.4
+  },
+  "break": {
+    "loss": 0.03,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.5
+  },
+  "surface": {
+    "colour": "#b9b4a8",
+    "colourDark": "#7d7a70",
+    "tintVary": 0.2,
+    "bands": 0.15,
+    "stain": 0.6,
+    "pits": 0.4,
+    "moss": 0.3,
+    "waterline": 0.5
+  }
+}

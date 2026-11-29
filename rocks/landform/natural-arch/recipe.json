@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "natural-arch",
+  "name": "Natural arch",
+  "kind": "landform",
+  "seed": 9,
+  "form": {
+    "shape": "arch",
+    "width": 12,
+    "height": 7.5,
+    "depth": 3.2,
+    "bury": 0.8,
+    "hole": 0.55,
+    "taper": 0.2
+  },
+  "fabric": {
+    "beds": 1.6,
+    "bedVary": 0.6,
+    "jointA": 3,
+    "jointB": 2.4
+  },
+  "break": {
+    "loss": 0.15,
+    "rough": 0.35
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.4,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.8,
+    "varnish": 0.3
+  }
+}

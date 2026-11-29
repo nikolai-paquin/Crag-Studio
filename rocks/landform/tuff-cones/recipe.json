@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "tuff-cones",
+  "name": "Tuff cones",
+  "kind": "landform",
+  "seed": 98,
+  "form": {
+    "shape": "spire",
+    "width": 8,
+    "height": 7,
+    "depth": 6,
+    "bury": 1,
+    "group": 3,
+    "taper": 0
+  },
+  "fabric": {
+    "beds": 0.8,
+    "bedVary": 0.5,
+    "jointA": 3,
+    "jointB": 3
+  },
+  "break": {
+    "loss": 0.05,
+    "rough": 0.15
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.2,
+    "recess": 0.3,
+    "hollows": 0.5
+  },
+  "surface": {
+    "colour": "#cdbf9f",
+    "colourDark": "#927f62",
+    "tintVary": 0.2,
+    "bands": 0.2,
+    "stain": 0.5,
+    "pits": 0.3
+  }
+}

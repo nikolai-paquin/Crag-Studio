@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "sea-cave",
+  "name": "Sea cave",
+  "kind": "cave",
+  "seed": 35,
+  "form": {
+    "width": 5,
+    "height": 4,
+    "depth": 8,
+    "bury": 0.8
+  },
+  "fabric": {
+    "beds": 0.7
+  },
+  "break": {
+    "rough": 0.4
+  },
+  "weather": {
+    "recess": 0.6,
+    "solution": 0.2
+  },
+  "surface": {
+    "colour": "#57524c",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.05,
+    "wet": 0.6,
+    "waterline": 0.5,
+    "salt": 0.3
+  }
+}

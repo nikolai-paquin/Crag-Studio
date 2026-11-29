@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "rock-shelter",
+  "name": "Rock shelter",
+  "kind": "landform",
+  "seed": 38,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 6,
+    "depth": 6,
+    "bury": 0.6,
+    "undercut": 0.85,
+    "overhang": 0.35
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.8,
+    "jointA": 2.4,
+    "jointB": 1.8
+  },
+  "break": {
+    "loss": 0.2,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.7,
+    "open": 0.5,
+    "recess": 0.5,
+    "hollows": 0.3
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 0.8,
+    "soot": 0.25
+  }
+}

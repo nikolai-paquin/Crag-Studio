@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "river-cobbles",
+  "name": "River cobbles",
+  "kind": "boulder",
+  "seed": 24,
+  "form": {
+    "width": 0.3,
+    "height": 0.16,
+    "depth": 0.24,
+    "bury": 0.03,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.3,
+    "jointA": 0.6,
+    "jointB": 0.6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05,
+    "chips": 6,
+    "chipDepth": 0.3
+  },
+  "weather": {
+    "round": 1,
+    "open": 0,
+    "corestone": 1
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.5,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4,
+    "sheen": 0.4
+  }
+}

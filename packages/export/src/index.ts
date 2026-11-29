@@ -2,4 +2,4 @@
 export { exportGLB, readGLB, type ExportOptions, type ExportResult } from './glb';
 export { encodeJPEG } from './jpeg';
 export { encodePNG } from './png';
-export { kitEntry, kitFile } from './kit';
+export { gameFacts, kitEntry, kitFile } from './kit';

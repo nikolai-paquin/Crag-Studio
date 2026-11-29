@@ -12,6 +12,7 @@ import type { Level, Maps, Recipe, Rock } from '@crag/core';
 import { encodeJPEG } from './jpeg';
 import { encodePNG, rgbaToRgb } from './png';
 
+import { gameFacts } from './kit';
 export interface ExportOptions {
   /** Which levels to write, by number (default all the rock has). */
   levels?: number[];
@@ -89,6 +90,9 @@ export async function exportGLB(rock: Rock, recipe: Recipe | null, options: Expo
     }
     (root.children as number[]).push(ids[0]);
     if (ids.length > 1) Object.assign(nodes[ids[0]], { extensions: { MSFT_lod: { ids: ids.slice(1) } }, extras: { MSFT_screencoverage: want.map((i) => COVERAGE[i]) } });
+    // (what a game wants besides the mesh: a shape to collide with and the piece's average colour; see kit.ts)
+    const first = nodes[ids[0]] as { extras?: Record<string, unknown> };
+    first.extras = { ...(first.extras ?? {}), crag: { ...gameFacts(piece), ...(piece.ports ? { ports: piece.ports } : {}) } };
   }
   const json = {
     asset: { version: '2.0', generator: 'crag' },

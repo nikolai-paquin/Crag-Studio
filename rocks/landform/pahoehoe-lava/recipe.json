@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "pahoehoe-lava",
+  "name": "Pahoehoe lava",
+  "kind": "landform",
+  "seed": 103,
+  "form": {
+    "shape": "dome",
+    "width": 10,
+    "height": 1.1,
+    "depth": 7,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 3,
+    "jointA": 5,
+    "jointB": 5
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.02
+  },
+  "weather": {
+    "round": 1,
+    "open": 0.2,
+    "recess": 0
+  },
+  "surface": {
+    "colour": "#34302d",
+    "colourDark": "#181615",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0,
+    "sheen": 0.5,
+    "ropes": 1
+  }
+}

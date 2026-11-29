@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "shale-bank",
+  "name": "Shale bank",
+  "kind": "landform",
+  "seed": 94,
+  "form": {
+    "shape": "face",
+    "width": 10,
+    "height": 4,
+    "depth": 4,
+    "bury": 0.5,
+    "undercut": 0.2
+  },
+  "fabric": {
+    "beds": 0.05,
+    "bedVary": 0.9,
+    "jointA": 0.6,
+    "jointB": 0.8
+  },
+  "break": {
+    "loss": 0.8,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.2,
+    "open": 0.6,
+    "recess": 1
+  },
+  "surface": {
+    "colour": "#5d564e",
+    "colourDark": "#38332e",
+    "tintVary": 0.3,
+    "bands": 0.5,
+    "stain": 0.3
+  }
+}

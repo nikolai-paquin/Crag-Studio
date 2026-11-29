@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "waterfall-step",
+  "name": "Waterfall step",
+  "kind": "landform",
+  "seed": 53,
+  "form": {
+    "shape": "face",
+    "width": 10,
+    "height": 4,
+    "depth": 5,
+    "bury": 0.8,
+    "bench": 0.5,
+    "undercut": 0.4
+  },
+  "fabric": {
+    "beds": 0.7,
+    "jointA": 0.8,
+    "jointB": 0.9,
+    "jointAngle": 62
+  },
+  "break": {
+    "loss": 0.2,
+    "rough": 0.15
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.4,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#57524c",
+    "colourDark": "#2f2c2a",
+    "tintVary": 0.15,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.05,
+    "wet": 1,
+    "moss": 0.5
+  }
+}

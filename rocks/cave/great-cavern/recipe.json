@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "great-cavern",
+  "name": "Great cavern",
+  "kind": "cave",
+  "seed": 34,
+  "form": {
+    "width": 9,
+    "height": 7,
+    "depth": 11,
+    "bury": 1
+  },
+  "fabric": {
+    "beds": 1.4
+  },
+  "break": {
+    "rough": 0.35
+  },
+  "weather": {
+    "recess": 0.5,
+    "solution": 0.7
+  },
+  "surface": {
+    "colour": "#b9b4a8",
+    "colourDark": "#7d7a70",
+    "tintVary": 0.2,
+    "bands": 0.15,
+    "stain": 0.6,
+    "pits": 0.4
+  }
+}

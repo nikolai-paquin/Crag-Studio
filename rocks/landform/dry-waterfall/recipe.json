@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "dry-waterfall",
+  "name": "Dry waterfall",
+  "kind": "landform",
+  "seed": 12,
+  "form": {
+    "shape": "face",
+    "width": 11,
+    "height": 8,
+    "depth": 4.5,
+    "bury": 0.6,
+    "gully": 0.7,
+    "undercut": 0.4
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.8,
+    "jointA": 2.4,
+    "jointB": 1.8
+  },
+  "break": {
+    "loss": 0.15,
+    "rough": 0.25
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0.4,
+    "recess": 0.3,
+    "flutes": 0.3
+  },
+  "surface": {
+    "colour": "#a8563a",
+    "colourDark": "#5a2e22",
+    "tintVary": 0.2,
+    "bands": 0.25,
+    "stain": 1,
+    "varnish": 0.8
+  }
+}

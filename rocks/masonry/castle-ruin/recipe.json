@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "castle-ruin",
+  "name": "Castle ruin",
+  "kind": "masonry",
+  "seed": 75,
+  "form": {
+    "shape": "ruin",
+    "width": 7,
+    "height": 4.5,
+    "depth": 1.4,
+    "bury": 0.4
+  },
+  "fabric": {
+    "beds": 0.34,
+    "bedVary": 0.3,
+    "jointA": 0.7,
+    "jointVary": 0.5
+  },
+  "break": {
+    "loss": 0.3,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.5,
+    "open": 0.7
+  },
+  "surface": {
+    "colour": "#b3a890",
+    "colourDark": "#7a705e",
+    "tintVary": 0.35,
+    "bands": 0.1,
+    "stain": 0.3,
+    "sheen": 0.3,
+    "lichen": 0.5,
+    "moss": 0.4
+  }
+}

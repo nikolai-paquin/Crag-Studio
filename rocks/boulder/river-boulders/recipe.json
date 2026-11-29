@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "river-boulders",
+  "name": "River boulders",
+  "kind": "boulder",
+  "seed": 23,
+  "form": {
+    "width": 1.5,
+    "height": 0.9,
+    "depth": 1.2,
+    "bury": 0.2,
+    "variants": 3
+  },
+  "fabric": {
+    "beds": 1,
+    "jointA": 2,
+    "jointB": 2
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05,
+    "chips": 8,
+    "chipDepth": 0.3
+  },
+  "weather": {
+    "round": 1,
+    "open": 0,
+    "corestone": 1
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4,
+    "waterline": 0.25,
+    "sheen": 0.3
+  }
+}

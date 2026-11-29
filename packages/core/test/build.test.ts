@@ -228,8 +228,10 @@ describe('detail', () => {
   it('spends a share of each level\'s triangle budget when asked: lighter levels, still closed, the maps as large', () => {
     const fullRock = build(boulder), half = build(boulder, { detail: 0.5 }), quarter = build(boulder, { detail: 0.25 });
     const count = (r: typeof fullRock) => r.pieces[0].levels.map((l) => l.triangles), budget = BUDGET[fullRock.size].triangles;
-    count(half).forEach((t, i) => { expect(t).toBeLessThanOrEqual(0.5 * budget[i]); expect(t).toBeGreaterThan(0.3 * budget[i]); });
-    count(quarter).forEach((t, i) => { expect(t).toBeLessThanOrEqual(0.25 * budget[i]); expect(t).toBeLessThan(count(half)[i]); });
+    count(half).slice(0, 3).forEach((t, i) => { expect(t).toBeLessThanOrEqual(0.5 * budget[i]); expect(t).toBeGreaterThan(0.3 * budget[i]); });
+    count(quarter).slice(0, 3).forEach((t, i) => { expect(t).toBeLessThanOrEqual(0.25 * budget[i]); expect(t).toBeLessThan(count(half)[i]); });
+    // (the lowest level is kept whole: the same count as the full rock's, and never more than the level above it)
+    for (const r of [half, quarter]) { expect(count(r)[3]).toBe(count(fullRock)[3]); expect(count(r)[3]).toBeLessThanOrEqual(count(r)[2]); }
     for (const r of [half, quarter]) r.pieces[0].levels.forEach((l, i) => { expect(closed(l).ok, `level ${i}`).toBe(true); expect(l.maps!.size).toBe(fullRock.pieces[0].levels[i].maps!.size); });
     // (asked for all of it, or for nothing in particular, the rock is the same bytes as ever)
     expect(fingerprint(build(boulder, { detail: 1 }))).toBe(fingerprint(fullRock));

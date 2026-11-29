@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "gravel-stones",
+  "name": "Gravel stones",
+  "kind": "boulder",
+  "seed": 22,
+  "form": {
+    "width": 0.14,
+    "height": 0.09,
+    "depth": 0.12,
+    "bury": 0.02,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.09,
+    "jointA": 0.3,
+    "jointB": 0.3
+  },
+  "break": {
+    "rough": 0.2,
+    "chips": 10,
+    "chipDepth": 0.4
+  },
+  "weather": {
+    "round": 0.9,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#d9d2c4",
+    "colourDark": "#9a8f80",
+    "tintVary": 0.5,
+    "bands": 0.1,
+    "stain": 0.3,
+    "sheen": 0.3
+  }
+}

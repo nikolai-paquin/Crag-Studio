@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "obsidian-block",
+  "name": "Obsidian block",
+  "kind": "boulder",
+  "seed": 104,
+  "form": {
+    "width": 1.2,
+    "height": 0.9,
+    "depth": 1,
+    "bury": 0.1
+  },
+  "fabric": {
+    "beds": 1.2,
+    "jointA": 1.6,
+    "jointB": 1.6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.9,
+    "chips": 20,
+    "chipDepth": 0.8
+  },
+  "weather": {
+    "round": 0,
+    "open": 0
+  },
+  "surface": {
+    "colour": "#1b1c20",
+    "colourDark": "#08080a",
+    "tintVary": 0.05,
+    "bands": 0.15,
+    "stain": 0,
+    "sheen": 1
+  }
+}

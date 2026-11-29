@@ -9,9 +9,10 @@
 //
 // Address (line.html): ?mode=objects|instanced which to show (default instanced), &copies= how many (default 100),
 // &walk=0 to stand still, &shot to hold still, measure both ways and set window.__ready. Keys: 1 objects,
-// 2 instanced, space to stop or start walking, b to measure again. Scripts drive it through window.cragLine.
+// 2 instanced, space to stop or start walking, b to measure again, c a column field behind the line (the cheap far
+// form, in the built rock's average colour), h the first pieces' collision hulls. Scripts drive it through window.cragLine.
 import * as THREE from 'three';
-import { loadRock, standMany, standRock, type LoadedRock, type Many, type Place } from '@crag/three';
+import { createColumnField, loadRock, standMany, standRock, type ColumnField, type LoadedRock, type Many, type Place } from '@crag/three';
 import wallA from '../../../out/basalt-kit/basalt-kit-wall-a.glb?url';
 import wallB from '../../../out/basalt-kit/basalt-kit-wall-b.glb?url';
 
@@ -69,6 +70,30 @@ async function main() {
     else { many = rocks.map((r, i) => standMany(r, places[i])); scene.add(...many.map((m) => m.group)); }
   };
 
+  // The column field: the cheap form of the same rock, standing in a band behind the built pieces for the line's
+  // whole length, in the average colour the exporter wrote into the pieces' files. And the collision hulls of the
+  // first few pieces, drawn as wire.
+  let field: ColumnField | null = null, hulls: THREE.Group | null = null;
+  const columns = (on: boolean) => {
+    if (field) { field.dispose(); field = null; }
+    if (on) { field = createColumnField([[-length / 2 - 5, 0], [length / 2 + 5, 0]], 'right', { front: 2.2, depth: 7, height: 9.5, width: 0.9, colour: rocks[0].pieces[0].colour, seed: 5 }); scene.add(field.mesh); }
+  };
+  const wires = (on: boolean) => {
+    if (hulls) { scene.remove(hulls); hulls.traverse((o) => { const m = o as THREE.LineSegments; m.geometry?.dispose(); }); hulls = null; }
+    if (!on) return;
+    hulls = new THREE.Group();
+    for (let i = 0; i < Math.min(copies, 12); i++) {
+      const c = rocks[i % 2].pieces[0].collision, at = places[i % 2][Math.floor(i / 2)];
+      if (!c || !at) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(c.hull.positions, 3)); g.setIndex(new THREE.BufferAttribute(c.hull.indices, 1));
+      const wire = new THREE.LineSegments(new THREE.WireframeGeometry(g), new THREE.LineBasicMaterial({ color: '#ffd24a' }));
+      wire.position.set(at.x, at.y, at.z);
+      hulls.add(wire); g.dispose();
+    }
+    scene.add(hulls);
+  };
+
   // The eye: at walking height in front of the line, looking along it, so pieces are seen from 15 m to its far end.
   let along = -length / 2 + 40, walking = !shot && params.get('walk') !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const place = () => {
@@ -96,7 +121,7 @@ async function main() {
     const row = (r: (typeof results)[number]) => `<tr><td>${r.mode === 'objects' ? 'One object a copy (standRock)' : 'Instanced (standMany)'}</td><td><b>${r.calls}</b></td><td>${r.triangles.toLocaleString()}</td><td><b>${r.ms.toFixed(2)} ms</b></td><td>${r.levels ? r.levels.join(' / ') : ''}</td></tr>`;
     note.innerHTML = `<b>${copies}</b> basalt wall pieces along ${Math.round(length)} m, from pre-built files: ${megabytes.toFixed(1)} MB read and made ready in <b>${Math.round(loadMs)} ms</b> (${Math.round(fetched - started)} ms of it fetching); nothing built. Each piece is ${triangles.join(' / ')} triangles at its four levels.`
       + `<table><tr><th>Drawn as</th><th>Draw calls</th><th>Triangles</th><th>Frame</th><th>Copies at each level</th></tr>${results.map(row).join('')}</table>`
-      + `Showing <b>${mode}</b>. <kbd>1</kbd> objects, <kbd>2</kbd> instanced, <kbd>space</kbd> ${walking ? 'stop' : 'walk'}, <kbd>b</kbd> measure again. Draw calls and triangles count the shadow pass too.`;
+      + `Showing <b>${mode}</b>. <kbd>1</kbd> objects, <kbd>2</kbd> instanced, <kbd>space</kbd> ${walking ? 'stop' : 'walk'}, <kbd>b</kbd> measure again, <kbd>c</kbd> column field${field ? ` (${field.columns.toLocaleString()} columns, ${field.triangles.toLocaleString()} triangles, one draw call)` : ''}, <kbd>h</kbd> collision hulls. Draw calls and triangles count the shadow pass too.`;
   };
   const bench = () => { const keep = mode; results = [measure('objects'), measure('instanced')]; show(keep); report(); return results; };
 
@@ -106,6 +131,7 @@ async function main() {
   bench();
   addEventListener('keydown', (e) => {
     if (e.key === '1') { show('objects'); report(); } else if (e.key === '2') { show('instanced'); report(); }
+    else if (e.key === 'c') { columns(!field); report(); } else if (e.key === 'h') wires(!hulls);
     else if (e.key === ' ') { walking = !walking; report(); e.preventDefault(); } else if (e.key === 'b') bench();
   });
   let last = performance.now();
@@ -117,7 +143,10 @@ async function main() {
     requestAnimationFrame(tick);
   };
   frame();
-  (window as unknown as Record<string, unknown>).cragLine = { bench, results: () => results, show: (m: Mode) => { show(m); report(); }, screenshot: () => { frame(); return canvas.toDataURL('image/png'); }, at: (x: number) => { along = x; frame(); }, loadMs: () => loadMs };
+  (window as unknown as Record<string, unknown>).cragLine = { bench, results: () => results, show: (m: Mode) => { show(m); report(); }, screenshot: () => { frame(); return canvas.toDataURL('image/png'); }, at: (x: number) => { along = x; frame(); }, loadMs: () => loadMs,
+    columns: (on: boolean) => { columns(on); frame(); return field ? { columns: field.columns, triangles: field.triangles } : null; }, hulls: (on: boolean) => { wires(on); frame(); } };
+  if (params.has('columns')) columns(true);
+  if (params.has('hulls')) wires(true);
   (window as unknown as { __ready: boolean }).__ready = true;
   if (!shot) requestAnimationFrame(tick);
 }

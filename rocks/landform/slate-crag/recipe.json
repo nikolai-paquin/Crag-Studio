@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "slate-crag",
+  "name": "Slate crag",
+  "kind": "landform",
+  "seed": 13,
+  "form": {
+    "shape": "stack",
+    "width": 6,
+    "height": 5,
+    "depth": 4,
+    "bury": 1.2,
+    "taper": 0.45,
+    "lean": 8
+  },
+  "fabric": {
+    "beds": 0.12,
+    "bedVary": 0.9,
+    "dip": 70,
+    "strike": 25,
+    "jointA": 1.4,
+    "jointB": 1.8
+  },
+  "break": {
+    "loss": 0.35,
+    "rough": 0.2
+  },
+  "weather": {
+    "round": 0.2,
+    "open": 0.6,
+    "recess": 0.7
+  },
+  "surface": {
+    "colour": "#5c6470",
+    "colourDark": "#343a44",
+    "tintVary": 0.1,
+    "bands": 0.1,
+    "stain": 0.15,
+    "sheen": 0.8
+  }
+}

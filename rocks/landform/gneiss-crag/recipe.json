@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "gneiss-crag",
+  "name": "Gneiss crag",
+  "kind": "landform",
+  "seed": 101,
+  "form": {
+    "shape": "stack",
+    "width": 6,
+    "height": 5,
+    "depth": 5,
+    "bury": 1.2,
+    "taper": 0.5
+  },
+  "fabric": {
+    "beds": 0.9,
+    "bedVary": 0.6,
+    "dip": 35,
+    "jointA": 2.2,
+    "jointB": 2.6
+  },
+  "break": {
+    "loss": 0.4,
+    "rough": 0.4
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.5,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#9a9895",
+    "colourDark": "#474543",
+    "tintVary": 0.1,
+    "bands": 1,
+    "stain": 0.2,
+    "fold": 1,
+    "speckle": 0.2
+  }
+}

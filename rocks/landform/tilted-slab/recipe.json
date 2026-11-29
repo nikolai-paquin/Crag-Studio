@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "tilted-slab",
+  "name": "Tilted slab",
+  "kind": "landform",
+  "seed": 16,
+  "form": {
+    "shape": "fin",
+    "width": 8,
+    "height": 3.2,
+    "depth": 2.6,
+    "bury": 0.8,
+    "lean": 48,
+    "taper": 0.2
+  },
+  "fabric": {
+    "beds": 0.5,
+    "dip": 42,
+    "strike": 0,
+    "jointA": 2.6,
+    "jointB": 2.2
+  },
+  "break": {
+    "loss": 0.15,
+    "rough": 0.3
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.4,
+    "recess": 0.3
+  },
+  "surface": {
+    "colour": "#a89c94",
+    "colourDark": "#6f635d",
+    "tintVary": 0.1,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.4
+  }
+}

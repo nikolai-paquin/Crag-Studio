@@ -12,11 +12,14 @@ import { closed } from './check';
 import { createColumns } from './columns';
 import { createCave, type Port } from './cave';
 import { createDripstone } from './dripstone';
+import { createMasonry } from './masonry';
+import { createShape } from './shape';
 import { blockAt, createField, createGrain, createMass, maxRecess, maxRound, reachOf, roughReach, type Field, type HeldField } from './mass';
 import { createRandom } from './random';
 import { BUDGET, kitOf, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
 import { simplify } from './simplify';
-import { createShade, toSrgb8, type About } from './surface';
+import { vnoise } from './noise';
+import { createShade, pebbleAt, toSrgb8, type About } from './surface';
 import { unwrap, type Unwrapped } from './unwrap';
 
 export interface Level extends Unwrapped {
@@ -49,7 +52,7 @@ export interface BuildOptions {
   /** Which piece of the recipe's kit to build, by name (see kitOf()); the first if not given. */
   piece?: string;
   /** How much of each level's triangle budget to spend, 0.05 to 1 (default 1): 0.5 gives levels of about half the
-   * triangles. The maps are baked at the same size whatever this is. For a game that wants lighter rock than the
+   * triangles, all but the lowest, which is kept whole (it is small, and it is the far outline). The maps are baked at the same size whatever this is. For a game that wants lighter rock than the
    * budgets allow; a recipe's bytes at the default are not changed by it. */
   detail?: number;
 }
@@ -70,12 +73,14 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   // Most rock is a mass of blocks; columnar rock (basalt) has a body of its own. Either way what follows needs the
   // same of it: where it lies, the field the mesh is cut from, the finer field and the grain the maps are baked
   // from, and what the colour needs to know.
-  const fabricSeed = rng.fork('fabric').next(), columnar = (r.fabric.columns ?? 0) > 0;
+  // (one of a set of stones has a seed of its own, made from the recipe's and its place in the set)
+  const firstSeed = rng.fork('fabric').next(), fabricSeed = which.set ? (firstSeed ^ Math.imul(which.set, 0x9e3779b1)) >>> 0 : firstSeed, columnar = (r.fabric.columns ?? 0) > 0;
   // (and a cave is a body of its own again: rock round a hollow, seen from within)
   type Face = Parameters<typeof createMass>[2];
   const cave = r.kind === 'cave' ? createCave(r, fabricSeed, which) : null, drip = r.kind === 'dripstone' ? createDripstone(r, fabricSeed, which) : null;
-  const columns = !cave && !drip && columnar ? createColumns(r, fabricSeed, which as Face) : null, mass = cave || drip || columns ? null : createMass(r, fabricSeed, which as Face);
-  const body = (cave ?? drip ?? columns ?? mass)!;
+  const land = r.kind === 'landform' ? createShape(r, fabricSeed) : null, works = r.kind === 'masonry' ? createMasonry(r, fabricSeed, which) : null;
+  const columns = !cave && !drip && !land && !works && columnar ? createColumns(r, fabricSeed, which as Face) : null, mass = cave || drip || columns || land || works ? null : createMass(r, fabricSeed, which as Face);
+  const body = (cave ?? drip ?? land ?? works ?? columns ?? mass)!;
   // (everything below works in the piece's own space, its middle at x = 0: the rock is read at its place along the formation)
   const at = body.shift, size = sizeClass(r), min = [body.bounds.min[0] - at, body.bounds.min[1], body.bounds.min[2]], max = [body.bounds.max[0] - at, body.bounds.max[1], body.bounds.max[2]];
   const moved = (f: HeldField): HeldField => { if (!at) return f; const g = ((x: number, y: number, z: number) => f(x + at, y, z)) as HeldField; g.hold = (x, y, z) => f.hold(x + at, y, z); g.release = () => f.release(); return g; };
@@ -83,7 +88,22 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
   const h = span / (full ? GRID[size] : size === 'cliff' ? 48 : 40);
   const rough = r.break.rough, solution = r.weather.solution ?? 0;
   let coarse: HeldField, fine: HeldField, reach: number, pad: number, about: About, planes: number[][];
-  if (drip) {
+  if (land) {
+    // (a landform: its beds and joints are its own, and so are any flat sides its shape has)
+    reach = land.reach;
+    coarse = land.field({ fine: false });
+    fine = land.field({ fine: true });
+    pad = 2 * h;
+    about = { seed: land.seed, bedN: land.bedN, along: land.along, block: land.block };
+    planes = [[...land.bedN], [land.along[0], 0, land.along[2]], ...land.sides.map((s) => [...s])];
+  } else if (works) {
+    reach = works.reach;
+    coarse = works.field({ fine: false });
+    fine = works.field({ fine: true });
+    pad = 2 * h;
+    about = { seed: works.seed, bedN: [0, 1, 0], along: [1, 0, 0], block: works.block };
+    planes = [[0, 1, 0], [1, 0, 0], [0, 0, 1]];
+  } else if (drip) {
     // (dripstone: grown, not broken. Its rings lie level; nothing in it is a plane the rock breaks along.)
     reach = drip.reach;
     coarse = drip.field({ fine: false });
@@ -124,7 +144,16 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     about = { seed: m.seed, bedN: m.fam[0].n, along: m.fam[1].n, block: (x, y, z, out) => blockAt(m, x, y, z, out) };
     planes = [...m.fam.map((f) => [...f.n]), ...m.chips.map((c) => [...c.n])];
   }
-  const grainThere = createGrain(about, r.break.rough * 0.0012, columns || cave || drip ? 0 : r.surface.bands * 0.003, r.surface.pits ?? 0), grain: Field = at ? (x, y, z) => grainThere(x + at, y, z) : grainThere;
+  const plainGrain = createGrain(about, r.break.rough * 0.0012, columns || cave || drip || works ? 0 : r.surface.bands * 0.003, r.surface.pits ?? 0);
+  // (pebbles stand a little proud of the paste they are set in; ropy lava is ridged in ropes that curve as it flowed)
+  const pebbly = r.surface.pebbles ?? 0, ropy = r.surface.ropes ?? 0, cobble = Math.max(0.05, (3 * 2.5 * 2 * span) / (full ? BUDGET[size].map : 2048)), pebbleSeed = (about.seed ^ 0x5be0cd19) | 0, ropeSeed = (about.seed ^ 0x3956c25b) | 0;
+  const grainThere: Field = !pebbly && !ropy ? plainGrain : (x, y, z) => {
+    let v = plainGrain(x, y, z);
+    if (pebbly) v += pebbly * 0.35 * cobble * pebbleAt(x, y, z, pebbleSeed, cobble);
+    if (ropy) { const flow = (x + 0.6 * z) / 0.11 + 4 * vnoise(x * 0.7, y * 0.7, z * 0.7, ropeSeed) + 1.2 * vnoise(x * 2.9, y * 2.9, z * 2.9, ropeSeed), g = 2 * (flow - Math.floor(flow)) - 1; v += ropy * 0.014 * (1 - g * g) * (0.5 + 0.5 * vnoise(x * 0.5, y * 0.5, z * 0.5, pebbleSeed)); }
+    return v;
+  };
+  const grain: Field = at ? (x, y, z) => grainThere(x + at, y, z) : grainThere;
   const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
   if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
   mark('contour');
@@ -148,7 +177,10 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     let mesh = whole;
     for (let l = 0; l < 4; l++) {
       // (never fewer than a dozen triangles, however little detail is asked for: below that a solid cannot close)
-      mesh = simplify(mesh, Math.max(12, Math.floor(budget.triangles[l] * 0.95 * detail)));
+      // (the lowest level is not cut with the others: it is a few hundred triangles at most, it is the one whose
+      // outline shows against the sky, and at half its count the slate and basalt kits lost a tenth of their box. It
+      // is made from the level above, so it never has more triangles than that one.)
+      mesh = simplify(mesh, Math.max(12, Math.floor(budget.triangles[l] * 0.95 * (l < 3 ? detail : 1))));
       mark('simplify');
       const side = mapSize(size, l), gutter = side >= 512 ? 2 : 1;
       const u = unwrap(mesh, side, gutter);

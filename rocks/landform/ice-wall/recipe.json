@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "ice-wall",
+  "name": "Ice wall",
+  "kind": "landform",
+  "seed": 110,
+  "form": {
+    "shape": "face",
+    "width": 12,
+    "height": 9,
+    "depth": 4,
+    "bury": 0.6,
+    "overhang": 0.3,
+    "gully": 0.4
+  },
+  "fabric": {
+    "beds": 0.5,
+    "bedVary": 0.8,
+    "dip": 8,
+    "jointA": 3,
+    "jointB": 2.6
+  },
+  "break": {
+    "loss": 0.4,
+    "rough": 0.25
+  },
+  "weather": {
+    "round": 0.6,
+    "open": 0.8,
+    "recess": 0.3,
+    "flutes": 0.3
+  },
+  "surface": {
+    "colour": "#cfe6f2",
+    "colourDark": "#7fb4d6",
+    "tintVary": 0.25,
+    "bands": 0.3,
+    "stain": 0,
+    "sheen": 1,
+    "snow": 0.5
+  }
+}
