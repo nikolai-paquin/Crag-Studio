@@ -3,28 +3,28 @@
   "id": "maerl",
   "name": "Maerl",
   "kind": "boulder",
-  "seed": 342,
+  "seed": 343,
   "form": {
-    "width": 0.06,
+    "width": 0.07,
     "height": 0.05,
-    "depth": 0.055,
-    "bury": 0.006,
+    "depth": 0.06,
+    "bury": 0.01,
     "variants": 4
   },
   "fabric": {
-    "beds": 0.1,
-    "jointA": 0.2,
-    "jointB": 0.2
+    "beds": 0.09,
+    "jointA": 0.3,
+    "jointB": 0.3
   },
   "break": {
-    "rough": 0.2,
-    "chips": 10,
-    "chipDepth": 0.5
+    "rough": 0.03,
+    "chips": 4,
+    "chipDepth": 0.2
   },
   "weather": {
-    "round": 0.7,
+    "round": 0.9,
     "open": 0,
-    "corestone": 0.5
+    "corestone": 0.4
   },
   "surface": {
     "colour": "#d9a9a6",

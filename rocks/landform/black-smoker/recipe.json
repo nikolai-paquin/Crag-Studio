@@ -3,7 +3,7 @@
   "id": "black-smoker",
   "name": "Black smoker chimneys",
   "kind": "landform",
-  "seed": 320,
+  "seed": 324,
   "form": {
     "shape": "chimneys",
     "width": 5,

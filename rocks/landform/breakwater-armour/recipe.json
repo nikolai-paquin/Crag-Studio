@@ -6,32 +6,32 @@
   "seed": 330,
   "form": {
     "shape": "armour",
-    "width": 12,
+    "width": 11,
     "height": 4,
     "depth": 8,
     "bury": 0.8,
-    "taper": 0.85
+    "taper": 0.75
   },
   "fabric": {
-    "jointA": 2
+    "jointA": 1.5
   },
   "break": {
-    "rough": 0.186
+    "rough": 0.077
   },
   "weather": {
-    "round": 0.3
+    "round": 0.05
   },
   "surface": {
     "colour": "#8b8782",
     "colourDark": "#54514e",
-    "tintVary": 0.3,
+    "tintVary": 0.192,
     "bands": 0,
     "stain": 0.3,
-    "speckle": 0.5,
+    "speckle": 0.4,
     "tide": 2.2,
     "splash": 0.6,
-    "barnacles": 0.6,
-    "mussels": 0.4,
+    "barnacles": 0.48,
+    "mussels": 0.32,
     "algae": 0.5
   }
 }

@@ -6,11 +6,11 @@
   "seed": 314,
   "form": {
     "shape": "pillows",
-    "width": 6,
-    "height": 3,
-    "depth": 5,
+    "width": 9,
+    "height": 4.5,
+    "depth": 8,
     "bury": 0.5,
-    "taper": 0.6
+    "taper": 0.4
   },
   "break": {
     "rough": 0.3

@@ -175,7 +175,7 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
         if (splash > 0 && tide > 0) { const w = lay(SPLASH, 0.9 * splash * Math.min(1, Math.max(0, Math.min(at - 0.98, 1.1 + 0.5 * splash - at) / 0.1)) * (0.8 + 0.4 * patch)); finish += (0.9 - finish) * w; }
         if (coralline > 0) {
           // (coralline crust: thin pink-white skins with paler edges, thickest where it is shaded and low)
-          const shade = (ny < 0.2 ? 1 : ny < 0.7 ? 1 - (ny - 0.2) / 0.5 : 0) * 0.5 + 0.5, skin = vnoise(x * 2.7, y * 2.7, z * 2.7, s6) + 0.4 * vnoise(x * 5.3, y * 5.3, z * 5.3, s7), cover = (skin * shade - (0.8 - 1.1 * coralline)) / 0.3;
+          const shade = (ny < 0.2 ? 1 : ny < 0.7 ? 1 - (ny - 0.2) / 0.5 : 0) * 0.5 + 0.5, skin = 0.8 * vnoise(x * 4.3, y * 4.3, z * 4.3, s6) + 0.6 * vnoise(x * 11, y * 11, z * 11, s7), cover = (skin * shade - (0.8 - 1.1 * coralline)) / 0.3;
           if (cover > 0) { const w = lay(CORALLINE, 0.6 * band(-1, 0.45) * (cover > 1 ? 1 : cover)), rim = cover < 0.5 ? 0.5 * (1 - cover / 0.5) : 0; for (let c = 0; c < 3; c++) out[c] += (0.6 - out[c]) * rim * w; finish += (0.72 - finish) * w; }
         }
         if (mussels > 0) {
@@ -186,7 +186,18 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
         if (barnacles > 0) {
           // (barnacles: a pale crust of small cones, dense in places and thin in others, each with a dark middle)
           const crowd = (patch + 0.6 * vnoise(x * 5.3, y * 5.3, z * 5.3, s7) - (0.7 - 1.3 * barnacles)) / 0.35, w = band(0.5, 1.02) * (crowd <= 0 ? 0 : crowd >= 1 ? 1 : crowd);
-          if (w > 0) { const one = hash3(Math.floor((0.6 * x + 0.64 * y + 0.48 * z) / (2 * cellA)), Math.floor((-0.8 * x + 0.48 * y + 0.36 * z) / (2 * cellA)), Math.floor((-0.6 * y + 0.8 * z) / (2 * cellA)), s9) / 4294967296; if (one < (0.25 + 0.7 * w) * (0.6 + 0.8 * vnoise(x * 19, y * 19, z * 19, s6))) { const v = lay(BARNACLE, 0.85), tone = 0.8 + 0.4 * one / (0.25 + 0.7 * w); for (let c = 0; c < 3; c++) out[c] *= 1 + v * (tone - 1); finish += (0.95 - finish) * v; } }
+          if (w > 0) {
+            // (two lots of cells laid over one another, so the shells crowd and overlap and no rows show; each shell
+            // sits off the middle of its cell and is its own size)
+            const c = 2 * cellA;
+            for (let lot = 0; lot < 2; lot++) {
+              const u = (0.6 * x + 0.64 * y + 0.48 * z) / c + 0.37 * lot, v = (-0.8 * x + 0.48 * y + 0.36 * z) / c + 0.61 * lot, t = (-0.6 * y + 0.8 * z) / c + 0.23 * lot;
+              const h = hash3(Math.floor(u), Math.floor(v), Math.floor(t), lot ? s8 : s9), one = (h >>> 8) / 16777216;
+              if (one > 0.25 + 0.7 * w) continue;
+              const fu = u - Math.floor(u) - 0.5 - 0.3 * ((h & 15) / 15 - 0.5), fv = v - Math.floor(v) - 0.5 - 0.3 * (((h >>> 4) & 15) / 15 - 0.5), ft = t - Math.floor(t) - 0.5, size = 0.1 + 0.12 * one / (0.25 + 0.7 * w), off = (fu * fu + fv * fv + ft * ft) / size;
+              if (off < 1) { const got = lay(BARNACLE, 0.9 * (off > 0.6 ? (1 - off) / 0.4 : 1)), tone = off < 0.12 ? 0.55 : 0.85 + 0.3 * one; for (let k = 0; k < 3; k++) out[k] *= 1 + got * (tone - 1); finish += (0.95 - finish) * got; }
+            }
+          }
         }
         if (algae > 0) {
           // (weed: a green slick on what faces up, and brown wrack low on the shore, darker and wetter)

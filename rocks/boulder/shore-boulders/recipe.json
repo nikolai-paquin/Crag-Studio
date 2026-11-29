@@ -5,27 +5,27 @@
   "kind": "boulder",
   "seed": 307,
   "form": {
-    "width": 1.5,
-    "height": 1,
-    "depth": 1.2,
+    "width": 1.1,
+    "height": 0.7,
+    "depth": 0.9,
     "bury": 0.2,
     "variants": 4
   },
   "fabric": {
-    "beds": 1.5,
-    "jointA": 2,
-    "jointB": 2
+    "beds": 0.8,
+    "jointA": 1.6,
+    "jointB": 1.6
   },
   "break": {
     "loss": 0,
-    "rough": 0.15,
+    "rough": 0.05,
     "chips": 6,
     "chipDepth": 0.3
   },
   "weather": {
-    "round": 0.95,
-    "open": 0.1,
-    "corestone": 0.5
+    "round": 1,
+    "open": 0,
+    "corestone": 1
   },
   "surface": {
     "colour": "#7d7870",

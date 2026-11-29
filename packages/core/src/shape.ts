@@ -530,7 +530,7 @@ export function createShape(r: Recipe, seed: number): Shape {
     kept = Math.max(1, Math.round((W * D * H) / (2 * cellS * cellS * cellS)));
     base = (x, y, z) => {
       // (under the stones, the heap itself, well inside them: it only stops the gaps between stones going through)
-      const core = heap(x, y, z) + 0.42 * cellS;
+      const core = heap(x, y, z) + 0.2 * cellS;
       if (core > 1.5 * cellS || core < -0.4 * cellS) return core * 0.8;
       let d = core;
       const gx = Math.floor(x / cellS), gy = Math.floor(y / cellS), gz = Math.floor(z / cellS);

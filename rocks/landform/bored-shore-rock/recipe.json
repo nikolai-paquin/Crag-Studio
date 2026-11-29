@@ -12,10 +12,11 @@
     "bury": 0.4
   },
   "fabric": {
-    "beds": 0.6,
+    "beds": 1.4,
     "jointA": 2,
     "jointB": 2.4,
-    "persist": 0.3
+    "persist": 0.3,
+    "dip": 6
   },
   "break": {
     "loss": 0.128,
@@ -24,7 +25,7 @@
   "weather": {
     "round": 0.8,
     "open": 0.3,
-    "recess": 0.2,
+    "recess": 0.1,
     "borings": 0.7
   },
   "surface": {

@@ -12,19 +12,19 @@
     "variants": 4
   },
   "fabric": {
-    "beds": 0.2,
+    "beds": 0.09,
     "jointA": 0.3,
     "jointB": 0.3
   },
   "break": {
-    "rough": 0.05,
-    "chips": 2,
-    "chipDepth": 0.1
+    "rough": 0.03,
+    "chips": 4,
+    "chipDepth": 0.2
   },
   "weather": {
-    "round": 1,
+    "round": 0.9,
     "open": 0,
-    "corestone": 0.6
+    "corestone": 0.4
   },
   "surface": {
     "colour": "#2e2925",

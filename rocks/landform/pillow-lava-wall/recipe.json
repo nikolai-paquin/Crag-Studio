@@ -3,7 +3,7 @@
   "id": "pillow-lava-wall",
   "name": "Pillow lava wall",
   "kind": "landform",
-  "seed": 315,
+  "seed": 321,
   "form": {
     "shape": "pillows",
     "width": 10,

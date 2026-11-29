@@ -3,7 +3,7 @@
   "id": "tufa-towers",
   "name": "Tufa towers",
   "kind": "landform",
-  "seed": 322,
+  "seed": 324,
   "form": {
     "shape": "chimneys",
     "width": 5,

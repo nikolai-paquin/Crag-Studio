@@ -3,28 +3,28 @@
   "id": "coral-rubble",
   "name": "Coral rubble",
   "kind": "boulder",
-  "seed": 785,
+  "seed": 786,
   "form": {
     "width": 0.13,
-    "height": 0.07,
-    "depth": 0.08,
-    "bury": 0.008,
+    "height": 0.06,
+    "depth": 0.075,
+    "bury": 0.01,
     "variants": 4
   },
   "fabric": {
-    "beds": 0.3,
-    "jointA": 0.5,
-    "jointB": 0.5
+    "beds": 0.09,
+    "jointA": 0.3,
+    "jointB": 0.3
   },
   "break": {
-    "rough": 0.08,
-    "chips": 2,
-    "chipDepth": 0.15
+    "rough": 0.03,
+    "chips": 4,
+    "chipDepth": 0.2
   },
   "weather": {
     "round": 0.9,
     "open": 0,
-    "corestone": 0.5
+    "corestone": 0.4
   },
   "surface": {
     "colour": "#ddd5c2",
