@@ -16,6 +16,7 @@ Carried over, none of it blocking:
 
 ## Done
 
+- T-609 · feature/normal · The level switch on the stage (Detailed, Game near, Game far, At its distance), after Foliage's · `apps/studio/src/levels.ts`, `packages/three/src/stage.ts` · checked in the browser on the sea stack: 7,600, 3,800 and 332 triangles, seen from 240 m; not in a `shot` page, so no screenshot changes
 - T-608 · feature/hard · Rock in the sea (the owner's list, 2026-11-29, every decision left to the session): eight landform shapes, scallops and borings, sea covers, sea-bed ground (ripples, shells, branches, fines), a wet band, caustics and the underwater view, 45 recipes, 11 grounds · `packages/core/src/shape.ts`, `surface.ts`, `ground.ts`, `packages/three/src/caustics.ts`, `stage.ts`, `apps/studio/src/ground.ts`, `rocks/`, `grounds/` · unit tests pass; gate result in `loop/LOG.md`
 - T-606 · feature/normal · Game items 3 to 6: a collision shape and average colour in every GLB; `standLine()` with tiers, `standCave()`; `createColumnField()`; a sea stack and column pieces · `packages/core/src/hull.ts`, `stand.ts`, `packages/three/src/columns.ts`, `packages/export/src/kit.ts` · unit tests
 - T-605 · chore/normal · 96 recipes tuned to the budgets by script; a volume check in the gate; `docs/ROCK-LIST.md` says which recipe answers which need · `rocks/`, `scripts/gate.mjs` · gate

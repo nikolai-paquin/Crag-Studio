@@ -13,6 +13,7 @@ import { createInspector, type Where } from './inspector';
 import { createPalette, type Command } from './palette';
 import { codeSnippet, minimalJson, minimalRecipe, recipeFromHash, shareUrl } from './share';
 import { createShortcuts } from './shortcuts';
+import { createLevels, type Form, type Levels } from './levels';
 import { History } from './state';
 import { copy, toast, topBar } from './ui';
 import type { BuildReply, BuildRequest } from './worker';
@@ -69,6 +70,7 @@ stage?.setGroundCut(!view.whole);
 // Building. Two workers: one answers previews, one makes full builds and is stopped and started afresh when the
 // recipe changes under it, so a full build of an old recipe never holds up the next.
 interface Built { recipe: string; rock: Rock; reply: BuildReply }
+let forms: Levels | null = null;
 let object: RockObject | null = null, full: Built | null = null, fullFor = '', fresh = true, ticket = 0, failure = '';
 let previewBusy = false, previewNext: Recipe | null = null, fullTimer = 0;
 let waiting: ((b: Built) => void)[] = [], failing: ((e: Error) => void)[] = [];
@@ -152,6 +154,7 @@ for (const k of ['Triangles', 'Levels', 'Maps', 'Recipe', 'GLB', 'Build']) {
 }
 $('label').append(el('div', { className: 'title', ariaLive: 'polite' }, title, sub), stats);
 function label() {
+  forms?.sync();
   const put = (k: string, v: string) => { const c = cells.get(k)!; if (c.textContent !== v) c.textContent = v; };
   title.textContent = work.name;
   sub.textContent = work.kind;
@@ -164,6 +167,15 @@ function label() {
   // (a time is never the same twice: left out of a screenshot)
   put('Build', f?.reply.ms && !shot ? `${(f.reply.ms / 1000).toFixed(1)} s` : '–');
 }
+// The level switch over the stage (levels.ts): Detailed, Game near, Game far, and the rock at its distance.
+forms = stage && !shot ? createLevels({
+  host: $('stage'), stage,
+  detail: () => view.detail, level: () => view.level, gameDetail: () => gameDetail,
+  setDetail: (v) => setDetail(v), setLevel: (v) => setLevel(v),
+  size: () => { const f = normalise(work).form; return Math.max(f.width, f.height, f.depth ?? 0); },
+  triangles: () => object?.triangles() ?? 0,
+  maps: () => { const l = full?.rock.pieces[0].levels, i = view.level === 'auto' ? 0 : Number(view.level); return l?.[Math.min(i, l.length - 1)]?.maps?.size ?? 0; },
+}) : null;
 stage?.onFrame(() => { if (object) { const c = cells.get('Triangles')!, v = fmt.format(object.triangles()); if (c.textContent !== v) c.textContent = v; } });
 
 // The kinds of rock a shape can be given. Each is a recipe the rock is taken from: every boulder that is one stone
@@ -335,6 +347,7 @@ const redo = () => { if (past.canRedo) restore(past.redo()); };
 const step = (d: number) => { const i = entries.findIndex((r) => r.id === work.id); if (entries.length) select(entries[(i + d + entries.length) % entries.length].id); };
 const cycle = <T,>(all: readonly T[], now: T) => all[(all.indexOf(now) + 1) % all.length];
 const palette = createPalette((): Command[] => [
+  ...(forms?.commands() ?? []),
   ...entries.map((r) => ({ id: `rock:${r.id}`, title: r.name, group: 'Rock', run: () => { select(r.id); } })),
   ...LIGHTINGS.map((l, i) => ({ id: `light:${l}`, title: `Light: ${l}`, group: 'View', hint: String(i + 1), run: () => setLight(l) })),
   ...LEVELS.map((l) => ({ id: `level:${l}`, title: `Level of detail: ${l}`, group: 'View', run: () => setLevel(l) })),
@@ -412,6 +425,9 @@ const api = {
   }),
   setLight: (l: Lighting) => setLight(l),
   setLevel: (l: number | 'auto') => setLevel(String(l)),
+  /** The level switch: 'detailed', 'near' or 'far' (and which level far is), and the rock seen from that form's range. */
+  form: () => forms?.form() ?? 'detailed', setForm: async (f: Form, far?: 2 | 3) => { if (far) forms?.setFar(far); forms?.set(f); await whenBuilt(); },
+  setAtDistance: (on: boolean) => { forms?.setAtDistance(on); stage?.render(); return forms?.range() ?? 0; },
   setShow: (s: Show) => setShow(s),
   /** Builds the recipe in full now; resolves with its figures. */
   build: async () => { rebuild(true); await whenBuilt(); return api.stats(); },

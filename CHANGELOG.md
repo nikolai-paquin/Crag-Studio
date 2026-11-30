@@ -31,6 +31,7 @@
 - Rock in the sea: eight more landform shapes (`pools`, `grooves`, `bluehole`, `blowhole`, `pillows`, `tube`, `chimneys`, `armour`); `weather.scallops` and `weather.borings`; sea covers (`tide`, `splash`, `barnacles`, `mussels`, `algae`, `coralline`, `silt`, `crust`); 45 recipes of shore, sea-floor and harbour rock.
 - Sea-bed ground: `buildGround()` takes wave and current ripples, shells or coral branches in place of stones, and a lightness and colour for the fine stuff; the ground material takes a wet band; eleven grounds of sea floor and shore.
 - Under water: `createCaustics()` in the adapter; the stage's fifth lighting, `underwater`; a ground with `deep` is shown under water on the ground page.
+- The studio's level switch, as Foliage has: Detailed, Game near and Game far over the stage (the Detail and Level menus under three names, with level 2 or 3 for far), and "At its distance", which stands the camera at eye height at the range that form is meant for (`Stage.setRange()`). Scripts: `cragStudio.setForm()`, `setAtDistance()`.
 - Recipes: about ninety more, in `rocks/landform`, `rocks/masonry`, `rocks/boulder` and `rocks/cave` (`docs/ROCK-LIST.md` says which answers which need).
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 

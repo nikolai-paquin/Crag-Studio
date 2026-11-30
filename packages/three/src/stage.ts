@@ -35,6 +35,9 @@ export interface Stage {
   setView(view: View): void;
   view(): Required<View>;
   setIdleTurn(on: boolean): void;
+  /** Stands the camera `metres` from the rock at the height `eye` (default 1.7 m), looking at its middle, in place
+   * of fitting the view to it: the rock as it is seen from that far off. null fits the view again. */
+  setRange(metres: number | null, eye?: number): void;
   /** Hides what lies under the ground line (the part of a piece that is buried when it is stood on land). */
   setGroundCut(on: boolean): void;
   /** Draws one frame from a place in the specimen's own space, looking at another, with a lamp at the eye: for
@@ -189,8 +192,17 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
     floor.scale.setScalar(Math.max(tall, reach) * 8);
     light();
   };
+  let range: number | null = null, eyeAt = 1.7;
   const place = () => {
     pivot.rotation.y = turn;
+    if (range !== null) {
+      // (from a set distance, at an eye's height: no nearer or further whatever the stage's shape, and never tilted)
+      camera.position.set(0, eyeAt, range);
+      camera.lookAt(0, middle, 0);
+      camera.near = Math.max(0.02, range * 0.02); camera.far = range * 4 + reach * 8 + 50;
+      camera.updateProjectionMatrix();
+      return;
+    }
     // (far enough to hold both the height and the widest reach, whichever way it is turned)
     const half = (FOV / 2) * (Math.PI / 180), aspect = camera.aspect || 1;
     const d = Math.max(tall / 2 / Math.tan(half), reach / Math.tan(half) / Math.min(1, aspect)) / FILL / zoom;
@@ -297,6 +309,7 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
       schedule();
     },
     view: () => ({ turn: turnTo, tilt: tiltTo, zoom: zoomTo }),
+    setRange(metres, eye = 1.7) { if (range === metres && eyeAt === eye) return; range = metres; eyeAt = eye; dirty = true; schedule(); },
     setGroundCut(on) { renderer.clippingPlanes = on ? [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)] : []; dirty = true; schedule(); },
     setIdleTurn(on) { idle = on && !still && !motionOff(); since = IDLE; schedule(); },
     onFrame(fn) { frames.add(fn); return () => frames.delete(fn); },
