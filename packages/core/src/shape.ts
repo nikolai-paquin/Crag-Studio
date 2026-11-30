@@ -53,6 +53,8 @@
 //                  hydrothermal black smoker chimneys", Nature, 1983). Smooth and fluted they are the pale
 //                  carbonate towers of cooler springs, or the tufa towers of a lake
 //   armour         a heap of large broken blocks: the armour stone of a breakwater
+//   shell          one valve of a sea shell lying hollow side down: a low ribbed fan, for standing on a ground of
+//                  shells. It is solid: a true shell is too thin for a coarse level to keep
 // The hollows follow the tafoni and honeycomb forms described by A. V. Turkington and T. R. Paradise, "Sandstone
 // weathering: a century of research and innovation" (Geomorphology, 2005).
 
@@ -87,7 +89,7 @@ const smin = (a: number, b: number, k: number) => { const g = a > b ? a - b : b 
 const abs = (v: number) => (v < 0 ? -v : v);
 const GOLDEN = 2.399963229728653; // the golden angle, radians: points turned by it never line up
 
-export const GROWN: readonly string[] = ['flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pillows', 'chimneys'];
+export const GROWN: readonly string[] = ['flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pillows', 'chimneys', 'shell'];
 
 export function createShape(r: Recipe, seed: number): Shape {
   const f = r.form, shape = f.shape ?? 'stack', W = f.width, H = f.height, D = f.depth, hx = W / 2, hz = D / 2, rmin = Math.min(hx, hz), under = f.bury + 0.05;
@@ -471,6 +473,17 @@ export function createShape(r: Recipe, seed: number): Shape {
       };
       sides.push([0, 0.72, 0.69]);
     }
+  } else if (shape === 'shell') {
+    // (a low dome over a fan-shaped outline, its hinge at -z; ribs run from the hinge to the rim, and growth lines
+    // cross them)
+    const ribs = 9 + Math.round(8 * lot(3)), m = Math.min(hx, H, hz);
+    base = (x, y, z, fine) => {
+      const zz = z + hz, fan = x / (zz + 0.35 * D), rib = sin(ribs * fan * 1.6), yy = y > 0 ? y : 0;
+      const e = Math.sqrt((x * x) / (hx * hx) + (yy * yy) / (H * H) + (z * z) / (hz * hz)), dome = (e - 1 - 0.05 * rib * (0.3 + 0.7 * zz / D) - (fine ? 0.02 * sin(34 * e) : 0)) * m * 0.8;
+      // (the two straight sides of the fan, meeting behind the hinge)
+      const side = (abs(x) - 0.62 * (zz + 0.3 * D)) * 0.7;
+      return smax(dome, side, 0.15 * m);
+    };
   } else if (shape === 'pools') {
     // (a platform, and basins ground into its top: each an oval bowl with an outline of its own, none through to
     // the underside)
@@ -527,10 +540,13 @@ export function createShape(r: Recipe, seed: number): Shape {
     // (armour stone: boxes thrown down any way up). As the heap of stones above, the outline is the stones' own.
     const blocks = shape === 'armour', cellS = blocks ? Math.max(0.25, Math.min(2, JA, 0.5 * rmin, 0.7 * H)) : Math.max(0.25, Math.min(1.6, 0.45 * rmin, 0.5 * H)), box = blocks ? 0.9 - 0.5 * round : 0.25;
     const heap = (x: number, y: number, z: number) => { const q = Math.sqrt((x * x) / (hx * hx) + (z * z) / (hz * hz)), t = y <= 0 ? 0 : y >= H ? 1 : y / H, s = (1 - taper * t - (1 - taper) * t * t * t * t) * (1 + 0.12 * vnoise(x * f1, 0.4, z * f1, s1)), side = (q - s) * rmin * 0.8; return side > y - 0.94 * H ? side : y - 0.94 * H; };
+    // (how far the stones stand out of the heap under them, by `recess`: the more, the more each is a stone of its
+    // own, and the more of it a coarse level loses)
+    const proud = 0.12 + 0.3 * recess;
     kept = Math.max(1, Math.round((W * D * H) / (2 * cellS * cellS * cellS)));
     base = (x, y, z) => {
       // (under the stones, the heap itself, well inside them: it only stops the gaps between stones going through)
-      const core = heap(x, y, z) + 0.2 * cellS;
+      const core = heap(x, y, z) + proud * cellS;
       if (core > 1.5 * cellS || core < -0.4 * cellS) return core * 0.8;
       let d = core;
       const gx = Math.floor(x / cellS), gy = Math.floor(y / cellS), gz = Math.floor(z / cellS);

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "reef-wall-kit",
+  "name": "Reef wall kit",
+  "kind": "cliff",
+  "seed": 23,
+  "form": {
+    "depth": 4.5,
+    "variants": 2,
+    "bury": 1.5,
+    "relief": 0.35
+  },
+  "fabric": {
+    "beds": 2.6,
+    "bedVary": 0.9,
+    "dip": 3,
+    "jointA": 3.4,
+    "jointB": 2.2,
+    "jointAngle": 76,
+    "lean": 6,
+    "wander": 1,
+    "persist": 0.45
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.35
+  },
+  "weather": {
+    "round": 0.8,
+    "open": 0.4,
+    "recess": 0.25,
+    "solution": 0.7
+  },
+  "surface": {
+    "colour": "#cfc5b0",
+    "colourDark": "#8f8470",
+    "tintVary": 0.2,
+    "bands": 0,
+    "stain": 0.3,
+    "pits": 0.5,
+    "coralline": 0.5,
+    "algae": 0.35,
+    "silt": 0.3
+  }
+}

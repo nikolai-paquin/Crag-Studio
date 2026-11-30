@@ -17,6 +17,13 @@ export interface RockObject extends THREE.Group {
   setLevel(level: number | 'auto'): void;
   setShow(show: Show): void;
   setWireframe(on: boolean): void;
+  /**
+   * Wet or dry at run time, with no second build: 0 is dry (the maps as baked), 1 is soaked. Wet rock is darker and
+   * glossier, so the lit material's colour is multiplied down (to 0.55 at 1) and its roughness pulled down (to 0.3 of
+   * its dry value at 1), smoothly between. Only the lit view changes, and it is kept when `setShow` swaps views.
+   * Set it on top of a recipe's own `surface.wet`, which is baked into the maps. 0 restores the dry look exactly.
+   */
+  setWet(amount: number): void;
   /** Triangles in the level now drawn. */
   triangles(): number;
   /** Frees its geometries, materials and textures. */
@@ -65,6 +72,13 @@ function meshOf(level: Level): { mesh: THREE.Mesh; looks: Record<Show, THREE.Mat
   return { mesh, looks };
 }
 
+/** Sets a lit material wet by `amount` (0 to 1, clamped): darker colour, lower roughness. `dry` is its roughness as built. */
+export function wetten(material: THREE.MeshStandardMaterial, dry: number, amount: number) {
+  const w = Math.min(1, Math.max(0, Number.isFinite(amount) ? amount : 0));
+  material.color.setScalar(1 - 0.45 * w);
+  material.roughness = dry * (1 - 0.7 * w);
+}
+
 /** The three.js objects for a built rock. Levels switch by distance until setLevel() names one. */
 export function createRock(rock: Rock): RockObject {
   const group = new THREE.Group() as RockObject;
@@ -90,6 +104,10 @@ export function createRock(rock: Rock): RockObject {
   group.setLevel = (level) => { chosen = level; apply(); };
   group.setShow = (show) => { for (const p of parts) for (const l of p.levels) { const w = (l.mesh.material as THREE.MeshStandardMaterial).wireframe; l.mesh.material = l.looks[show]; (l.mesh.material as THREE.MeshStandardMaterial).wireframe = w; } };
   group.setWireframe = (on) => { for (const p of parts) for (const l of p.levels) for (const m of Object.values(l.looks)) (m as THREE.MeshStandardMaterial).wireframe = on; };
+  // (the lit material's roughness as built, kept so that wet 0 gives it back exactly)
+  const dryRough = new Map<THREE.Material, number>();
+  for (const p of parts) for (const l of p.levels) dryRough.set(l.looks.lit, (l.looks.lit as THREE.MeshStandardMaterial).roughness);
+  group.setWet = (amount) => { for (const [m, r] of dryRough) wetten(m as THREE.MeshStandardMaterial, r, amount); };
   group.triangles = () => parts.reduce((sum, p) => sum + p.levels.reduce((s, l) => s + (l.mesh.visible ? (l.mesh.geometry.index?.count ?? 0) / 3 : 0), 0), 0);
   group.dispose = () => {
     for (const p of parts) for (const l of p.levels) { l.mesh.geometry.dispose(); for (const m of new Set(Object.values(l.looks))) { for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); m.dispose(); } }
@@ -108,6 +126,7 @@ export function createKit(rocks: readonly Rock[], xs: readonly number[], zs: rea
   group.setLevel = (level) => { for (const p of parts) p.setLevel(level); };
   group.setShow = (show) => { for (const p of parts) p.setShow(show); };
   group.setWireframe = (on) => { for (const p of parts) p.setWireframe(on); };
+  group.setWet = (amount) => { for (const p of parts) p.setWet(amount); };
   group.triangles = () => parts.reduce((sum, p) => sum + p.triangles(), 0);
   group.dispose = () => { for (const p of parts) p.dispose(); disposeObject(group); };
   return group;

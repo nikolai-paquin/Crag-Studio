@@ -11,17 +11,17 @@
     "bury": 0.15
   },
   "fabric": {
-    "beds": 0.22,
-    "bedVary": 0.8,
+    "beds": 0.4,
+    "bedVary": 0.5,
     "dip": 40,
     "strike": 20,
     "jointA": 0.8,
     "jointB": 0.9
   },
   "weather": {
-    "round": 0.35,
+    "round": 0.45,
     "open": 0.3,
-    "recess": 0.45
+    "recess": 0.25
   },
   "surface": {
     "colour": "#6f7a70",
@@ -33,8 +33,8 @@
   },
   "break": {
     "loss": 0.1,
-    "rough": 0.25,
-    "chips": 8,
-    "chipDepth": 0.4
+    "rough": 0.2,
+    "chips": 5,
+    "chipDepth": 0.3
   }
 }

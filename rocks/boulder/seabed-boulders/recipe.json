@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "seabed-boulders",
+  "name": "Seabed boulders",
+  "kind": "boulder",
+  "seed": 421,
+  "form": {
+    "width": 1.1,
+    "height": 0.7,
+    "depth": 0.9,
+    "bury": 0.2,
+    "variants": 4
+  },
+  "fabric": {
+    "beds": 0.8,
+    "jointA": 1.6,
+    "jointB": 1.6
+  },
+  "break": {
+    "loss": 0,
+    "rough": 0.05,
+    "chips": 6,
+    "chipDepth": 0.3
+  },
+  "weather": {
+    "round": 1,
+    "open": 0,
+    "corestone": 1
+  },
+  "surface": {
+    "colour": "#8a877f",
+    "colourDark": "#55524c",
+    "tintVary": 0.3,
+    "bands": 0.1,
+    "stain": 0.1,
+    "silt": 0.45,
+    "coralline": 0.25,
+    "algae": 0.2
+  }
+}

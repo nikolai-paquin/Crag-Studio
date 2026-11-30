@@ -13,7 +13,9 @@
     "pattern": "current",
     "pitch": 0.2,
     "relief": 0.05,
-    "swell": 0.01
+    "swell": 0.01,
+    "forks": 0.6,
+    "bend": 0.5
   },
   "material": {
     "depth": 1

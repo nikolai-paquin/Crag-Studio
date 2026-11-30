@@ -64,6 +64,21 @@ export type Shade = (x: number, y: number, z: number, nx: number, ny: number, nz
  * direction along them, and which piece of rock a place belongs to (three whole numbers, the first its layer). */
 export interface About { seed: number; bedN: V; along: V; block(x: number, y: number, z: number, out: Int32Array): void }
 
+/** Which crystal a place belongs to, as a number of the crystal's own from 0 to 1. Space is cut into cells with a
+ * middle in each, a little off its cell's own, and a place belongs to the nearest middle (S. Worley, "A cellular
+ * texture basis function", 1996): so a crystal has several straight sides at any angles, as a grain in a rock has,
+ * and not the four of a square. */
+function crystal(x: number, y: number, z: number, cell: number, seed: number): number {
+  const gx = Math.floor(x / cell - 0.5), gy = Math.floor(y / cell - 0.5), gz = Math.floor(z / cell - 0.5);
+  let best = 1e9, lot = 0;
+  for (let n = 0; n < 8; n++) {
+    const i = gx + (n & 1), j = gy + ((n >> 1) & 1), k = gz + (n >> 2), h = hash3(i, j, k, seed);
+    const dx = x / cell - (i + 0.5 + ((h & 255) / 255 - 0.5) * 0.5), dy = y / cell - (j + 0.5 + (((h >>> 8) & 255) / 255 - 0.5) * 0.5), dz = z / cell - (k + 0.5 + (((h >>> 16) & 255) / 255 - 0.5) * 0.5), q = dx * dx + dy * dy + dz * dz;
+    if (q < best) { best = q; lot = hash3(i, j, k, seed ^ 0x2545f491) / 4294967296; }
+  }
+  return lot;
+}
+
 export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
   const cellA = Math.max(0.013, grain), cellB = 3.4 * cellA;
   const light = hex(r.surface.colour), dark = hex(r.surface.colourDark), vary = r.surface.tintVary, bands = r.surface.bands, stain = r.surface.stain;
@@ -118,7 +133,7 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
     if (speckle > 0) {
       // (the cells lie askew, along neither beds nor joints: the same turn the broken faces' lattice has)
       const qx = 0.6 * x + 0.64 * y + 0.48 * z, qy = -0.8 * x + 0.48 * y + 0.36 * z, qz = -0.6 * y + 0.8 * z;
-      const fineLot = hash3(Math.floor(qx / cellA), Math.floor(qy / cellA), Math.floor(qz / cellA), s6) / 4294967296, bigLot = hash3(Math.floor(qx / cellB), Math.floor(qy / cellB), Math.floor(qz / cellB), s7) / 4294967296;
+      const fineLot = crystal(qx, qy, qz, cellA, s6), bigLot = crystal(qx, qy, qz, cellB, s7);
       // (dark grains an eighth of the rock, pale ones a third; one large cell in twelve a pale crystal of its own)
       const darken = fineLot < 0.125 ? speckle : 0, pale = bigLot < 0.085 || fineLot > 0.67 ? speckle * (bigLot < 0.085 ? 0.7 : 0.45) : 0;
       for (let c = 0; c < 3; c++) { const v = out[c] * (1 - 0.6 * darken); out[c] = v + (Math.min(1, light[c] * 1.5 + 0.12) - v) * (darken ? 0 : pale); }

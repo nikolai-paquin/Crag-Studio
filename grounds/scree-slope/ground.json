@@ -52,5 +52,8 @@
     "slope": 0.55,
     "roll": 0.4
   },
-  "sky": "#c5cfd8"
+  "sky": "#c5cfd8",
+  "material": {
+    "depth": 0.45
+  }
 }

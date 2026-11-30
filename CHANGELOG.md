@@ -32,6 +32,7 @@
 - Sea-bed ground: `buildGround()` takes wave and current ripples, shells or coral branches in place of stones, and a lightness and colour for the fine stuff; the ground material takes a wet band; eleven grounds of sea floor and shore.
 - Under water: `createCaustics()` in the adapter; the stage's fifth lighting, `underwater`; a ground with `deep` is shown under water on the ground page.
 - The studio's level switch, as Foliage has: Detailed, Game near and Game far over the stage (the Detail and Level menus under three names, with level 2 or 3 for far), and "At its distance", which stands the camera at eye height at the range that form is meant for (`Stage.setRange()`). Scripts: `cragStudio.setForm()`, `setAtDistance()`.
+- Follow-up: a reef wall kit, sea shells and seabed boulders; ripples that fork and bend; the ground page's Export and `crag ground <ground.json>`; many-sided crystals (`surface.speckle`); `exportGLB`'s `most` and `crag export --fit`; voussoirs in masonry's gate and bridge; `setWet()` on a built rock and a Wet slider in the studio; `weather.recess` sets how proud a heap's stones stand; asks for Terrain and Foliage on the sea.
 - Recipes: about ninety more, in `rocks/landform`, `rocks/masonry`, `rocks/boulder` and `rocks/cave` (`docs/ROCK-LIST.md` says which answers which need).
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
 

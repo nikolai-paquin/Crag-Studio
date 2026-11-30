@@ -7,6 +7,12 @@ const recipe = { ...defaults('boulder'), id: 'test-stone', name: 'Test stone', f
 const rock = build(recipe);
 
 describe('exportGLB', () => {
+  it('fits a file to a size when asked, by writing its pictures at a lower quality, and is untouched when it fits already', async () => {
+    const plain = await exportGLB(rock, recipe), roomy = await exportGLB(rock, recipe, { most: plain.glb.length + 1 }), tight = await exportGLB(rock, recipe, { most: Math.floor(plain.glb.length * 0.85) });
+    expect(plain.quality).toBe(84); expect(roomy.quality).toBe(84); expect(roomy.glb.length).toBe(plain.glb.length);
+    expect(tight.quality).toBeLessThan(84); expect(tight.glb.length).toBeLessThan(plain.glb.length);
+    expect(readGLB(tight.glb).json.images.length).toBe(readGLB(plain.glb).json.images.length);
+  });
   it('writes a glTF 2.0 binary with four levels, each with its mesh and four pictures', async () => {
     const { glb, levels, pictures } = await exportGLB(rock, recipe), { json, bin } = readGLB(glb);
     expect(levels.map((l) => l.level)).toEqual([0, 1, 2, 3]);

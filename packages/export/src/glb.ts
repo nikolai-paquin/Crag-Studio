@@ -20,13 +20,27 @@ export interface ExportOptions {
   pictures?: 'jpeg' | 'png';
   /** JPEG quality, 1..100 (default 84; the normal picture is written 6 higher). */
   quality?: number;
+  /** The most bytes the file may be. If it comes out larger its pictures are written again at a lower JPEG quality,
+   * a step at a time down to 44, until it fits (or the lowest is reached). A recipe held to the budgets never needs
+   * it; a shape put in another rock by dress() may, since the rock's surface was not made for that shape's size. */
+  most?: number;
 }
-export interface ExportResult { glb: Uint8Array; levels: { level: number; triangles: number; map: number }[]; pictures: number }
+export interface ExportResult { glb: Uint8Array; levels: { level: number; triangles: number; map: number }[]; pictures: number;
+  /** The JPEG quality the pictures were written at (lower than asked for if `most` made it so). */
+  quality: number }
+/** The owner's file budgets, bytes, by size class (PLAN.md, section 5). */
+export const GLB_BUDGET: Record<string, number> = { stone: 0.4 * 1048576, boulder: 1.2 * 1048576, block: 3 * 1048576, cliff: 3.5 * 1048576 };
 
 const COVERAGE = [0.35, 0.14, 0.05, 0.012];
 
 /** The GLB file of a built rock (a full build, with maps). */
 export async function exportGLB(rock: Rock, recipe: Recipe | null, options: ExportOptions = {}): Promise<ExportResult> {
+  let quality = options.quality ?? 84, out = await write(rock, recipe, options);
+  // (the first writing is the one every recipe's recorded bytes come from: it is kept whenever it fits)
+  while (options.most && options.pictures !== 'png' && out.glb.length > options.most && quality > 44) { quality = Math.max(44, quality - 10); out = await write(rock, recipe, { ...options, quality }); }
+  return out;
+}
+async function write(rock: Rock, recipe: Recipe | null, options: ExportOptions): Promise<ExportResult> {
   const chunks: Uint8Array[] = [];
   let length = 0;
   const views: Record<string, unknown>[] = [], accessors: Record<string, unknown>[] = [];
@@ -112,7 +126,7 @@ export async function exportGLB(rock: Rock, recipe: Recipe | null, options: Expo
   dv.setUint32(at, binLength, true); dv.setUint32(at + 4, 0x004e4942, true);
   at += 8;
   for (const c of chunks) { glb.set(c, at); at += c.byteLength; }
-  return { glb, levels: written, pictures: images.length };
+  return { glb, levels: written, pictures: images.length, quality: options.quality ?? 84 };
 }
 
 /** A GLB's JSON part and binary part, read back (for tests and the gate). */

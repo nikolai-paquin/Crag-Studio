@@ -62,4 +62,14 @@ describe('masonry', () => {
     a.pieces[0].levels.forEach((l, i) => expect(closed(l).ok, `level ${i}`).toBe(true));
     expect(fingerprint(a)).toBe(fingerprint(b));
   }, 120000);
+  it('turns its arches in voussoirs and still builds a gate and a bridge closed at four levels, leaving a plain wall as it was', () => {
+    for (const shape of ['gate', 'bridge']) {
+      const r = shape === 'gate' ? works('kit') : works('bridge'), a = build(r, shape === 'gate' ? { piece: 'gate' } : {}), levels = a.pieces[0].levels;
+      expect(levels.length, shape).toBe(4);
+      levels.forEach((l, i) => { const c = closed(l); expect(c.ok, `${shape} level ${i}`).toBe(true); expect(c.volume, `${shape} level ${i}`).toBeGreaterThan(0); });
+      expect(fingerprint(a), shape).toBe(fingerprint(build(r, shape === 'gate' ? { piece: 'gate' } : {})));
+    }
+    // (recorded before the arches were given voussoirs: a piece without an arch must not change by a byte)
+    expect(fingerprint(build(works('wall')))).toBe('11d9e0150fce5610');
+  }, 240000);
 });

@@ -21,7 +21,7 @@
 // The parts and their names are those of J. Ashurst and F. G. Dimes, "Conservation of Building and Decorative
 // Stone" (1990), and of any builder's handbook; nothing here is taken from a drawing or a model.
 
-import { type V, RAD, cos, sin } from './kit';
+import { type V, RAD, cos, hyp, sin } from './kit';
 import { type HeldField, createScars } from './mass';
 import { unit1, unit3, vnoise } from './noise';
 import type { Recipe } from './recipe';
@@ -57,6 +57,26 @@ export function createMasonry(r: Recipe, seed: number, piece: { name?: string; r
   const around = Math.max(4, Math.round((6.2832 * Rout) / sL)) * sL;
   const n = steps ? Math.max(2, Math.round(H / cH)) : 0, tread = steps ? D / n : 0;
   const archA = shape === 'gate' ? Math.min(0.3 * W, 0.8 * H) : 0.36 * W, archH = shape === 'gate' ? Math.min(0.78 * H, H - 2.2 * cH) : Math.min(0.72 * H, H - 2 * cH), slitH = Math.min(1.5, 0.5 * H), slitY = 0.3 * H;
+  // An arch is not cut through the courses but turned as a ring of wedge-shaped stones, the voussoirs, whose joints
+  // run towards the arch's centre, with a keystone at the crown; the coursed wall is cut to meet the ring's outer
+  // edge (the extrados), and a gateway's upright sides below the springing are jamb stones, long and short in turn,
+  // laid in the wall's own courses (the parts as named by Ashurst and Dimes, 1990, above). A gateway's head is a half
+  // circle about the springing's centre; a bridge's is a low oval about the foot of the opening, and its joints run
+  // from that centre stretched by the oval's axes (near enough to square with the oval for a low arch).
+  // The place round the ring is measured by the same turn-like measure as the tower's (across over the sum of across
+  // and up), which needs no arctangent: equal steps of it give stones a little unequal, wider at the crown.
+  // The distance to the oval's outer edge is the first-order estimate, the field over the length of its gradient
+  // (G. Taubin, "Estimation of planar curves, surfaces and nonplanar space curves defined by implicit equations",
+  // 1991); for the gateway's circle it is exact.
+  const gate = shape === 'gate', arch = gate || shape === 'bridge';
+  const ringAx = archA, ringAy = gate ? archA : archH, springY = gate ? archH - archA : 0;
+  const ringT = Math.max(0.05, Math.min(1.25 * cH, 0.3 * Math.min(ringAx, ringAy), 0.75 * (H - archH)));
+  const outA = ringAx + ringT, outB = ringAy + ringT;
+  let ringN = Math.max(5, Math.round((1.5708 * (ringAx + ringAy + ringT)) / (0.9 * cH)));
+  if ((ringN & 1) === 0) ringN++;
+  const keyJ = (ringN - 1) >> 1;
+  // (the distance from a place to the joint that runs out from the centre at a step `tb` of the turn-like measure)
+  const toJoint = (x: number, y: number, tb: number) => { const dx = ringAx * tb, dy = ringAy * (1 - abs(tb)); return abs(x * dy - y * dx) / hyp(dx, dy); };
   const cellK = new Int32Array(2), near = new Float64Array(1);
   // Where a place is in the wall's own frame: `s` along it, `c` up through its courses, and `e` the plain wall's
   // distance at that place (negative inside).
@@ -87,9 +107,44 @@ export function createMasonry(r: Recipe, seed: number, piece: { name?: string; r
       let i = Math.floor(s / sL - 0.5 * (k & 1));
       while (s < stoneAt(k, i)) i--;
       while (s >= stoneAt(k, i + 1)) i++;
-      const a = stoneAt(k, i), b = stoneAt(k, i + 1), dj = Math.min(s - a, b - s, c - c0, c1 - c);
-      cellK[0] = k; cellK[1] = i; near[0] = dj;
-      const lot = unit3(i, k, 1, s3), mid = 0.5 * (a + b);
+      const a = stoneAt(k, i), b = stoneAt(k, i + 1);
+      let dj = Math.min(s - a, b - s, c - c0, c1 - c);
+      cellK[0] = k; cellK[1] = i;
+      let lot = unit3(i, k, 1, s3), ringStone = false;
+      if (arch) {
+        // (the arch's own stones: a voussoir in the ring, a jamb stone below the springing, or else a wall stone whose
+        // joint follows the ring's edge)
+        const ax = abs(s), yy = c - springY;
+        if (yy >= 0) {
+          const q2 = hyp(s / outA, yy / outB), gq = hyp(s / (outA * outA), yy / (outB * outB));
+          const dOut = gq > 1e-12 ? ((q2 - 1) * q2) / gq : -ringT;
+          if (dOut < 0) {
+            const u = s / ringAx, v = yy / ringAy, m = abs(u) + v, t = m > 1e-12 ? u / m : 0;
+            let j = Math.floor((t + 1) * 0.5 * ringN);
+            if (j < 0) j = 0; else if (j > ringN - 1) j = ringN - 1;
+            const lo = toJoint(s, yy, -1 + (2 * j) / ringN), hi = toJoint(s, yy, -1 + (2 * (j + 1)) / ringN);
+            dj = Math.min(-dOut, lo, hi);
+            cellK[0] = 40000 + j; cellK[1] = j; ringStone = true;
+            // (the keystone stands a finger proud of the rest)
+            lot = j === keyJ ? -0.7 : unit3(j, 40000, 1, s3);
+          } else {
+            dj = Math.min(dj, dOut);
+            if (gate) { const over = ax - (ringAx + ringT * (k & 1 ? 1.5 : 1)); dj = Math.min(dj, hyp(over > 0 ? over : 0, yy)); }
+          }
+        } else if (gate) {
+          const jambW = ringAx + ringT * (k & 1 ? 1.5 : 1);
+          if (ax < jambW) {
+            dj = Math.min(jambW - ax, -yy, c - c0, c1 - c);
+            cellK[0] = k; cellK[1] = 30000 + (s > 0 ? 1 : 0); ringStone = true;
+            lot = unit3(30000 + (s > 0 ? 1 : 0), k, 1, s3);
+          } else dj = Math.min(dj, ax - jambW);
+        } else {
+          // (below a bridge's springing the wall's courses run on, jointed under the ring and up its sides)
+          dj = Math.min(dj, ax <= outA ? -yy : hyp(ax - outA, yy));
+        }
+      }
+      near[0] = dj;
+      const mid = 0.5 * (a + b);
       // A stone that is not there: above a ruin's broken top, or in a crenel between two merlons.
       let absent = false;
       if (shape === 'ruin') absent = c1 > H * (0.35 + 0.6 * (0.5 + 0.5 * vnoise(mid / (0.35 * W), 0.3, 1.1, s1)) + 0.1 * lot) && c0 > 0.2 * H;
@@ -100,7 +155,7 @@ export function createMasonry(r: Recipe, seed: number, piece: { name?: string; r
       const g = face > edge ? face - edge : edge - face;
       let stone = (face > edge ? face : edge) + (g < soft ? ((soft - g) * (soft - g)) / (4 * soft) : 0);
       // (a stone fallen from the face leaves a recess as deep as it was)
-      if (unit3(i, k, 2, s3) < 0.5 * loss && c0 > 0.05) stone = e + hollow * smooth(dj / 0.04);
+      if (!ringStone && unit3(i, k, 2, s3) < 0.5 * loss && c0 > 0.05) stone = e + hollow * smooth(dj / 0.04);
       const core = e + rake;
       let d = stone < core ? stone : core;
       if (crenels && y > H - merlon) {

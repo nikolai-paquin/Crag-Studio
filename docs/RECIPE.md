@@ -156,10 +156,11 @@ The surface fields are as for other rock.
 | `grooves` | Spur and groove: fingers of reef running out along +z with channels between | `group` (how many spurs) |
 | `bluehole` | The rim of a round shaft in a reef or a limestone floor, wider below its lip | `hole`, `undercut`, `bury` (how far down the shaft goes) |
 | `blowhole` | A block of shore rock with a sea cave in its foot (+z) and a shaft from the cave's end to its top | `hole` |
-| `pillows` | Pillow lava: rounded lobes piled into a mound, or with a small `taper` a wall | `taper` |
+| `pillows` | Pillow lava: rounded lobes piled into a mound, or with a small `taper` a wall | `taper`, `weather.recess` (how proud the lobes stand) |
 | `tube` | A length of lava tube along z, open at both ends, with shelves along its walls | `hole` (how wide the passage is), `gully` (a skylight) |
 | `chimneys` | The chimneys of a hot spring on the sea floor, on a mound; smooth and fluted, carbonate or tufa towers | `group`, `taper`, `break.rough` (how lumpy) |
-| `armour` | A heap of large blocks: a breakwater's armour stone | `fabric.jointA` (the size of a block), `taper` |
+| `armour` | A heap of large blocks: a breakwater's armour stone | `fabric.jointA` (the size of a block), `taper`, `weather.recess` (how proud the blocks stand) |
+| `shell` | One valve of a sea shell lying hollow side down: a low ribbed fan (solid, so that coarse levels keep it) | none |
 
 `weather.hollows` eats rounded hollows into any of them; `weather.flutes` runs grooves down them; `weather.scallops` cuts the shallow cups flowing water leaves side by side; `weather.borings` pits the surface as urchins and piddocks do between the tides (in the maps only). A landform is budgeted by its largest dimension as a boulder is (under 1 m a stone, under 4 m a boulder, to 12 m a block, over that a cliff piece). The gate's floor for flat faces is not applied to landforms.
 

@@ -16,7 +16,8 @@
     "rough": 0.3
   },
   "weather": {
-    "round": 1
+    "round": 1,
+    "recess": 0.33
   },
   "surface": {
     "colour": "#2c2a2b",

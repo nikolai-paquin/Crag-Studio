@@ -42,6 +42,12 @@ describe('sea-bed ground', () => {
     expect(flat.pitch).toBe(0); expect(waves.pitch).toBeCloseTo(0.1, 6); expect(run.pitch).toBeCloseTo(0.2, 6);
     expect(waves.heightRange).toBeGreaterThan(flat.heightRange); expect(same(waves.height, run.height)).toBe(false);
   });
+  it('forks and bends its ripples only when asked: the plain pattern is as it was', () => {
+    const plain = buildGround(pebbles, { size: 128, span: 1, cover: 0.1, pattern: 'ripples', pitch: 0.1, relief: 0.03 }), same1 = buildGround(pebbles, { size: 128, span: 1, cover: 0.1, pattern: 'ripples', pitch: 0.1, relief: 0.03, forks: 0 });
+    const forked = buildGround(pebbles, { size: 128, span: 1, cover: 0.1, pattern: 'ripples', pitch: 0.1, relief: 0.03, forks: 0.8 }), bent = buildGround(pebbles, { size: 128, span: 1, cover: 0.1, pattern: 'ripples', pitch: 0.1, relief: 0.03, bend: 0.9 });
+    expect(same(same1.height, plain.height)).toBe(true); expect(same(forked.height, plain.height)).toBe(false); expect(same(bent.height, plain.height)).toBe(false);
+    expect(forked.pitch).toBeCloseTo(0.1, 6);
+  });
   it('lays shells or branches in place of stones, and takes a colour for the fine stuff between', () => {
     const stones = buildGround(pebbles, { size: 128, span: 0.6 }), shells = buildGround(pebbles, { size: 128, span: 0.6, shapes: 'shells' }), branches = buildGround(pebbles, { size: 128, span: 0.6, shapes: 'branches' });
     expect(shells.stones).toBeGreaterThan(10); expect(branches.stones).toBeGreaterThan(10);

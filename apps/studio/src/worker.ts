@@ -2,7 +2,7 @@
 // arrays handed over, not copied). A full build also writes the GLB and the rock's checks, since both are wanted
 // for the label and neither should hold up a frame.
 import { build, closed, fingerprint, kitOf, normalise, silhouette, type Recipe, type Rock } from '@crag/core';
-import { exportGLB, kitEntry, kitFile } from '@crag/export';
+import { exportGLB, GLB_BUDGET, kitEntry, kitFile } from '@crag/export';
 
 export interface BuildRequest { id: number; recipe: Recipe; quality: 'preview' | 'full';
   /** Which piece of the recipe's kit to build (the first if not given), or '*' for every piece, to show as a row. */
@@ -33,7 +33,7 @@ scope.onmessage = async (e) => {
       const whole = normalise(recipe), parts = kitOf(whole), written: { name: string; bytes: Uint8Array }[] = [], entries = [], triangles: number[][] = [];
       for (const part of parts) {
         const rock = build(recipe, { piece: part.name, detail });
-        written.push({ name: `${rock.pieces[0].name}.glb`, bytes: (await exportGLB(rock, recipe)).glb });
+        written.push({ name: `${rock.pieces[0].name}.glb`, bytes: (await exportGLB(rock, recipe, { most: GLB_BUDGET[rock.size] })).glb });
         entries.push(kitEntry(part, rock));
         triangles.push(rock.pieces[0].levels.map((l) => l.triangles));
       }
@@ -69,7 +69,7 @@ scope.onmessage = async (e) => {
       reply.fingerprint = fingerprint(rock);
       reply.closed = levels.map((l) => closed(l).ok);
       reply.outline = levels.map((l) => silhouette(levels[0], l));
-      reply.glb = (await exportGLB(rock, recipe)).glb;
+      reply.glb = (await exportGLB(rock, recipe, { most: GLB_BUDGET[rock.size] })).glb;
       transfer.push(reply.glb.buffer as ArrayBuffer);
     }
     for (const one of [rock, ...(reply.others ?? [])]) for (const p of one.pieces) for (const l of p.levels) {

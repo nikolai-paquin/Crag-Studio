@@ -34,6 +34,8 @@ interface GroundFile {
    * water's haze (its colour is `sky`), blue-green light, and the caustics' moving net. */
   deep?: number;
 }
+// (the ripple options, read loosely so this page type-checks whether or not core's options carry them yet)
+const forksOf = (b: GroundOptions) => (b as { forks?: number }).forks ?? 0, bendOf = (b: GroundOptions) => (b as { bend?: number }).bend ?? 0.3;
 const grounds = Object.values(import.meta.glob('../../../grounds/*/ground.json', { eager: true, import: 'default' }) as Record<string, GroundFile>);
 const ORDER = ['gravel-lot', 'raked-gravel', 'dry-riverbed', 'shingle-beach', 'scree-slope'];
 grounds.sort((a, b) => (ORDER.indexOf(a.id) + 99) % 99 - (ORDER.indexOf(b.id) + 99) % 99 || a.name.localeCompare(b.name));
@@ -78,6 +80,43 @@ const ROCKS = Object.values(files).filter((r) => r.kind === 'boulder' && !(r.for
 const params = new URLSearchParams(location.search), shot = params.has('shot');
 const note = document.getElementById('note')!, holder = document.getElementById('stage')!;
 
+/** CRC-32 as the ZIP format wants it (PKWARE, APPNOTE.TXT, section 4.4.7; the reflected polynomial 0xEDB88320). */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (data: Uint8Array) => { let c = 0xffffffff; for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+/** A ZIP archive of files stored without compression (PKWARE, APPNOTE.TXT 6.3: local file headers 4.3.7, central
+ * directory 4.3.12, end of central directory 4.3.16). The pictures are PNGs, already compressed, so storing is enough
+ * and keeps this small. Names are plain ASCII; the time stamp is the format's own zero (1980-01-01), so the same ground
+ * always gives the same bytes. */
+const zip = (entries: { name: string; data: Uint8Array }[]): Uint8Array => {
+  const text = new TextEncoder(), parts: Uint8Array[] = [], central: Uint8Array[] = [];
+  let at = 0;
+  for (const { name, data } of entries) {
+    const n = text.encode(name), crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true); head.setUint16(8, 0, true);
+    head.setUint16(10, 0, true); head.setUint16(12, 0x21, true); head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true); head.setUint16(26, n.length, true); head.setUint16(28, 0, true);
+    const dir = new DataView(new ArrayBuffer(46));
+    dir.setUint32(0, 0x02014b50, true); dir.setUint16(4, 20, true); dir.setUint16(6, 20, true); dir.setUint16(8, 0x0800, true); dir.setUint16(10, 0, true);
+    dir.setUint16(12, 0, true); dir.setUint16(14, 0x21, true); dir.setUint32(16, crc, true); dir.setUint32(20, data.length, true); dir.setUint32(24, data.length, true); dir.setUint16(28, n.length, true);
+    dir.setUint32(42, at, true);
+    parts.push(new Uint8Array(head.buffer), n, data); central.push(new Uint8Array(dir.buffer), n);
+    at += 30 + n.length + data.length;
+  }
+  const size = central.reduce((t, c) => t + c.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  const all = [...parts, ...central, new Uint8Array(end.buffer)], out = new Uint8Array(at + size + 22);
+  let o = 0; for (const a of all) { out.set(a, o); o += a.length; }
+  return out;
+};
+/** One RGBA map as PNG bytes, through a canvas. */
+const pngOf = async (data: Uint8Array, size: number): Promise<Uint8Array> => {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  c.getContext('2d')!.putImageData(new ImageData(Uint8ClampedArray.from(data), size, size), 0, 0);
+  const blob = await new Promise<Blob | null>((done) => c.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('The browser could not make a PNG.');
+  return new Uint8Array(await blob.arrayBuffer());
+};
+
 async function main() {
   const canvas = document.createElement('canvas');
   let renderer: THREE.WebGLRenderer;
@@ -89,7 +128,7 @@ async function main() {
   const hemi = new THREE.HemisphereLight('#dbe8f5', '#6b5d4c', 1.0);
   scene.add(hemi);
   // (under water: the caustics' light, which is moved with the eye; added only for a ground that is `deep`)
-  const caustics = createCaustics({ size: 512, across: 70, wave: 1.5, strength: 2.6 });
+  const caustics = createCaustics({ size: 320, across: 56, wave: 1.5, strength: 2.6 });
   scene.add(caustics.light, caustics.light.target); caustics.light.visible = false;
   const sun = new THREE.DirectionalLight('#fff2dc', 3.0);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -213,6 +252,24 @@ async function main() {
     } catch { toast('Could not save'); }
   };
   const copyOut = async () => { try { await navigator.clipboard.writeText(`${JSON.stringify({ version: 1, ...edited }, null, 2)}\n`); toast('Ground copied'); } catch { toast('Could not copy'); } };
+  // The baked ground as one .zip: its four maps as PNG and the JSON file that says what they cover, the same fields
+  // `crag ground` writes (docs/EXPORT.md, "Stone ground"). Returns the bytes; the button saves them.
+  const exportZip = async (): Promise<Uint8Array> => {
+    const ground = baked!.ground, id = edited.id, b = edited.bake, files = { colour: `${id}_ground_colour.png`, normal: `${id}_ground_normal.png`, orm: `${id}_ground_orm.png`, height: `${id}_ground_height.png` };
+    const about = { generator: 'crag', kind: 'ground', id, size: ground.size, span: +ground.span.toFixed(4), heightRange: +ground.heightRange.toFixed(4), pitch: +ground.pitch.toFixed(6), stones: ground.stones, cover: +ground.cover.toFixed(3), options: structuredClone(b), maps: files,
+      reading: 'Tile over any area with texture coordinates of the place in metres over span. colour is sRGB; normal has x right, y down the rows, z up; orm has occlusion in red and roughness in green; height is red, 0 to heightRange metres.' };
+    const text = new TextEncoder();
+    return zip([
+      { name: files.colour, data: await pngOf(ground.colour, ground.size) }, { name: files.normal, data: await pngOf(ground.normal, ground.size) },
+      { name: files.orm, data: await pngOf(ground.orm, ground.size) }, { name: files.height, data: await pngOf(ground.height, ground.size) },
+      { name: `${id}_ground.json`, data: text.encode(JSON.stringify(about, null, 2)) }]);
+  };
+  const exportButton = async () => {
+    try {
+      const bytes = await exportZip(), a = el('a', { href: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' })), download: `${edited.id}_ground.zip` });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(`Exported ${edited.id}_ground.zip`);
+    } catch { toast('Could not export'); }
+  };
   const panel = () => {
     const g = edited, b = g.bake, m = (g.material ??= {}), file = SCENES.get(g.id)!, fb = file.bake, fm = file.material ?? {};
     const most = () => b.most ?? 0.1, fileMost = fb.most ?? 0.1;
@@ -223,7 +280,8 @@ async function main() {
         el('div', { className: 'row' }, el('label', {}, 'Name'), el('div', {}, g.name)),
         el('div', { className: 'actions three' }, saveButton,
           el('button', { type: 'button', className: 'button quiet', title: "Put the ground back as its file has it", onclick: () => pick(g.id) }, 'Reset'),
-          el('button', { type: 'button', className: 'button quiet', title: 'Copy this ground as JSON', onclick: copyOut }, 'Copy'))),
+          el('button', { type: 'button', className: 'button quiet', title: 'Copy this ground as JSON', onclick: copyOut }, 'Copy')),
+        el('div', { className: 'actions' }, el('button', { type: 'button', className: 'button quiet', title: 'Download the ground as a .zip: four maps (PNG) and a JSON file', onclick: exportButton }, 'Export maps (.zip)'))),
       group('Stones in the ground',
         choice('Rock', "The kind of rock the ground's stones are: their colours and surface. Their shape stays the recipe's own.", ['', ...ROCKS.map((r) => r.id)], rockNames, file.rock ?? '', () => g.rock ?? '', (v) => { if (v) g.rock = v; else delete g.rock; }),
         slider('Largest stone', 'The width of the largest stones baked into the ground.', 0.004, 0.8, 0.002, 'm', fileMost, most, (v) => { b.most = v; if ((b.least ?? 0) > v) b.least = v; }),
@@ -237,6 +295,8 @@ async function main() {
       group('Pattern',
         choice('Pressed in', 'A pattern pressed into the ground: the ridges a rake leaves, the ruts of wheels, or the ripples waves or a current leave in sand.', ['none', 'rake', 'tracks', 'ripples', 'current'], { none: 'None', rake: 'Rake', tracks: 'Ruts', ripples: 'Wave ripples', current: 'Current ripples' }, fb.pattern ?? 'none', () => b.pattern ?? 'none', (v) => { b.pattern = v as GroundOptions['pattern']; }),
         slider('Depth', 'How deep the pattern is.', 0, 0.12, 0.005, 'm', fb.relief ?? 0.03, () => b.relief ?? 0.03, (v) => { b.relief = v; }),
+        slider('Forking', "How often a ripple's crest splits in two or ends.", 0, 1, 0.05, '', forksOf(fb), () => forksOf(b), (v) => { (b as { forks?: number }).forks = v; }),
+        slider('Bend', 'How far ripples bend as they run.', 0, 1, 0.05, '', bendOf(fb), () => bendOf(b), (v) => { (b as { bend?: number }).bend = v; }),
         slider('Ridge spacing', "How far apart a rake's ridges are.", 0.04, 0.4, 0.01, 'm', fb.pitch ?? 0.14, () => b.pitch ?? 0.14, (v) => { b.pitch = v; })),
       group('How it is drawn',
         slider('Depth', 'How deep the stones stand as the eye moves over them, as a multiple of their true height. Too much stretches the sides of tall stones.', 0, 2, 0.05, '', fm.depth ?? 0.7, () => m.depth ?? 0.7, (v) => { m.depth = v; }),
@@ -271,7 +331,7 @@ async function main() {
   frame();
   (window as unknown as Record<string, unknown>).cragGround = { bench, results: () => results, scene: (name: string) => pick(name), grounds: () => grounds.map((g) => ({ id: g.id, name: g.name })),
     /** The ground on show as edited, and changing one of its numbers by its place in the file ('bake.most', 'material.depth', 'scatter.0.options.density'). */
-    ground: () => structuredClone(edited), set: (path: string, value: number | string) => { const keys = path.split('.'); let at = edited as unknown as Record<string, unknown>; for (const k of keys.slice(0, -1)) at = (at[k] ??= {}) as Record<string, unknown>; at[keys[keys.length - 1]] = value; clearTimeout(pending); show(true); results = []; frame(); report(); panel(); }, save, stones: (on: boolean) => { stonesOn = on; for (const s of scatters) s.group.visible = on; frame(); }, at: (z: number) => { along = z; frame(); }, screenshot: () => { frame(); return canvas.toDataURL('image/png'); }, facts: () => facts };
+    ground: () => structuredClone(edited), set: (path: string, value: number | string) => { const keys = path.split('.'); let at = edited as unknown as Record<string, unknown>; for (const k of keys.slice(0, -1)) at = (at[k] ??= {}) as Record<string, unknown>; at[keys[keys.length - 1]] = value; clearTimeout(pending); show(true); results = []; frame(); report(); panel(); }, save, exportZip, stones: (on: boolean) => { stonesOn = on; for (const s of scatters) s.group.visible = on; frame(); }, at: (z: number) => { along = z; frame(); }, screenshot: () => { frame(); return canvas.toDataURL('image/png'); }, facts: () => facts };
   (window as unknown as { __ready: boolean }).__ready = true;
   if (!shot) requestAnimationFrame(tick);
 }

@@ -69,7 +69,7 @@ export interface Fabric { beds: number; bedVary: number; dip: number; strike: nu
  * broken face is, how many corners are broken off by flat cuts and how deep those cuts go. */
 export interface Break { loss: number; depth: number; rough: number; chips: number; chipDepth: number }
 /** The shapes a landform may be (shape.ts says what each is). */
-export const SHAPES = ['stack', 'spire', 'fin', 'ledge', 'dome', 'pavement', 'arch', 'hoodoo', 'cone', 'face', 'cluster', 'split', 'column', 'column-length', 'flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pools', 'grooves', 'bluehole', 'blowhole', 'pillows', 'tube', 'chimneys', 'armour'] as const;
+export const SHAPES = ['stack', 'spire', 'fin', 'ledge', 'dome', 'pavement', 'arch', 'hoodoo', 'cone', 'face', 'cluster', 'split', 'column', 'column-length', 'flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pools', 'grooves', 'bluehole', 'blowhole', 'pillows', 'tube', 'chimneys', 'armour', 'shell'] as const;
 /** The pieces of worked stone (masonry.ts). `kit` gives a wall, a corner, a tower, a battlement, a slit and a gate from one recipe. */
 export const WORKS = ['kit', 'wall', 'corner', 'tower', 'battlement', 'slit', 'gate', 'ruin', 'steps', 'paving', 'bridge', 'plinth'] as const;
 /** Rounding of outer edges and corners, how far the joints have opened into cracks, and how far soft beds stand back. */
@@ -176,7 +176,7 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   // a notch, a heap of stones, a length of column, and the rest. It has beds and two sets of joints as other rock
   // has, shown as ledges, steps and clefts on whatever shape it is.
   landform: {
-    form: [pick('shape', SHAPES, 'stack'), num('width', 0.2, 16, 5), num('height', 0.1, 16, 6), num('depth', 0.2, 16, 4), num('bury', 0, 4, 0.8), num('taper', 0, 1, 0.4), num('lean', 0, 60, 0),
+    form: [pick('shape', SHAPES, 'stack'), num('width', 0.03, 16, 5), num('height', 0.01, 16, 6), num('depth', 0.03, 16, 4), num('bury', 0, 4, 0.8), num('taper', 0, 1, 0.4), num('lean', 0, 60, 0),
       num('undercut', 0, 1, 0), num('overhang', 0, 1, 0), num('bench', 0, 1, 0), num('gully', 0, 1, 0), num('curve', -1, 1, 0), num('hole', 0, 1, 0.5), int('group', 1, 12, 1), int('variants', 1, 4, 1)],
     fabric: [num('beds', 0.03, 4, 0.8), num('bedVary', 0, 1, 0.6), num('dip', 0, 85, 3), num('strike', 0, 180, 20), num('jointA', 0.1, 6, 1.8), num('jointB', 0.1, 6, 2.2), num('jointAngle', 50, 90, 80), num('jointVary', 0, 1, 0.6), num('wander', 0, 1, 0.7), num('persist', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.3), num('rough', 0, 1, 0.4)],

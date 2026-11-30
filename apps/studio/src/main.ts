@@ -49,6 +49,8 @@ const view = {
   level: (LEVELS as readonly string[]).includes(params.get('level') ?? '') ? params.get('level')! : shot ? '0' : 'auto',
   show: (SHOWS as readonly string[]).includes(params.get('show') ?? '') ? (params.get('show') as Show) : 'lit' as Show,
   wire: params.has('wire'),
+  // (how wet the rock looks, 0 to 1: a run-time switch on the lit material, not part of the build)
+  wet: Math.min(1, Math.max(0, Number(params.get('wet')) || 0)),
   // (what is under the ground line is hidden unless asked for: it is buried when the piece is stood on land)
   whole: params.has('whole'),
   // (a cliff recipe that gives a kit: every piece in a row, or one piece by name; the first piece if neither)
@@ -91,6 +93,7 @@ function show(rock: Rock, reply?: BuildReply) {
   next.setLevel(rock.pieces[0].levels.length > 1 && view.level !== 'auto' ? Number(view.level) : 'auto');
   if (rock.pieces[0].levels[0].maps) next.setShow(view.show);
   next.setWireframe(view.wire);
+  next.setWet(view.wet);
   stage.setSpecimen(next, !fresh);
   fresh = false;
   object?.dispose();
@@ -203,6 +206,8 @@ const inspector = createInspector($('panel'), {
   view: {
     get light() { return view.light; }, lights: LIGHTINGS, get level() { return view.level; }, levels: LEVELS, get show() { return view.show; }, shows: SHOWS, get wire() { return view.wire; }, get piece() { return view.kit ? 'row' : view.piece || 'first'; }, pieces: PIECES, get whole() { return view.whole; }, get detail() { return view.detail; }, details: DETAILS,
     setLight: (v) => setLight(v as Lighting), setLevel: (v) => setLevel(v), setShow: (v) => setShow(v as Show), setWire: (v) => setWire(v), setWhole: (v) => setWhole(v), setPiece: (v) => pickPiece(v), setDetail: (v) => setDetail(v),
+    // (no Wet row on a `shot` page: the gate's pictures include the panel)
+    ...(shot ? {} : { get wet() { return view.wet; }, setWet: (v: number) => setWet(v) }),
   },
 });
 function change(edit: (r: Recipe) => void, key: string) {
@@ -241,6 +246,7 @@ function gameButton() {
   b.setAttribute('aria-pressed', String(on));
   b.querySelector('span')!.textContent = on ? `Game ready · ${view.detail}` : 'Game ready';
 }
+function setWet(v: number) { view.wet = Math.min(1, Math.max(0, Number(v) || 0)); object?.setWet(view.wet); inspector.sync(work); address(); stage?.render(); }
 function setWire(on: boolean) { view.wire = on; object?.setWireframe(on); inspector.sync(work); address(); stage?.render(); }
 function address() {
   if (shot) return;
@@ -248,6 +254,7 @@ function address() {
   if (view.light !== 'studio') q.set('light', view.light);
   if (view.level !== 'auto') q.set('level', view.level);
   if (view.show !== 'lit') q.set('show', view.show);
+  if (view.wet > 0) q.set('wet', String(view.wet));
   if (view.whole) q.set('whole', '');
   if (view.kit) q.set('kit', ''); else if (view.piece) q.set('piece', view.piece);
   if (view.detail !== '100%') q.set('detail', view.detail.replace('%', ''));
@@ -429,6 +436,8 @@ const api = {
   form: () => forms?.form() ?? 'detailed', setForm: async (f: Form, far?: 2 | 3) => { if (far) forms?.setFar(far); forms?.set(f); await whenBuilt(); },
   setAtDistance: (on: boolean) => { forms?.setAtDistance(on); stage?.render(); return forms?.range() ?? 0; },
   setShow: (s: Show) => setShow(s),
+  /** How wet the lit rock looks, 0 (dry, as baked) to 1 (soaked); kept for every rock shown after. */
+  setWet: (v: number) => setWet(v),
   /** Builds the recipe in full now; resolves with its figures. */
   build: async () => { rebuild(true); await whenBuilt(); return api.stats(); },
   whenBuilt: async () => { await whenBuilt(); },

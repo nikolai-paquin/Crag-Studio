@@ -44,6 +44,10 @@ export interface GroundOptions {
   shapes?: 'stones' | 'shells' | 'branches';
   /** How light the fine stuff between the stones is, as a share of the rock's own colour (default 0.45). */
   fines?: number;
+  /** Ripples only. `bend`: how far they bend as they run, 0 to 1 (default 0.3). `forks`: how often a crest splits
+   * in two or ends, 0 (never, the default) to 1: two sets of ripples, one with a ripple more across the square than
+   * the other, each showing in patches, so that where one gives way to the other the crests fork. */
+  bend?: number; forks?: number;
   /** The colour of the fine stuff, '#rrggbb', where it is not the stones' own rock ground small: pale mud under
    * black nodules, sand under shells. `fines` still lightens or darkens it. */
   floor?: string;
@@ -77,6 +81,7 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   const r = normalise(input), f = r.form, S = Math.max(64, Math.round(options.size ?? 1024));
   const most = options.most ?? f.width, least = Math.min(most, options.least ?? 0.25 * most), span = options.span ?? Math.max(1, 16 * most);
   const want = Math.min(0.98, Math.max(0.05, options.cover ?? 0.92)), pattern = options.pattern ?? 'none', relief = options.relief ?? 0.03, seed = (options.seed ?? r.seed) | 0;
+  const bendBy = options.bend === undefined ? 1 : Math.min(1, Math.max(0, options.bend)) / 0.3, forks = Math.min(1, Math.max(0, options.forks ?? 0));
   const kind = options.shapes ?? 'stones', fines = options.fines ?? 0.45, round = kind === 'stones' ? r.weather.round ?? 0.5 : 1, flat = Math.min(1.2, Math.max(0.15, f.height / f.width)), long = Math.min(1.5, Math.max(0.5, f.depth / f.width));
   const s1 = (seed ^ 0x1b873593) | 0, s2 = (seed ^ 0x7ed55d16) | 0, s3 = (seed ^ 0x45d9f3b3) | 0;
   // The pattern: a height added to the ground everywhere, which the stones ride on. It repeats with the square.
@@ -89,10 +94,18 @@ export function buildGround(input: Recipe, options: GroundOptions = {}): Ground 
   const bend = (z: number) => { const v = (z / span) * TWO_PI; return 0.5 * sin(2 * v + p2) + 0.3 * sin(5 * v + p4) + 0.2 * sin(9 * v + p1); };
   const pattern1 = (x: number, _z: number): number => {
     if (pattern === 'ripples' || pattern === 'current') {
-      const lop = pattern === 'current', t = (x / span) * lines + (lop ? 0.45 : 0.16) * bend(_z), g = t - Math.floor(t);
+      const lop = pattern === 'current', wander = (lop ? 0.45 : 0.16) * bendBy * bend(_z);
       // (a wave ripple: a rounded trough and a sharp crest, the same both ways. A current's: a long back, a short front)
-      if (!lop) { const a = 2 * g - 1, b = a < 0 ? -a : a; return relief * (1 - b) * (1 - b); }
-      return relief * (g < 0.72 ? g / 0.72 : (1 - g) / 0.28) * (0.75 + 0.25 * sin((_z / span) * TWO_PI * 3 + p3 + 6.2832 * unit1(Math.floor(t), s3)));
+      const one = (count: number) => {
+        const t = (x / span) * count + wander, g = t - Math.floor(t);
+        if (!lop) { const a = 2 * g - 1, b = a < 0 ? -a : a; return relief * (1 - b) * (1 - b); }
+        return relief * (g < 0.72 ? g / 0.72 : (1 - g) / 0.28) * (0.75 + 0.25 * sin((_z / span) * TWO_PI * 3 + p3 + 6.2832 * unit1(Math.floor(t), s3)));
+      };
+      if (forks <= 0) return one(lines);
+      // (the second set, a ripple more across the square, shows in patches: at a patch's edge the crests of the
+      // two sets meet out of step, and there one forks or ends)
+      const u = (x / span) * TWO_PI, v = (_z / span) * TWO_PI, patch = 0.5 + 0.3 * sin(u + 2 * v + p1) + 0.2 * sin(3 * v - 2 * u + p4), w = (patch - (0.95 - 0.7 * forks)) / 0.12, share = w <= 0 ? 0 : w >= 1 ? 1 : w * w * (3 - 2 * w);
+      return share <= 0 ? one(lines) : share >= 1 ? one(lines + 1) : (1 - share) * one(lines) + share * one(lines + 1);
     }
     if (pattern === 'rake') { const t = (x / span) * lines, g = 2 * (t - Math.floor(t)) - 1, a = g < 0 ? -g : g; return relief * (1 - a * a * a); }
     if (pattern === 'tracks') { let d = 0; for (const at of [0.32, 0.68]) { const off = Math.abs(x / span - at) * span, w = 0.16; if (off < w) d -= relief * (1 - (off / w) * (off / w)); } return d + relief; }

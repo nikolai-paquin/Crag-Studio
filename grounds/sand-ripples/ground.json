@@ -13,14 +13,15 @@
     "pattern": "ripples",
     "pitch": 0.12,
     "relief": 0.03,
-    "swell": 0.01
+    "swell": 0.01,
+    "forks": 0.5
   },
   "material": {
     "depth": 1
   },
   "scatter": [
     {
-      "stones": "shore-boulders",
+      "stones": "seabed-boulders",
       "options": {
         "density": 0.004,
         "least": 0.4,

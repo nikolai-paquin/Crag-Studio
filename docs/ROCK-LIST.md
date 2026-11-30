@@ -95,6 +95,16 @@ Not done, and why:
 - **No water surface from below, no light shafts, no particles.** Terrain's to draw.
 - **Shells and coral branches are in the baked ground only.** The stones stood round the eye on those grounds are small rounded stones, since a shell is too thin to be a closed mesh at these budgets.
 
+## The follow-up of 2026-11-29 (the owner: "go ahead and do all of this")
+
+Done: a reef wall kit (the limestone kit's walls in the reef's surface); sea shells as stood meshes (`shell`); seabed boulders for the grounds under water; ripples that bend more and fork; an export button on the ground page and `crag ground` reading a ground file; many-sided crystals in place of square ones; phonolite and komatiite made less ragged; a file fitted to its budget when a shape is put in another rock; the scree's depth eased so its stones' sides stretch less; voussoirs in masonry's arches; a wet and dry switch at run time; the heaps' stones a little prouder (`weather.recess`); cheaper caustics on the ground page; written asks for Terrain (`docs/TERRAIN-ASK-SEA.md`) and Foliage (`docs/FOLIAGE-ASK-SEA.md`).
+
+Still not done, and why:
+- **Coral branches as stood meshes.** A thin rod loses about 8% of its volume at a stone's lowest level (40 triangles) whatever its seed or proportions, and the limit is 5%. They stay in the baked ground; the stones stood on that ground are small rounded coral rubble.
+- **Heaps much prouder than they are.** The same limit: past about a quarter of a stone standing out, the lowest level fails.
+- **Holes that go on down, and living things**: asked of Terrain and Foliage, not done here.
+- **From the earlier list**: budgets of their own for the new kinds (the owner's to set); a fuller lichen; a plinth joined to a crag; tall faces with the beds running through from row to row; landforms stood by rule from a mask; ice that is clear. Each is a piece of work of its own.
+
 ## 1. Shapes still to make
 
 ### Cliffs and faces

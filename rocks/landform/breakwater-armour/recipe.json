@@ -19,7 +19,8 @@
     "rough": 0.077
   },
   "weather": {
-    "round": 0.05
+    "round": 0.05,
+    "recess": 0.4
   },
   "surface": {
     "colour": "#8b8782",

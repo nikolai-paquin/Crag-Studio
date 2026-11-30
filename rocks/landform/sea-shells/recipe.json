@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "sea-shells",
+  "name": "Sea shells",
+  "kind": "landform",
+  "seed": 401,
+  "form": {
+    "shape": "shell",
+    "width": 0.07,
+    "height": 0.022,
+    "depth": 0.065,
+    "bury": 0.004,
+    "variants": 4
+  },
+  "break": {
+    "rough": 0.1
+  },
+  "weather": {
+    "round": 1
+  },
+  "surface": {
+    "colour": "#e6dcc8",
+    "colourDark": "#b39c7c",
+    "tintVary": 0.7,
+    "bands": 0.8,
+    "stain": 0,
+    "sheen": 0.4
+  }
+}

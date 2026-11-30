@@ -21,7 +21,7 @@
       }
     },
     {
-      "stones": "shore-boulders",
+      "stones": "seabed-boulders",
       "options": {
         "density": 0.02,
         "least": 0.5,
