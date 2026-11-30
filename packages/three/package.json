@@ -1,9 +1,14 @@
 {
   "name": "@crag/three",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The three.js adapter for Crag: rock pieces with their baked maps and levels of detail, and the stage.",
   "license": "MIT",
-  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/nikolai-paquin/Crag-Studio.git", "directory": "packages/three" },
+  "homepage": "https://github.com/nikolai-paquin/Crag-Studio#readme",
+  "bugs": "https://github.com/nikolai-paquin/Crag-Studio/issues",
+  "keywords": ["rock", "cliff", "boulder", "procedural", "webgl", "three", "gltf", "lod"],
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -14,6 +19,6 @@
   },
   "files": ["dist"],
   "scripts": { "build": "vite build && tsc -p tsconfig.build.json" },
-  "dependencies": { "@crag/core": "*" },
+  "dependencies": { "@crag/core": "^0.1.0" },
   "peerDependencies": { "three": ">=0.170.0 <0.200.0" }
 }

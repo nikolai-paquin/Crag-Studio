@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0 (2026-11-30, not published)
+
+- The three packages are version 0.1.0 and no longer marked private; `@crag/three` and `@crag/export` ask for `@crag/core` `^0.1.0`. Each carries a README and the licence. `@crag/export` now ships its type declarations (it pointed at source that was not in the package).
+- The README says what the tool makes today. Packed, installed into an empty project outside the repository, and used from there: a build, a GLB, the adapter and the `crag` command, with types checked.
+
 ## M3, kinds of rock (2026-11-27, in review)
 
 - Columnar rock (`fabric.columns`, `columnVary`): a body of its own, columns as the cells of a jittered honeycomb, each ending at its own height.
