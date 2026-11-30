@@ -32,6 +32,9 @@ const saveGround = (): Plugin => ({
 
 // The studio reads the packages' source directly (no build step between them) and the recipes from rocks/.
 export default defineConfig({
+  // Where the built studio is served from. '/' unless CRAG_BASE says otherwise: the public demo on GitHub Pages lives
+  // under /<repository name>/, and its workflow (.github/workflows/pages.yml) sets this.
+  base: process.env.CRAG_BASE ?? '/',
   plugins: [saveGround()],
   resolve: {
     alias: {

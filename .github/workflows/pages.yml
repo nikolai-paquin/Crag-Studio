@@ -1,0 +1,41 @@
+# Builds the studio and puts it on GitHub Pages as the public demo.
+# The studio is a static page: the recipes are bundled into it and every rock is built in the visitor's browser.
+# Needs the repository's Pages source set to "GitHub Actions" (Settings, Pages).
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The site lives under /<repository name>/, so the studio is built with that as its base.
+      - run: npm run build -w apps/studio
+        env:
+          CRAG_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/studio/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
