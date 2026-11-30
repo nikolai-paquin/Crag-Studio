@@ -8,6 +8,9 @@
 //   base colour (sRGB); normal (tangent space, +Y up); occlusion, roughness and metalness packed in red, green and
 //   blue as glTF expects; and, named in the material's extras, the height picture (red height about the level's
 //   surface, green the vein mask, blue the foot mask) with the height's range in metres.
+// A clear rock (ice, `surface.clear` above 0) has three more of the standard extensions on each material, and only
+// then: KHR_materials_transmission (how much light goes through), KHR_materials_ior (1.31, ice's) and
+// KHR_materials_volume (one thickness for the piece, half its least breadth, and the blue light turns going through).
 import type { Level, Maps, Recipe, Rock } from '@crag/core';
 import { encodeJPEG } from './jpeg';
 import { encodePNG, rgbaToRgb } from './png';
@@ -32,6 +35,15 @@ export interface ExportResult { glb: Uint8Array; levels: { level: number; triang
 export const GLB_BUDGET: Record<string, number> = { stone: 0.4 * 1048576, boulder: 1.2 * 1048576, block: 3 * 1048576, cliff: 3.5 * 1048576 };
 
 const COVERAGE = [0.35, 0.14, 0.05, 0.012];
+// (ice's index of refraction, and the colour white light becomes after so many metres of it, linear light: the same
+// numbers the three.js adapter draws a clear rock with, packages/three/src/ice.ts)
+const ICE = { ior: 1.31, attenuationColor: [0.35, 0.68, 0.9], attenuationDistance: 1 };
+type Glass = Record<string, unknown>;
+const glassOf = (clear: number, b: { min: number[]; max: number[] }): Glass | undefined => clear > 0 ? {
+  KHR_materials_transmission: { transmissionFactor: Math.min(1, clear) },
+  KHR_materials_ior: { ior: ICE.ior },
+  KHR_materials_volume: { thicknessFactor: Math.max(0.05, 0.5 * Math.min(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2])), attenuationDistance: ICE.attenuationDistance, attenuationColor: ICE.attenuationColor },
+} : undefined;
 
 /** The GLB file of a built rock (a full build, with maps). */
 export async function exportGLB(rock: Rock, recipe: Recipe | null, options: ExportOptions = {}): Promise<ExportResult> {
@@ -71,34 +83,36 @@ async function write(rock: Rock, recipe: Recipe | null, options: ExportOptions):
     textures.push({ sampler: 0, source: images.length - 1 });
     return textures.length - 1;
   };
-  const material = async (name: string, m: Maps) => {
+  const material = async (name: string, m: Maps, glass?: Glass) => {
     const colour = await picture(`${name}_colour`, m.colour, m.size, quality), normal = await picture(`${name}_normal`, m.normal, m.size, Math.min(100, quality + 6));
     const orm = await picture(`${name}_orm`, m.orm, m.size, quality), height = await picture(`${name}_height`, m.height, m.size, quality);
     materials.push({
       name, pbrMetallicRoughness: { baseColorTexture: { index: colour }, metallicRoughnessTexture: { index: orm }, roughnessFactor: 1, metallicFactor: 1 },
       normalTexture: { index: normal }, occlusionTexture: { index: orm },
       extras: { crag: { height: { index: height, channels: 'R height, G vein mask, B foot mask' }, heightRange: m.heightRange } },
+      ...(glass ? { extensions: glass } : {}),
     });
     return materials.length - 1;
   };
-  const mesh = async (name: string, l: Level) => {
+  const mesh = async (name: string, l: Level, glass?: Glass) => {
     if (!l.maps) throw new Error('Only a full build (with maps) can be exported.');
     const count = l.positions.length / 3, index = count < 65536 ? Uint16Array.from(l.indices) : l.indices;
     accessors.push({ bufferView: view(bytesOf(index), 34963), componentType: count < 65536 ? 5123 : 5125, count: index.length, type: 'SCALAR' });
     const indices = accessors.length - 1;
-    meshes.push({ name, primitives: [{ attributes: { POSITION: accessor(l.positions, 'VEC3', 3, true), NORMAL: accessor(l.normals, 'VEC3', 3), TANGENT: accessor(l.tangents, 'VEC4', 4), TEXCOORD_0: accessor(l.uvs, 'VEC2', 2) }, indices, material: await material(name, l.maps) }] });
+    meshes.push({ name, primitives: [{ attributes: { POSITION: accessor(l.positions, 'VEC3', 3, true), NORMAL: accessor(l.normals, 'VEC3', 3), TANGENT: accessor(l.tangents, 'VEC4', 4), TEXCOORD_0: accessor(l.uvs, 'VEC2', 2) }, indices, material: await material(name, l.maps, glass) }] });
     return meshes.length - 1;
   };
-  const root: Record<string, unknown> = { name: rock.id, children: [] as number[], extras: { generator: 'crag', kind: rock.kind, ...(recipe ? { recipe } : {}) } };
+  const clear = rock.clear ?? 0;
+  const root: Record<string, unknown> = { name: rock.id, children: [] as number[], extras: { generator: 'crag', kind: rock.kind, ...(clear > 0 ? { clear } : {}), ...(recipe ? { recipe } : {}) } };
   nodes.push(root);
   const written: ExportResult['levels'] = [];
   for (const piece of rock.pieces) {
     const want = (options.levels ?? piece.levels.map((_, i) => i)).filter((i) => i >= 0 && i < piece.levels.length);
     if (!want.length) throw new Error('No such level.');
-    const ids: number[] = [];
+    const ids: number[] = [], glass = glassOf(clear, piece.bounds);
     for (const i of want) {
       const name = `${piece.name}_LOD${i}`;
-      nodes.push({ name, mesh: await mesh(name, piece.levels[i]) });
+      nodes.push({ name, mesh: await mesh(name, piece.levels[i], glass) });
       ids.push(nodes.length - 1);
       written.push({ level: i, triangles: piece.levels[i].triangles, map: piece.levels[i].maps!.size });
     }
@@ -110,7 +124,7 @@ async function write(rock: Rock, recipe: Recipe | null, options: ExportOptions):
   }
   const json = {
     asset: { version: '2.0', generator: 'crag' },
-    ...(written.length > rock.pieces.length ? { extensionsUsed: ['MSFT_lod'] } : {}),
+    ...(written.length > rock.pieces.length || clear > 0 ? { extensionsUsed: [...(written.length > rock.pieces.length ? ['MSFT_lod'] : []), ...(clear > 0 ? ['KHR_materials_transmission', 'KHR_materials_ior', 'KHR_materials_volume'] : [])] } : {}),
     scene: 0, scenes: [{ nodes: [0] }], nodes, meshes, materials, textures, images,
     samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 }],
     accessors, bufferViews: views, buffers: [{ byteLength: length + ((4 - (length % 4)) % 4) }],

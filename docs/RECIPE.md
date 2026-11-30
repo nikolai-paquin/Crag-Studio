@@ -31,6 +31,7 @@ Fields are added when the milestone that makes them do something arrives. The fu
 | `bury` | 0 to 3 m (0.15, 0.6) | How far it reaches below the ground line, at least. |
 | `batter` | cliff only, 0 to 30° (5) | How far the face leans back from upright. |
 | `variants` | cliff only, 1 to 4 (1) | How many different wall pieces the recipe gives. With more than one it is a kit (the walls, a cap, a nose and a corner): see "A kit" below. |
+| `tiers` | cliff kit only, 1 to 4 (1) | How many rows of a tall face the kit has pieces for. Each row above the first has walls, a nose and a corner of its own (`wall-a@1`, `nose@1`, ...), cut from the same rock higher and further back, so the beds run on from row to row: see "A kit" below. Not for columnar rock. |
 | `relief` | cliff only, 0 to 1 (0.7) | How much the face stands forward and back: broad swells, pillars between joints that stand forward or back of their neighbours, and tops at different heights. |
 
 A boulder's largest dimension sets its size class, which sets the budgets: under 1 m a **stone**, under 4 m a **boulder**, otherwise a **block**. A cliff piece is always budgeted as a **cliff**.
@@ -128,7 +129,9 @@ The surface fields are as for other rock.
 | `stain` | 0 to 1 (0.5) | How much dark staining runs down the steep faces. |
 | `speckle` | 0 to 1 (0) | How speckled with crystals the rock is, as granite is: dark and pale grains. They are drawn no smaller than about two and a half texels of the piece's maps, so on a large piece they are larger than life. |
 | `sheen` | 0 to 1 (0) | How much smoother than plain stone the surface is, as slate's cleaved faces are. |
-| `lichen` | 0 to 1 (0) | How much lichen grows on the rock: ragged streaks of dull yellow-green and pale grey, drawn out down the rock. |
+| `lichen` | 0 to 1 (0) | How much lichen grows on the rock: colonies of crust, each roughly round, grown out from where it settled until it met its neighbours along a dark line (cells after S. Worley, 1996; `packages/core/src/lichen.ts`). Each colony is one species by lot: yellow-green map lichen cracked into plates on a black rim, a pale grey crust with a whiter margin, a chalky white, a dark grey-green, and orange, mostly on the highest parts where birds perch; large grey and orange colonies die back in the middle into rings. It grows most on open faces and tops, less in hollows, little under overhangs, and fades out near the ground line. There is no north in a recipe, so it has no shaded side. Colour, finish and a little relief in the normal map only. |
+| `lichenSize` | 0.03 to 0.6 m (0.14) | About how far apart the lichen's colonies are (most are smaller than this, a few larger). On a large piece they are drawn no smaller than its maps can hold: seven times two and a half texels of level 0's maps, about 0.1 to 0.2 m on a block or a cliff piece. |
+| `clear` | 0 to 1 (0) | Ice: how far the rock lets light through. Its colour becomes pale blue and smooth where it is solid and milky white and rough where it is bubbly (in bands along its layers, and in patches) or cracked (in its hollows). The built rock carries it (`rock.clear`); the three.js adapter draws it with a physical material that lets light through (ice's index of refraction, 1.31, one thickness for the piece, half its least breadth, and a blue tint over a metre), and the exporter writes `KHR_materials_transmission`, `KHR_materials_ior` and `KHR_materials_volume` on its materials, which `loadRock` reads back. The preview, coloured at its vertices, is drawn opaque. A rock without it is written as before. |
 | `pits` | 0 to 1 (0) | How pitted the surface is with small hollows, in patches, as limestone and bubbly basalt are. |
 
 ## Landforms: rock in a shape of its own
@@ -166,7 +169,19 @@ The surface fields are as for other rock.
 
 ## Worked stone
 
-`kind: "masonry"` (`packages/core/src/masonry.ts`): stones laid in courses, each course breaking joint with the one below. `fabric.beds` is a course's height, `fabric.jointA` a stone's length, `form.depth` the wall's thickness; `weather.open` at 1 is a dry wall's deep joint, `break.loss` takes stones out of the face. `form.shape` `kit` gives six pieces of one wall from one recipe (`wall`, `corner`, `tower`, `battlement`, `slit`, `gate`); the others are single pieces (`ruin`, `steps`, `paving`, `bridge`, `plinth`, or any one of the kit's).
+`kind: "masonry"` (`packages/core/src/masonry.ts`): stones laid in courses, each course breaking joint with the one below. `fabric.beds` is a course's height, `fabric.jointA` a stone's length, `form.depth` the wall's thickness; `weather.open` at 1 is a dry wall's deep joint, `break.loss` takes stones out of the face. `form.shape` `kit` gives six pieces of one wall from one recipe (`wall`, `corner`, `tower`, `battlement`, `slit`, `gate`); the others are single pieces (`ruin`, `steps`, `paving`, `bridge`, `plinth`, `crag-plinth`, or any one of the kit's).
+
+### A wall on a crag
+
+`form.shape` `crag-plinth` is two kinds of stone in one closed piece: the top of a crag, rock in place, with a wall built up from it (`rocks/masonry/crag-plinth`, `rocks/masonry/castle-crag`). The rock is jointed into blocks about 1.7 m long, bedded, broken rough, standing a hand to a foot forward of the wall's faces and spreading outward as it goes down; its shoulder falls away from the wall's foot. The courses stay level: where the rock stands higher a course's stones are scribed to it (their bottoms cut to the rock, their ends cut short against a step, a mortar joint following the rock), and a course left only a sliver high over the rock is filled with small levelling stones. The top is a level course at `form.height`, so a plain wall of the same `beds`, `jointA` and `depth` stands on it; its ends are cut square, to stand beside an outcrop or another piece.
+
+| Field | Range | What it does |
+|---|---|---|
+| `form.rock` | 0 to 10 m (default 1.2) | How high the crag's top stands under the wall, on average, above the ground line. Kept at least 1.2 courses below `height`. |
+| `form.rockVary` | 0 to 1 (default 0.5) | How far the crag's top rises and falls along the wall, in broad swells and steps from block to block: 0 level, 1 by a metre or more. |
+| `surface.rockColour`, `surface.rockDark` | colours | The rock's lighter and darker colours. `colour` and `colourDark` are the worked stone's. |
+
+The rock takes the rest of `surface` from the recipe (covers, speckle, lichen), with bands along its beds at least 0.45 strong; `surface.stain` also runs dark streaks down the rock from the foot of the wall. The fields do nothing on any other shape.
 
 ## Sets of stones
 
@@ -206,6 +221,8 @@ A cliff recipe with `variants` above 1 gives several pieces, all cut from one ro
 Columnar rock (basalt) has the same kit: its cap's columns end lower the further back they stand, and its corner's colonnade goes round.
 
 - **A corner**, a half-round buttress: its face goes round a half-ellipse in plan and its body is deeper than a wall's. It stands where a face bends outward, whichever way the bend goes.
+
+- **Pieces for the rows above** (with `tiers` above 1): for row t (1 the second) a `wall-a@t`, `wall-b@t`, ..., `nose@t` and `corner@t`, each cut at the same place along the formation as its first-row piece but 0.75 t of the height higher and t thirds of the depth further back in the rock. Only the rock's structure is read there (its beds, joints, blocks, colour bands, and the covers that go by height such as a water line); the piece's face, foot and ground line are its own, so each is a closed solid within the cliff budget like any other. `standLine(..., { tiers })` stands row t of such a kit from its `@t` pieces, 0.75 t of a height up and t thirds of a depth back, so a bed at the top of one row is at the same height at the foot of the next. Rows above the last that has pieces use the highest ones there are, and their beds do not run on.
 
 Each piece is built, budgeted and exported by itself (`build(recipe, { piece: 'wall-b' })`; `kitOf(recipe)` lists them). A cliff of one variant is a single piece whose ends turn back, as a nose's do. A kit's face wants little `relief` (0.35 to 0.5): a face that stands far forward and back shows on a slope as separate teeth with ground between. For steep ground give a kit a deeper `bury` (the canyon kit has 1.5 m), so that no foot is left hanging where the slope falls away in front of it. A deeper foot costs bytes: at 2 m two of that kit's pieces went over the GLB budget.
 

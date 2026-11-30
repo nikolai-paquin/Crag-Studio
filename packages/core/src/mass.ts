@@ -86,6 +86,10 @@ export interface Mass {
   /** Each bed's hardness, 0 (softest) to 1, from index lo[0] - EDGE. */
   hard: Float64Array;
   seed: number;
+  /** A cliff piece for a row above the first (see kitOf's tiers): where the piece's own origin lies in the formation
+   * besides `shift`, metres (up, and back into the hill as -z). Its beds, joints and blocks are the formation's
+   * there, so they carry on from the row below. Absent for every other piece. */
+  lift?: V;
 }
 
 const planeAt = (f: Family, k: number) => (k + (unit1(k, f.seed) - 0.5) * f.jitter) * f.s;
@@ -110,10 +114,15 @@ export function frontOutline(seed: number, swell: number, x: number): number {
 }
 
 /** Builds the mass for a recipe: its three plane families and which blocks are rock. */
-export function createMass(r: Recipe, seed: number, window: { at: number; turned: boolean; role?: 'wall' | 'cap' | 'nose' | 'corner' } = { at: 0, turned: true }): Mass {
+export function createMass(r: Recipe, seed: number, window: { at: number; turned: boolean; role?: 'wall' | 'cap' | 'nose' | 'corner'; up?: number; back?: number } = { at: 0, turned: true }): Mass {
   // (a cliff piece is a window on a formation that runs on along x: `at` is where the window's middle lies along
   // it. Two pieces of one recipe at different places are cut from the same rock, so its beds run through both.)
   const X0 = r.kind === 'cliff' ? window.at : 0;
+  // (a piece for a row above the first is a window raised by `up` and set back by `back`. Only the rock's structure
+  // is read there: its plane families are slid so that a point of the piece finds the formation's beds and joints
+  // as they are at that point raised and set back. Everything else (its face, its foot, its ground line, what falls
+  // away) stays the piece's own, so it is built as any other piece and stood a row higher.)
+  const lift: V | null = r.kind === 'cliff' && ((window.up ?? 0) !== 0 || (window.back ?? 0) !== 0) ? [0, window.up ?? 0, -(window.back ?? 0)] : null;
   const { form, fabric } = r;
   const strike: V = [cos(fabric.strike * RAD), 0, sin(fabric.strike * RAD)];
   const bedN = norm(rotate([0, 1, 0], strike, fabric.dip * RAD));
@@ -129,6 +138,7 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
   // (a boulder's joints are slid so that a block's middle sits on the piece's middle: a boulder narrower than its
   // joint spacing is then one whole block, not the meeting of four)
   if (r.kind !== 'cliff') for (const f of [fam[1], fam[2]]) { const k = indexOf(f, 0); f.off = (planeAt(f, k) + planeAt(f, k + 1)) / 2; }
+  if (lift) for (const f of fam) f.off = f.n[0] * lift[0] + f.n[1] * lift[1] + f.n[2] * lift[2];
   const inv = inverseRows(fam[0].n, fam[1].n, fam[2].n);
   if (!inv) throw new Error('The beds and joints lie in one plane; change the dip or the joint angle.');
   const at = (ta: number, tb: number, tc: number): V => { const a = ta - fam[0].off, b = tb - fam[1].off, c = tc - fam[2].off; return [inv[0][0] * a + inv[0][1] * b + inv[0][2] * c, inv[1][0] * a + inv[1][1] * b + inv[1][2] * c, inv[2][0] * a + inv[2][1] * b + inv[2][2] * c]; };
@@ -156,8 +166,7 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
   for (let f = 0; f < 3; f++) {
     let tMin = Infinity, tMax = -Infinity;
     for (let c = 0; c < 8; c++) {
-      const t = fam[f].n[0] * (X0 + (c & 1 ? hx : -hx)) + fam[f].n[1] * (c & 2 ? y1 : y0 - 2 * fabric.beds) + fam[f].n[2] * (c & 4 ? z1 : z0)
-      
+      const t = fam[f].n[0] * (X0 + (c & 1 ? hx : -hx)) + fam[f].n[1] * (c & 2 ? y1 : y0 - 2 * fabric.beds) + fam[f].n[2] * (c & 4 ? z1 : z0) + (lift ? fam[f].off : 0);
       tMin = Math.min(tMin, t); tMax = Math.max(tMax, t);
     }
     lo[f] = indexOf(fam[f], tMin) - 1;
@@ -359,7 +368,7 @@ export function createMass(r: Recipe, seed: number, window: { at: number; turned
   const base = -(form.bury + Math.max(0.02, 0.03 * form.height));
   min[1] = Math.max(min[1], base);
   if (face) max[1] = Math.min(max[1], face.top + 0.05);
-  return { fam, lo, dim, planes, keep, kept, thin, bounds: { min, max }, chips, heal, face, base, wander, shift: X0, hard, seed };
+  return { fam, lo, dim, planes, keep, kept, thin, bounds: { min, max }, chips, heal, face, base, wander, shift: X0, hard, seed, ...(lift ? { lift } : {}) };
 }
 
 const LIST = 9; // a point's own block and up to four each side, in each family
@@ -445,6 +454,8 @@ export const maxRecess = (m: Mass) => 0.45 * tightest(m);
 export function wanderAt(m: Mass, x: number, y: number, z: number, out: Float64Array) {
   const w = m.wander;
   if (!(w[0] > 0)) { out[0] = out[1] = out[2] = 0; return; }
+  // (a raised piece reads the wander where it lies in the formation, so its planes wander as the row below's do)
+  if (m.lift) { x += m.lift[0]; y += m.lift[1]; z += m.lift[2]; }
   const k = 1 / (1.7 * Math.min(m.fam[1].s, m.fam[2].s)), s = m.seed;
   out[0] = w[0] * vnoise(x * k * 0.6, y * k * 0.6, z * k * 0.6, (s ^ 0x13198a2e) | 0);
   // (the joints also swing slowly, over several blocks, by more: a joint followed up a face curves and leans)

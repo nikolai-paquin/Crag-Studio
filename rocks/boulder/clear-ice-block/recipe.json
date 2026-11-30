@@ -1,0 +1,6 @@
+{ "version": 1, "id": "clear-ice-block", "name": "Clear ice block", "kind": "boulder", "seed": 61,
+  "form": { "width": 1.8, "height": 1.2, "depth": 1.5, "bury": 0.15 },
+  "fabric": { "beds": 0.35, "bedVary": 0.7, "dip": 14, "jointA": 2.5, "jointB": 2.5, "wander": 0.5 },
+  "break": { "loss": 0, "rough": 0.1, "chips": 9, "chipDepth": 0.3 },
+  "weather": { "round": 0.9, "open": 0.3, "recess": 0 },
+  "surface": { "colour": "#cfe6f2", "colourDark": "#7fb4d6", "tintVary": 0.1, "bands": 0.5, "stain": 0, "sheen": 1, "clear": 0.85 } }

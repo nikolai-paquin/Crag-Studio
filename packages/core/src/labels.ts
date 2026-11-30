@@ -10,6 +10,7 @@ const UI: Record<string, Ui> = {
   bury: { label: 'Bury', step: 0.01, unit: 'm', help: 'How far the piece reaches below the ground line, so no edge shows when it is stood on land.' },
   batter: { label: 'Batter', step: 1, unit: '°', help: 'How far the cliff\'s face leans back from upright.' },
   variants: { label: 'Variants', step: 1, help: 'How many different wall pieces the recipe gives. With more than one it is a kit: walls that stand in a row, and a nose to end a row.' },
+  tiers: { label: 'Tiers', step: 1, help: 'A kit only: how many rows of a tall face it has pieces for. Each row above the first is cut from the same rock higher up and further back, so the beds run on from row to row.' },
   relief: { label: 'Relief', step: 0.01, help: 'How much the face stands forward and back in broad swells: buttresses and bays a few metres across.' },
   chips: { label: 'Broken faces', step: 1, help: 'How many faces the piece is broken to, all the way round a boulder: with a dozen or more nothing of the block it was cut from is left.' },
   chipDepth: { label: 'Break depth', step: 0.01, help: 'How deep the cuts that break the corners go.' },
@@ -36,7 +37,9 @@ const UI: Record<string, Ui> = {
   pits: { label: 'Pitting', step: 0.01, help: 'How pitted the surface is with small hollows, as limestone and bubbly basalt are.' },
   columns: { label: 'Column width', step: 0.01, unit: 'm', help: 'For columnar rock (basalt): how wide its columns are. 0 is rock without columns. With columns, bed thickness is how far apart they break across, dip tilts them, and the joint sets are not used.' },
   columnVary: { label: 'Column variation', step: 0.01, help: 'How far from a perfect honeycomb the columns are.' },
-  lichen: { label: 'Lichen', step: 0.01, help: 'How much lichen grows on the rock: patches and streaks of yellow-green and pale grey.' },
+  lichen: { label: 'Lichen', step: 0.01, help: 'How much lichen grows on the rock: round colonies of crust that meet along dark lines, in several species (yellow-green map lichen, pale grey, white, dark grey-green, and orange on the tops where birds perch). More on open faces and tops, less in hollows, under overhangs and near the ground.' },
+  lichenSize: { label: 'Lichen colony size', step: 0.01, unit: 'm', help: 'About how far apart the lichen\'s colonies are. On a large piece they are drawn no smaller than its maps can hold.' },
+  clear: { label: 'Clear (ice)', step: 0.01, help: 'How far the rock lets light through, as ice does: 0 opaque, 1 clear. Its colour becomes pale blue where it is solid and milky white where it is bubbly or cracked; the adapter draws it letting light through, and the exported file says so.' },
   lean_form: { label: 'Lean', step: 1, unit: '°', help: 'How far a fin, a slab, a stack or a spire leans from upright; on a dome, how much steeper one side is than the other.' },
   shape: { label: 'Shape', help: 'Which shape the piece is. A landform: a stack, a spire, a fin, a ledge, a dome, a pavement, an arch, a hoodoo, a cone, a face, a cluster of stones, a split boulder, a column, and grown stone. Worked stone: a kit of wall pieces, or one piece.' },
   undercut: { label: 'Undercut', step: 0.01, help: 'How far the foot is cut back: the notch the sea cuts in a stack or a cliff, a river\'s cut bank, a rock shelter.' },
@@ -80,6 +83,10 @@ const UI: Record<string, Ui> = {
   colour: { label: 'Colour', help: 'The rock\'s lighter colour.' },
   colourDark: { label: 'Dark colour', help: 'The rock\'s darker colour, mottled with the lighter one.' },
   tintVary: { label: 'Tint variation', step: 0.01, help: 'How much one bed or block differs in colour from the next.' },
+  rock: { label: 'Rock height', step: 0.05, unit: 'm', help: 'A crag plinth only: how high the crag\'s top stands under the wall, on average, above the ground line. The courses are scribed to it.' },
+  rockVary: { label: 'Rock rise and fall', step: 0.01, help: 'A crag plinth only: how far the crag\'s top rises and falls in steps along the wall: 0 level, 1 by a metre or more.' },
+  rockColour: { label: 'Rock colour', help: 'A crag plinth only: the lighter colour of the rock the wall stands on (Colour is the worked stone\'s).' },
+  rockDark: { label: 'Rock dark colour', help: 'A crag plinth only: the darker colour of the rock the wall stands on.' },
 };
 
 /** The label, step, unit and help line of one field. `layer` tells apart fields that share a key. */

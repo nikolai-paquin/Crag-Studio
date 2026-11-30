@@ -45,11 +45,19 @@ export interface Form { width: number; height: number; depth: number; bury: numb
    * ends are joints made to stand against a neighbour, a cap for the rim of a face, a nose whose ends turn back into
    * the hill, and a corner for an outward bend. */
   variants?: number;
+  /** A cliff kit only (variants above 1, not columnar rock), 1 to 4: how many rows of a tall face it gives pieces
+   * for. Each row above the first has walls, a nose and a corner of its own ("wall-a@1" and so on), cut from the same
+   * rock three quarters of a height higher and a third of a depth further back, which is where standLine() stands
+   * that row: the beds, joints and colour bands run on from row to row. */
+  tiers?: number;
   /** Dripstone only: how many growths run together in each piece. 1 gives the single growths (a stalagmite, a
    * stalactite, a column); 2 to 4 gives a cluster and a fringe of that many. */
   group?: number;
   /** An outcrop only: how much narrower it is at its top than at the ground, 0 (a straight-sided stack) to 1 (a point). */
-  taper?: number }
+  taper?: number;
+  /** A crag plinth only: how high the crag's top stands under the wall, metres above the ground line (on average),
+   * and how far it rises and falls along the wall, 0 (level) to 1. */
+  rock?: number; rockVary?: number }
 /** Beds (their thickness, how unequal, their tilt and the compass line they tilt about) and two sets of steep joints
  * (their spacings, the angle between the sets, how irregular). Lengths in metres, angles in degrees. */
 export interface Fabric { beds: number; bedVary: number; dip: number; strike: number; jointA: number; jointB: number; jointAngle: number; jointVary: number;
@@ -71,7 +79,7 @@ export interface Break { loss: number; depth: number; rough: number; chips: numb
 /** The shapes a landform may be (shape.ts says what each is). */
 export const SHAPES = ['stack', 'spire', 'fin', 'ledge', 'dome', 'pavement', 'arch', 'hoodoo', 'cone', 'face', 'cluster', 'split', 'column', 'column-length', 'flowstone', 'curtain', 'terrace', 'crystals', 'geode', 'pools', 'grooves', 'bluehole', 'blowhole', 'pillows', 'tube', 'chimneys', 'armour', 'shell'] as const;
 /** The pieces of worked stone (masonry.ts). `kit` gives a wall, a corner, a tower, a battlement, a slit and a gate from one recipe. */
-export const WORKS = ['kit', 'wall', 'corner', 'tower', 'battlement', 'slit', 'gate', 'ruin', 'steps', 'paving', 'bridge', 'plinth'] as const;
+export const WORKS = ['kit', 'wall', 'corner', 'tower', 'battlement', 'slit', 'gate', 'ruin', 'steps', 'paving', 'bridge', 'plinth', 'crag-plinth'] as const;
 /** Rounding of outer edges and corners, how far the joints have opened into cracks, and how far soft beds stand back. */
 export interface Weather { round: number; open: number; recess: number;
   /** How far the rock has been dissolved by water, as limestone is: joints widened into clefts, and on a cliff's
@@ -96,8 +104,14 @@ export interface Surface { colour: string; colourDark: string; tintVary: number;
   sheen?: number;
   /** How pitted the surface is with small hollows, as limestone and vesicular basalt are. */
   pits?: number;
-  /** How much lichen grows on the rock: patches and streaks of yellow-green and pale grey, more on faces than in hollows. */
-  lichen?: number;
+  /** How much lichen grows on the rock: colonies of crust of several species (lichen.ts), more on open faces and tops
+   * than in hollows, under overhangs or near the ground. `lichenSize`: about how far apart the colonies are, metres
+   * (drawn no smaller than a piece's maps can hold). */
+  lichen?: number; lichenSize?: number;
+  /** Ice: how far the rock lets light through, 0 (opaque, as all rock) to 1. The built rock carries it (`Rock.clear`),
+   * so the adapter draws it clear and the exporter writes the glTF extensions for it; its maps are pale blue where
+   * it is solid and milky where it is bubbly or cracked. */
+  clear?: number;
   /** Covers, each 0 (none) to 1: moss on tops and in damp hollows; snow lying on what faces up; a wet darkening; dark
    * desert varnish on old steep faces; a pale salt crust low down; soot. `waterline` is the height, metres above the
    * ground line, to which the rock stands in water: dark below, with a pale line at it (0 for none). */
@@ -115,7 +129,10 @@ export interface Surface { colour: string; colourDark: string; tintVary: number;
   /** What the rock is made of that shows on its skin: `pebbles` set in it (conglomerate); bands `fold`ed as gneiss's
    * are; `crossBed`, the sweeping tilted laminae of dune sandstone; `ropes`, the ropy skin of pahoehoe lava; `flint`,
    * dark nodules in lines along the beds (chalk). */
-  pebbles?: number; fold?: number; crossBed?: number; ropes?: number; flint?: number }
+  pebbles?: number; fold?: number; crossBed?: number; ropes?: number; flint?: number;
+  /** Masonry, a crag plinth only: the colours of the rock the wall stands on (the recipe's `colour` and `colourDark`
+   * are the worked stone's). */
+  rockColour?: string; rockDark?: string }
 
 export interface Recipe {
   version: number; id: string; name: string; kind: Kind; seed: number;
@@ -127,7 +144,7 @@ export const int = (key: string, min: number, max: number, def: number): FieldSp
 export const colour = (key: string, def: string): FieldSpec => ({ key, type: 'colour', default: def });
 
 const SURFACE = [colour('colour', '#9a6a4c'), colour('colourDark', '#5b4033'), num('tintVary', 0, 1, 0.35), num('bands', 0, 1, 0.5), num('stain', 0, 1, 0.5),
-  num('speckle', 0, 1, 0), num('sheen', 0, 1, 0), num('pits', 0, 1, 0), num('lichen', 0, 1, 0),
+  num('speckle', 0, 1, 0), num('sheen', 0, 1, 0), num('pits', 0, 1, 0), num('lichen', 0, 1, 0), num('lichenSize', 0.03, 0.6, 0.14), num('clear', 0, 1, 0),
   num('moss', 0, 1, 0), num('snow', 0, 1, 0), num('wet', 0, 1, 0), num('varnish', 0, 1, 0), num('salt', 0, 1, 0), num('soot', 0, 1, 0), num('waterline', 0, 12, 0),
   num('tide', 0, 12, 0), num('splash', 0, 1, 0), num('barnacles', 0, 1, 0), num('mussels', 0, 1, 0), num('algae', 0, 1, 0), num('coralline', 0, 1, 0), num('silt', 0, 1, 0), num('crust', 0, 1, 0),
   num('veins', 0, 1, 0), colour('veinColour', '#e8e2d2'), num('ore', 0, 1, 0), num('pebbles', 0, 1, 0), num('fold', 0, 1, 0), num('crossBed', 0, 1, 0), num('ropes', 0, 1, 0), num('flint', 0, 1, 0)];
@@ -186,15 +203,15 @@ const SCHEMA: Record<Kind, { readonly [L in Layer]: readonly FieldSpec[] }> = {
   // Worked stone (masonry.ts): walls of cut blocks laid in courses, each course breaking joint with the one below.
   // `beds` is the height of a course, `jointA` the length of a stone, `depth` the wall's thickness.
   masonry: {
-    form: [pick('shape', WORKS, 'kit'), num('width', 0.5, 16, 6), num('height', 0.2, 12, 4), num('depth', 0.2, 6, 1.2), num('bury', 0, 2, 0.4), num('batter', 0, 20, 0)],
+    form: [pick('shape', WORKS, 'kit'), num('width', 0.5, 16, 6), num('height', 0.2, 12, 4), num('depth', 0.2, 6, 1.2), num('bury', 0, 2, 0.4), num('batter', 0, 20, 0), num('rock', 0, 10, 1.2), num('rockVary', 0, 1, 0.5)],
     fabric: [num('beds', 0.08, 1.2, 0.35), num('bedVary', 0, 1, 0.2), num('jointA', 0.15, 3, 0.7), num('jointVary', 0, 1, 0.4)],
     break: [num('loss', 0, 1, 0.1), num('rough', 0, 1, 0.3)],
     weather: [num('round', 0, 1, 0.3), num('open', 0, 1, 0.5)],
-    surface: SURFACE,
+    surface: [...SURFACE, colour('rockColour', '#8a8478'), colour('rockDark', '#4f4a42')],
   },
   // A cliff piece: a length of wall with its face at z = 0 looking along +z, its back and foot in the ground.
   cliff: {
-    form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 5), num('relief', 0, 1, 0.7), int('variants', 1, 4, 1)],
+    form: [num('width', 4, 16, 10), num('height', 2, 12, 7), num('depth', 1, 6, 3), num('bury', 0, 3, 0.6), num('batter', 0, 30, 5), num('relief', 0, 1, 0.7), int('variants', 1, 4, 1), int('tiers', 1, 4, 1)],
     fabric: [num('beds', 0.05, 4, 1.5), num('bedVary', 0, 1, 0.9), num('dip', 0, 85, 2), num('strike', 0, 180, 4),
       num('jointA', 0.1, 6, 2.2), num('jointB', 0.1, 6, 1.3), num('jointAngle', 50, 90, 82), num('jointVary', 0, 1, 0.9), num('wander', 0, 1, 0.8), num('persist', 0, 1, 0.55), num('lean', 0, 25, 4), num('columns', 0, 2, 0), num('columnVary', 0, 1, 0.5)],
     break: [num('loss', 0, 1, 0.25), int('depth', 1, 3, 2), num('rough', 0, 1, 0.6), int('chips', 0, 24, 0), num('chipDepth', 0, 1, 0.3)],
@@ -294,6 +311,9 @@ export const mapSize = (size: SizeClass, level: number) => (level >= 3 ? Math.mi
 export interface KitPiece { name: string; at: number; turned: boolean;
   /** One of a set of stones from one recipe: which (0 the first). Each has a seed of its own. */
   set?: number;
+  /** A cliff kit's piece for a row above the first: which row (1 the second), and how far higher and further back
+   * in the rock it is cut than the first row's, metres (the rise and set-back standLine() stands that row at). */
+  tier?: number; up?: number; back?: number;
   /** What the piece is for: a wall stands in a row; a cap is a wall for the rim of a face, its top rounding over and
    * falling back into the ground behind; a nose ends a row; a corner is a half-round buttress for an outward bend.
    * A cave's pieces are listed in cave.ts: a mouth, a tunnel, bends, a fork, chambers, a rise, a squeeze, an end. */
@@ -317,7 +337,18 @@ export function kitOf(r: Recipe): KitPiece[] {
   if (n <= 1) return [{ name: 'piece', at: 0, turned: true, role: r.kind === 'landform' || r.kind === 'masonry' ? 'shape' : 'nose' }];
   const W = r.form.width, walls = Array.from({ length: n }, (_, i): KitPiece => ({ name: `wall-${'abcd'[i]}`, at: i * W, turned: false, role: 'wall' }));
   // (the cap is cut next along from the last wall, so it joins that wall exactly; the nose and the corner further on)
-  return [...walls, { name: 'cap', at: n * W, turned: false, role: 'cap' }, { name: 'nose', at: (n + 2) * W, turned: true, role: 'nose' }, { name: 'corner', at: (n + 4) * W, turned: true, role: 'corner' }];
+  const first: KitPiece[] = [...walls, { name: 'cap', at: n * W, turned: false, role: 'cap' }, { name: 'nose', at: (n + 2) * W, turned: true, role: 'nose' }, { name: 'corner', at: (n + 4) * W, turned: true, role: 'corner' }];
+  // A tall face: for each row above the first, the walls, the nose and the corner again, each cut from the same place
+  // along the formation but higher in it by the row's rise and further back by its set-back, which are standLine()'s
+  // (three quarters of a height up and a third of a depth back a row). Stood there, each row's beds, joints and colour
+  // bands are the rock's own carried on from the row below, not the first row's again. standLine() slides every
+  // other row half a step along (0.45 of a width at its usual step), so that no joint between two pieces runs up
+  // through two rows; those rows' walls and nose are cut as far along again, so each is the rock above the piece it
+  // stands over. (A corner stands at its bend in every row, so it is not.) No cap: a cap is for the rim, which a row
+  // of any height may be. Columnar rock has none: its columns run straight up through every row already.
+  const tiers = (r.fabric.columns ?? 0) > 0 ? 1 : Math.round(r.form.tiers ?? 1), above: KitPiece[] = [];
+  for (let t = 1; t < tiers; t++) for (const p of first) if (p.role !== 'cap') above.push({ ...p, name: `${p.name}@${t}`, at: p.at + (t & 1 && p.role !== 'corner' ? 0.45 * W : 0), tier: t, up: t * 0.75 * r.form.height, back: (t * r.form.depth) / 3 });
+  return [...first, ...above];
 }
 
 /**
@@ -335,7 +366,7 @@ export function kitOf(r: Recipe): KitPiece[] {
  * each only where the shape's kind has that field, and kept within that field's range. Nothing else is touched.
  */
 /** The fields of a surface that are covers lying on the rock, not the rock itself. */
-export const COVERS: readonly string[] = ['moss', 'snow', 'wet', 'varnish', 'salt', 'soot', 'lichen', 'waterline', 'tide', 'splash', 'barnacles', 'mussels', 'algae', 'coralline', 'silt', 'crust'];
+export const COVERS: readonly string[] = ['moss', 'snow', 'wet', 'varnish', 'salt', 'soot', 'lichen', 'lichenSize', 'waterline', 'tide', 'splash', 'barnacles', 'mussels', 'algae', 'coralline', 'silt', 'crust'];
 export function dress(shape: Recipe, rock: Recipe): Recipe {
   const mine = schema(shape.kind), from = normalise(rock), now = normalise(shape), made = JSON.parse(JSON.stringify(shape)) as Recipe, out = made as unknown as Record<Layer, Record<string, unknown>>;
   const fit = (layer: Layer, key: string, value: unknown) => {

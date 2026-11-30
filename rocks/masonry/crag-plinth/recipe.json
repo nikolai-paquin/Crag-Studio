@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "crag-plinth",
+  "name": "Crag plinth",
+  "kind": "masonry",
+  "seed": 31,
+  "form": {
+    "shape": "crag-plinth",
+    "width": 8,
+    "height": 4.2,
+    "depth": 1.4,
+    "bury": 0.8,
+    "rock": 1.7,
+    "rockVary": 0.6
+  },
+  "fabric": {
+    "beds": 0.4,
+    "bedVary": 0.3,
+    "jointA": 0.85,
+    "jointVary": 0.5
+  },
+  "break": {
+    "loss": 0.017,
+    "rough": 0.36
+  },
+  "weather": {
+    "round": 0.35,
+    "open": 0.4
+  },
+  "surface": {
+    "colour": "#b3a68e",
+    "colourDark": "#7a6f5d",
+    "tintVary": 0.12,
+    "bands": 0,
+    "stain": 0.45,
+    "speckle": 0.2,
+    "moss": 0.2,
+    "rockColour": "#837f76",
+    "rockDark": "#4b4842"
+  }
+}

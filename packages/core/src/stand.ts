@@ -21,7 +21,7 @@
 // that it stands out of the face with its back in the hill and nothing of its underside showing. An outcrop's
 // recipe gives it a deep root for this.
 
-import { hyp } from './kit';
+import { cos, hyp, RAD, sin } from './kit';
 import { unit3 } from './noise';
 /** Land as Terrain's pack gives it. Sample (i, j) is at index j * size + i; i runs east, j south; the middle of the
  * land is the origin; heights in metres. */
@@ -38,19 +38,25 @@ export interface Land {
 }
 
 /** A piece that can be stood: its id and its size as built, metres. */
-export interface StandPiece { id: string; kind: 'boulder' | 'cliff' | 'outcrop'; width: number; height: number; depth: number;
+/** (a landform or a piece of masonry is stood only by standMask(), or by hand) */
+export interface StandPiece { id: string; kind: 'boulder' | 'cliff' | 'outcrop' | 'landform' | 'masonry'; width: number; height: number; depth: number;
   /** A cliff piece of a kit: a wall, to stand in a row; a cap, a wall for the rim of a face; a nose, to end a row; a
    * corner, for an outward bend (a wall if not given). */
   role?: 'wall' | 'cap' | 'nose' | 'corner';
-  /** A cliff or outcrop piece: how far it reaches below its ground line, metres (0.5 if not given). */
+  /** How far it reaches below its ground line, metres (0.5 if not given). Read for cliff and outcrop pieces, and by
+   * standMask() for every piece. */
   bury?: number;
   /** A cliff piece only: how far its rock reaches in front of its origin, metres (the built piece's greatest z). If
    * not given, it is taken to reach half its depth, counting no more than 3 m of depth. */
-  front?: number }
+  front?: number;
+  /** A cliff kit's piece for a row above the first (kitOf's `tier`, `up` and `back`): which row it was cut for, and
+   * how far higher and further back in the rock than the first row's, metres. standLine() stands it in that row, at
+   * that rise and set-back, so the beds run on; stand() and everything else leave it out. */
+  tier?: number; up?: number; back?: number }
 
 /** One piece stood: where its origin goes (x east, y up, z south), its turn about the upright (radians, by which
  * its own +z comes to face `turn` round from south toward east), and its scale along its own three axes. */
-export interface Standing { piece: string; kind: 'boulder' | 'cliff' | 'outcrop' | 'cave'; x: number; y: number; z: number; turn: number; scale: [number, number, number];
+export interface Standing { piece: string; kind: 'boulder' | 'cliff' | 'outcrop' | 'cave' | 'landform' | 'masonry'; x: number; y: number; z: number; turn: number; scale: [number, number, number];
   /** A cliff piece only: which row of pieces along a face it stands in. Listed in order along the row. */
   row?: number }
 
@@ -81,7 +87,8 @@ export function stand(land: Land, pieces: readonly StandPiece[], options: StandO
   const out: Standing[] = [], cell = land.extent / (land.size - 1), half = land.extent / 2, around = options.around;
   const inReach = (x: number, z: number) => !around || hyp(x - around.x, z - around.z) <= around.radius;
   const boulder = pieces.find((p) => p.kind === 'boulder');
-  const cliffs = pieces.filter((p) => p.kind === 'cliff'), walls = cliffs.filter((p) => !p.role || p.role === 'wall');
+  // (a kit's pieces for the rows of a tall face above the first are standLine()'s only: here rows follow the ground)
+  const cliffs = pieces.filter((p) => p.kind === 'cliff' && !p.tier), walls = cliffs.filter((p) => !p.role || p.role === 'wall');
   const nose = cliffs.find((p) => p.role === 'nose'), cap = cliffs.find((p) => p.role === 'cap'), cornerPiece = cliffs.find((p) => p.role === 'corner');
   if (boulder) {
     const least = options.smallest ?? 0.8, shape = boulder.height / boulder.width;
@@ -312,7 +319,11 @@ export interface LineOptions {
   /** A tall face: how many rows stand one above another (default 1). Each row above the first stands higher by
    * `rise` of a piece's height (default 0.75, so a row's foot is hidden behind the top of the row below) and further
    * back by `back` metres (default a third of a piece's depth), and its pieces are slid half a step along, so no
-   * joint between two pieces runs up through two rows. Only the top row has noses and corners' tops showing. */
+   * joint between two pieces runs up through two rows. Only the top row has noses and corners' tops showing.
+   * Each row's walls take turns starting one further on than the row below's, so no row is the row below again.
+   * A kit built with tiers (a recipe's `form.tiers`) has pieces of its own for the rows above the first, cut from the
+   * rock as far up and back as their row stands: those rows are stood from them, at the rise and set-back they were
+   * cut for (`rise` and `back` are then not read), and the beds run on from row to row. */
   tiers?: number; rise?: number; back?: number;
 }
 
@@ -324,7 +335,15 @@ export interface LineOptions {
  * corner piece stands at every bend that turns the face outward by 60 degrees or more.
  */
 export function standLine(points: readonly (readonly [number, number])[], side: 'left' | 'right', pieces: readonly StandPiece[], options: LineOptions = {}): Standing[] {
-  const walls = pieces.filter((p) => p.kind === 'cliff' && (p.role ?? 'wall') === 'wall'), nose = pieces.find((p) => p.kind === 'cliff' && p.role === 'nose'), corner = pieces.find((p) => p.kind === 'cliff' && p.role === 'corner');
+  // (the pieces of each row: a kit built with tiers has its own for rows above the first; a row above the highest
+  // that has any takes the highest's, and one with none of its own takes the first row's)
+  const rowOf = (tier: number) => {
+    const mine = pieces.filter((p) => p.kind === 'cliff' && (p.tier ?? 0) === tier && (p.role ?? 'wall') === 'wall');
+    return { walls: mine, nose: pieces.find((p) => p.kind === 'cliff' && (p.tier ?? 0) === tier && p.role === 'nose'), corner: pieces.find((p) => p.kind === 'cliff' && (p.tier ?? 0) === tier && p.role === 'corner') };
+  };
+  const { walls, nose, corner } = rowOf(0), cut = pieces.filter((p) => p.kind === 'cliff' && (p.tier ?? 0) > 0 && (p.role ?? 'wall') === 'wall').map((p) => p.tier!), cutTiers = cut.length ? Math.max(...cut) : 0;
+  const rowsOf = new Map<number, ReturnType<typeof rowOf>>([[0, { walls, nose, corner }]]);
+  const piecesFor = (tier: number) => { const t = Math.min(tier, cutTiers); if (!rowsOf.has(t)) { const r = rowOf(t); rowsOf.set(t, r.walls.length ? r : rowsOf.get(0)!); } return rowsOf.get(t)!; };
   const out: Standing[] = [];
   if (!walls.length || points.length < 2) return out;
   const ground = options.ground ?? (() => 0), share = options.step ?? 0.9, vary = options.vary ?? 0, sink = options.sink ?? 0, sign = side === 'left' ? 1 : -1;
@@ -342,24 +361,283 @@ export function standLine(points: readonly (readonly [number, number])[], side: 
     out.push({ piece: piece.id, kind: 'cliff', x, y, z, turn: Math.atan2(fx, fz) + vary * 0.08 * (unit3(k, 9, 2, 0x7c3b9e61) - 0.5), scale: [wide, 1, deep], row: 0 });
   };
   let k = 0;
-  const tiers = Math.max(1, Math.round(options.tiers ?? 1)), rise = (options.rise ?? 0.75) * walls[0].height, setBack = options.back ?? walls[0].depth / 3;
-  for (let tier = 0; tier < tiers; tier++) legs.forEach((l, i) => {
-    const [fx, fz] = facing(l), first = i === 0 && !options.closed, last = i === legs.length - 1 && !options.closed;
-    // A bend: how far the face turns outward from this leg to the next (positive when the line turns away from the side the faces look to, so the rock's corner points outward).
-    const next = legs[(i + 1) % legs.length], bends = (i + 1 < legs.length || options.closed) && next !== l, crossed = bends ? sign * (l.ux * next.uz - l.uz * next.ux) : 0, cosine = bends ? l.ux * next.ux + l.uz * next.uz : 1;
-    const sharp = bends && crossed > 0 && cosine < 0.5 && !!corner;
-    // (walls are spaced evenly so the leg is covered end to end, never by more than the step)
-    const width = walls[0].width, count = Math.max(1, Math.ceil((l.len - 0.2 * width) / (share * width))), gap = l.len / count;
-    for (let j = 0; j < count; j++) {
-      // (an upper row is slid half a step along, and stands back and up by its tier)
-      const at = Math.min(l.len, (j + 0.5 + (tier & 1 ? 0.5 : 0)) * gap), end = (first && j === 0) || (last && j === count - 1);
-      const piece = end && nose ? nose : vary > 0 ? walls[Math.floor(unit3(k, i, j, 0x4cf5ad43) * walls.length) % walls.length] : walls[k % walls.length];
-      put(piece, l.x + l.ux * at - fx * setBack * tier, l.z + l.uz * at - fz * setBack * tier, fx, fz, k++);
-      const stood = out[out.length - 1]; stood.y += rise * tier; stood.row = tier;
-    }
-    if (sharp) { const [nx, nz] = facing(next), bx = fx + nx, bz = fz + nz, bl = hyp(bx, bz) || 1; put(corner!, next.x - (bx / bl) * setBack * tier, next.z - (bz / bl) * setBack * tier, bx / bl, bz / bl, k++); const stood = out[out.length - 1]; stood.y += rise * tier; stood.row = tier; }
-  });
+  // (a kit cut for tiers stands each row where its pieces were cut: the rise and set-back of its lowest raised wall)
+  const raised = cutTiers ? pieces.filter((p) => p.kind === 'cliff' && (p.tier ?? 0) > 0 && (p.role ?? 'wall') === 'wall').sort((a, b) => a.tier! - b.tier!)[0] : null;
+  const tiers = Math.max(1, Math.round(options.tiers ?? 1)), rise = raised ? (raised.up ?? 0) / raised.tier! : (options.rise ?? 0.75) * walls[0].height, setBack = raised ? (raised.back ?? 0) / raised.tier! : options.back ?? walls[0].depth / 3;
+  // (the first row's heights, place by place, for the rows above that carry its beds on)
+  const firstY: number[] = [];
+  for (let tier = 0; tier < tiers; tier++) {
+    const { walls, nose, corner } = piecesFor(tier), own = tier > 0 && walls !== rowsOf.get(0)!.walls;
+    // Which wall stands at each place. A row with pieces of its own takes them in the first row's order, place for
+    // place: each is cut from the rock above the one below it (half a step along in a row slid half a step), so
+    // its beds and joints are that piece's carried on, and the row differs from the one below by being other rock.
+    // A row with none of its own takes the first row's walls starting one further on, so it is not the row below
+    // again. (`place` counts the row's pieces in order; in the first row it is the same count as `k`.)
+    let place = 0;
+    const turnOf = own ? 0 : tier;
+    legs.forEach((l, i) => {
+      const [fx, fz] = facing(l), first = i === 0 && !options.closed, last = i === legs.length - 1 && !options.closed;
+      // A bend: how far the face turns outward from this leg to the next (positive when the line turns away from the side the faces look to, so the rock's corner points outward).
+      const next = legs[(i + 1) % legs.length], bends = (i + 1 < legs.length || options.closed) && next !== l, crossed = bends ? sign * (l.ux * next.uz - l.uz * next.ux) : 0, cosine = bends ? l.ux * next.ux + l.uz * next.uz : 1;
+      const sharp = bends && crossed > 0 && cosine < 0.5 && !!corner;
+      // (and stands at the height of the piece below it, raised by its row, so the beds meet: not by the ground
+      // under its own ends, which on ground falling along the line is lower or higher than the piece below)
+      const lift = (stood: Standing) => { if (tier === 0) firstY.push(stood.y); else if (own && place < firstY.length) stood.y = firstY[place]; stood.y += rise * tier; stood.row = tier; place++; };
+      // (walls are spaced evenly so the leg is covered end to end, never by more than the step)
+      const width = walls[0].width, count = Math.max(1, Math.ceil((l.len - 0.2 * width) / (share * width))), gap = l.len / count;
+      for (let j = 0; j < count; j++) {
+        // (an upper row is slid half a step along, and stands back and up by its tier)
+        const at = Math.min(l.len, (j + 0.5 + (tier & 1 ? 0.5 : 0)) * gap), end = (first && j === 0) || (last && j === count - 1);
+        const piece = end && nose ? nose : vary > 0 ? walls[Math.floor(unit3(own ? place : k, i, j, 0x4cf5ad43) * walls.length) % walls.length] : walls[(place + turnOf) % walls.length];
+        put(piece, l.x + l.ux * at - fx * setBack * tier, l.z + l.uz * at - fz * setBack * tier, fx, fz, k++);
+        lift(out[out.length - 1]);
+      }
+      if (sharp) { const [nx, nz] = facing(next), bx = fx + nx, bz = fz + nz, bl = hyp(bx, bz) || 1; put(corner!, next.x - (bx / bl) * setBack * tier, next.z - (bz / bl) * setBack * tier, bx / bl, bz / bl, k++); lift(out[out.length - 1]); }
+    });
+  }
   return out;
+}
+
+/** A picture of where a kind of thing belongs on a land: for a game that has its own land and its own rule for where
+ * rock goes. Sample (i, j) is at index j * width + i; i runs east, j south; the middle of the picture is the origin,
+ * as with a Land. */
+export interface Mask {
+  /** Samples across (east) and down (south). */
+  width: number; height: number;
+  /** How much each sample belongs, 0 (not at all) to 1. */
+  share: ArrayLike<number>;
+  /** Metres the picture covers east to west, and north to south (the same as east to west if not given). */
+  extent: number; extentZ?: number;
+  /** The ground's height at each sample, metres (level ground at 0 if not given). */
+  heights?: ArrayLike<number>;
+  /** The ground's normal at each sample, three numbers each (x east, y up, z south). Taken from the heights if not given. */
+  normals?: ArrayLike<number>;
+}
+
+export interface MaskOptions {
+  /** The seed: the same mask, pieces, options and seed always give the same list. Default 1. */
+  seed?: number;
+  /** Loose pieces: how many stand on each 100 square metres where the mask is 1, before any are left out for want of
+   * room or for steep ground (default 1). Where the mask is less, proportionally fewer. */
+  density?: number;
+  /** Loose pieces: how far their sizes differ, 0 (all as built) to 1 (the default: from 0.75 to 1.25 of it, as stand()
+   * scales an outcrop). Uniform, so a piece's blocks keep their shape. */
+  vary?: number;
+  /** Loose pieces: 'lot' (the default) turns each by a seeded lot; 'slope' faces each down the slope (by lot on
+   * level ground). */
+  turn?: 'lot' | 'slope';
+  /** Loose pieces: the steepest ground any piece stands on, degrees (default 35). A piece is also left out where the
+   * ground falls across its footprint by more than its bury, which would leave its underside showing. */
+  steepest?: number;
+  /** Loose pieces: the most to stand (default 2000). */
+  most?: number;
+  /** A cliff kit: options for standLine(), which stands it along the mask's edge (all but `ground` and `closed`,
+   * which come from the mask). */
+  line?: Omit<LineOptions, 'ground' | 'closed'>;
+}
+
+// Reading the picture between samples (bilinear), and the place of a sample.
+const maskReader = (mask: Mask) => {
+  const W = mask.width, H = mask.height, ex = mask.extent, ez = mask.extentZ ?? mask.extent, cx = ex / (W - 1), cz = ez / (H - 1);
+  const read = (data: ArrayLike<number>, x: number, z: number, stride = 1, offset = 0) => {
+    const fx = Math.min(W - 1.000001, Math.max(0, (x + ex / 2) / cx)), fz = Math.min(H - 1.000001, Math.max(0, (z + ez / 2) / cz));
+    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, at = (a: number, b: number) => data[(b * W + a) * stride + offset];
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+  const inside = (x: number, z: number) => x >= -ex / 2 && x <= ex / 2 && z >= -ez / 2 && z <= ez / 2;
+  const share = (x: number, z: number) => (inside(x, z) ? read(mask.share, x, z) : 0);
+  const ground = (x: number, z: number) => (mask.heights ? read(mask.heights, x, z) : 0);
+  // (the ground's normal: from the normals given, or from the heights a sample either side)
+  const normal = (x: number, z: number): [number, number, number] => {
+    let nx: number, ny: number, nz: number;
+    if (mask.normals) { nx = read(mask.normals, x, z, 3, 0); ny = read(mask.normals, x, z, 3, 1); nz = read(mask.normals, x, z, 3, 2); }
+    else if (mask.heights) { nx = (ground(x - cx, z) - ground(x + cx, z)) / (2 * cx); nz = (ground(x, z - cz) - ground(x, z + cz)) / (2 * cz); ny = 1; }
+    else return [0, 1, 0];
+    const l = hyp(nx, ny, nz);
+    return l > 1e-12 ? [nx / l, ny / l, nz / l] : [0, 1, 0];
+  };
+  return { W, H, ex, ez, cx, cz, read, share, ground, normal, heights: !!mask.heights, shares: mask.share };
+};
+
+/**
+ * Stands pieces where a mask says they belong: for a game with a land of its own and a picture of where a kind of
+ * rock goes (a field of boulders, the tors on a moor, sea stacks off a shore, a mesa's rim).
+ *
+ * Loose pieces (boulders, outcrops, landforms, masonry, the stones of a set) are scattered over the mask. Places are
+ * drawn one to each cell of a square grid, at a seeded spot within the cell (the jittered sampling of R. L. Cook,
+ * "Stochastic sampling in computer graphics", ACM Transactions on Graphics, 1986), the cell's size set by `density`;
+ * each is kept with a chance of the mask's share there, so there are as many as asked where the mask is 1, fewer
+ * where it is less, and none where it is 0. Each place is given a piece by lot and a size within a quarter of the
+ * piece's, and then the places are taken largest piece first, each kept only if its footprint (the circle round its
+ * turned outline) is clear of every footprint kept before it, as in dart throwing (Cook, same paper): the large ones
+ * are placed, and the small fill the room between. A piece is left out where its footprint reaches past the mask's
+ * edge, where the ground is steeper than `steepest`, or where it falls across the footprint by more than the piece
+ * reaches below its ground line. Each stands as low as its foot needs: no higher than the ground at its middle, nor
+ * than lets its buried part reach the ground at the lowest point under its outline.
+ *
+ * A cliff kit (pieces of kind 'cliff') is stood along the mask's edge: the edge is traced where the share is one
+ * half (marching squares: the two-dimensional case of W. E. Lorensen and H. E. Cline, "Marching cubes", SIGGRAPH
+ * 1987), joined into lines, straightened (D. H. Douglas and T. K. Peucker, "Algorithms for the reduction of the
+ * number of points required to represent a digitized line or its caricature", The Canadian Cartographer, 1973) and
+ * handed to standLine(), the faces looking out of the mask. The mask is the rock and the high ground behind the face;
+ * where heights are given, a line whose outside stands higher than its inside is the back of a face, not its front,
+ * and is left out. Loose pieces given with a kit are kept clear of its walls.
+ */
+export function standMask(mask: Mask, pieces: readonly StandPiece[], options: MaskOptions = {}): Standing[] {
+  const m = maskReader(mask), seed = (options.seed ?? 1) | 0, out: Standing[] = [];
+  if (m.W < 2 || m.H < 2) return out;
+  const kit = pieces.filter((p) => p.kind === 'cliff'), loose = pieces.filter((p) => p.kind !== 'cliff');
+  // Footprints already taken: circles, in a hash of square cells.
+  const taken: { x: number; z: number; r: number }[] = [], most = options.most ?? 2000;
+  if (kit.length) for (const line of maskLines(m, kit)) {
+    for (const s of standLine(line.points, 'right', kit, { ...options.line, ground: m.ground, closed: line.closed })) {
+      out.push(s);
+      const p = kit.find((k) => k.id === s.piece)!;
+      taken.push({ x: s.x, z: s.z, r: 0.5 * hyp(p.width * s.scale[0], Math.min(p.depth, 3) * s.scale[2]) });
+    }
+  }
+  if (!loose.length) return out;
+  const density = Math.max(0, options.density ?? 1), vary = Math.min(1, Math.max(0, options.vary ?? 1));
+  if (!(density > 0)) return out;
+  const cell = Math.sqrt(100 / density), ni = Math.ceil(m.ex / cell), nj = Math.ceil(m.ez / cell);
+  const steep = Math.min(89, Math.max(0, options.steepest ?? 35)) * RAD, steepTan = sin(steep) / cos(steep);
+  // (a piece's footprint: the circle round its outline, at its size)
+  const reachOf = (p: StandPiece, k: number) => 0.5 * hyp(p.width, p.depth) * k;
+  interface Place { x: number; z: number; piece: StandPiece; k: number; r: number; order: number }
+  const places: Place[] = [];
+  for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+    const x = -m.ex / 2 + (i + unit3(i, j, 1, seed ^ 0x6d2b79f5)) * cell, z = -m.ez / 2 + (j + unit3(i, j, 2, seed ^ 0x6d2b79f5)) * cell;
+    const share = m.share(x, z);
+    if (!(share > 0) || unit3(i, j, 3, seed ^ 0x6d2b79f5) >= share) continue;
+    const piece = loose[Math.floor(unit3(i, j, 4, seed ^ 0x6d2b79f5) * loose.length) % loose.length], k = 1 + vary * 0.5 * (unit3(i, j, 5, seed ^ 0x6d2b79f5) - 0.5);
+    places.push({ x, z, piece, k, r: reachOf(piece, k), order: j * ni + i });
+  }
+  // (largest first; among equals, in the grid's order, so the list never depends on anything but the inputs)
+  places.sort((a, b) => b.r - a.r || a.order - b.order);
+  const bin = 2 * Math.max(...places.map((p) => p.r), ...taken.map((t) => t.r), 1e-3), bins = new Map<number, number[]>();
+  const keyOf = (bx: number, bz: number) => bx * 73856093 ^ bz * 19349663;
+  const add = (t: { x: number; z: number; r: number }) => { taken.push(t); const key = keyOf(Math.floor(t.x / bin), Math.floor(t.z / bin)); const list = bins.get(key); if (list) list.push(taken.length - 1); else bins.set(key, [taken.length - 1]); };
+  const already = taken.splice(0);
+  for (const t of already) add(t);
+  const clear = (x: number, z: number, r: number) => {
+    const bx = Math.floor(x / bin), bz = Math.floor(z / bin);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const n of bins.get(keyOf(bx + a, bz + b)) ?? []) { const t = taken[n]; if (hyp(t.x - x, t.z - z) < t.r + r) return false; }
+    return true;
+  };
+  let stood = 0;
+  for (const p of places) {
+    if (stood >= most) break;
+    // (the whole footprint on the mask: its share above nothing at eight points round its edge)
+    let onMask = true;
+    for (let a = 0; a < 8 && onMask; a++) onMask = m.share(p.x + p.r * cos((a * Math.PI) / 4), p.z + p.r * sin((a * Math.PI) / 4)) > 0;
+    if (!onMask || !clear(p.x, p.z, p.r)) continue;
+    // (the slope: too steep for any piece, or falling across this one's footprint by more than it reaches down)
+    const [nx, ny, nz] = m.normal(p.x, p.z), flat = hyp(nx, nz), slope = flat / Math.max(ny, 1e-6), bury = (p.piece.bury ?? 0.5) * p.k, half = 0.5 * Math.max(p.piece.width, p.piece.depth) * p.k;
+    if (slope > steepTan || slope * half > bury) continue;
+    const lot = unit3(p.order, 7, 6, seed ^ 0x6d2b79f5) * 2 * Math.PI, turn = options.turn === 'slope' && flat > 0.035 ? Math.atan2(nx / flat, nz / flat) : lot;
+    // (as low as its foot needs: no higher than the ground at its middle, and low enough that its buried part reaches
+    // the ground at the lowest of its outline's four corners and four sides' middles)
+    const ax = cos(turn), az = -sin(turn), fx = sin(turn), fz = cos(turn), hw = 0.5 * p.piece.width * p.k, hd = 0.5 * p.piece.depth * p.k;
+    let low = Infinity;
+    for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) low = Math.min(low, m.ground(p.x + ax * hw * u + fx * hd * v, p.z + az * hw * u + fz * hd * v));
+    const y = Math.min(m.ground(p.x, p.z), low + bury - 0.05 * bury);
+    add({ x: p.x, z: p.z, r: p.r });
+    out.push({ piece: p.piece.id, kind: p.piece.kind, x: p.x, y, z: p.z, turn, scale: [p.k, p.k, p.k] });
+    stood++;
+  }
+  return out;
+}
+
+/** The mask's edge where its share is one half, as lines walked with the mask on the left (so the faces of
+ * standLine(..., 'right') look out of it), straightened to legs about a wall's width long. */
+function maskLines(m: ReturnType<typeof maskReader>, kit: readonly StandPiece[]): { points: [number, number][]; closed: boolean }[] {
+  const { W, H, ex, ez, cx, cz } = m, share = (i: number, j: number) => m.shares[j * W + i];
+  const wall = kit.find((p) => (p.role ?? 'wall') === 'wall') ?? kit[0], width = wall.width;
+  // Marching squares. Each cell with the edge through it gives one or two pieces of line from one of its sides to
+  // another, each side named by a number (the side's lower corner and whether it runs east or south). Where two
+  // corners across from each other are in and two out, the middle of the cell decides which way the line goes.
+  const sideId = (i: number, j: number, south: boolean) => 2 * (j * W + i) + (south ? 1 : 0);
+  const pointOf = (id: number): [number, number] => {
+    const c = id >> 1, i = c % W, j = Math.floor(c / W), south = id & 1, a = share(i, j), b = south ? share(i, j + 1) : share(i + 1, j), t = Math.abs(b - a) < 1e-12 ? 0.5 : (0.5 - a) / (b - a);
+    return south ? [-ex / 2 + i * cx, -ez / 2 + (j + t) * cz] : [-ex / 2 + (i + t) * cx, -ez / 2 + j * cz];
+  };
+  const next = new Map<number, number>();
+  for (let j = 0; j + 1 < H; j++) for (let i = 0; i + 1 < W; i++) {
+    const v = [share(i, j), share(i + 1, j), share(i + 1, j + 1), share(i, j + 1)], inside = v.map((s) => s >= 0.5);
+    // (the cell's four sides, in order round it: north, east, south, west, each between corners k and k + 1)
+    const sides = [sideId(i, j, false), sideId(i + 1, j, true), sideId(i, j + 1, false), sideId(i, j, true)];
+    const crossed = [0, 1, 2, 3].filter((s) => inside[s] !== inside[(s + 1) % 4]);
+    if (!crossed.length) continue;
+    // (walking round the cell north, east, south, west, a side is crossed out to in, or in to out. Each piece of line
+    // runs from an out-to-in side to an in-to-out side, which puts the mask on its left as it goes)
+    const ins = crossed.filter((s) => inside[s] && !inside[(s + 1) % 4]), outs = crossed.filter((s) => !inside[s] && inside[(s + 1) % 4]);
+    if (ins.length === 1) { next.set(sides[outs[0]], sides[ins[0]]); continue; }
+    // (a saddle, two corners across from each other in: with the middle in, the line cuts off each corner that is
+    // out, joining the two sides that meet at it; with the middle out, each corner that is in. The out-to-in side
+    // o starts at corner o, which is out, and ends at corner o + 1, which is in.)
+    const middle = (v[0] + v[1] + v[2] + v[3]) / 4 >= 0.5;
+    for (const o of outs) next.set(sides[o], sides[middle ? (o + 3) % 4 : (o + 1) % 4]);
+  }
+  // Joining the pieces into lines: from each start that no piece ends at (a line that runs off the picture), then
+  // round whatever is left (closed lines).
+  const ends = new Set(next.values()), seen = new Set<number>(), lines: { points: [number, number][]; closed: boolean }[] = [];
+  const follow = (start: number) => { const ids = [start]; seen.add(start); for (let at = next.get(start); at !== undefined && !seen.has(at); at = next.get(at)) { ids.push(at); seen.add(at); } return ids; };
+  for (const s of [...next.keys()].sort((a, b) => a - b)) if (!ends.has(s) && !seen.has(s)) lines.push({ points: follow(s).map(pointOf), closed: false });
+  for (const s of [...next.keys()].sort((a, b) => a - b)) if (!seen.has(s)) lines.push({ points: follow(s).map(pointOf), closed: true });
+  const kept: { points: [number, number][]; closed: boolean }[] = [];
+  for (const line of lines) {
+    let pts = straighten(line.points, 0.1 * width, line.closed);
+    // (no leg much shorter than a wall: a short leg is a wall of its own, turned its own way)
+    for (let changed = true; changed && pts.length > (line.closed ? 3 : 2);) {
+      changed = false;
+      let shortest = -1, best = 0.6 * width;
+      for (let a = line.closed ? 0 : 1; a < (line.closed ? pts.length : pts.length - 1); a++) {
+        const b = pts[(a + 1) % pts.length], p = pts[a], q = pts[(a + pts.length - 1) % pts.length], l = Math.min(hyp(b[0] - p[0], b[1] - p[1]), hyp(p[0] - q[0], p[1] - q[1]));
+        if (l < best) { best = l; shortest = a; }
+      }
+      if (shortest >= 0) { pts = pts.filter((_, a) => a !== shortest); changed = true; }
+    }
+    let length = 0;
+    for (let a = 0; a + 1 < pts.length; a++) length += hyp(pts[a + 1][0] - pts[a][0], pts[a + 1][1] - pts[a][1]);
+    if (pts.length < 2 || length < 0.5 * width) continue;
+    // (with heights: the ground outside the line, a few metres off, must be lower than inside; else it is a back)
+    if (m.heights) {
+      let rise = 0;
+      for (let a = 0; a + 1 < pts.length; a++) {
+        const p = pts[a], q = pts[a + 1], l = hyp(q[0] - p[0], q[1] - p[1]) || 1, ox = -(q[1] - p[1]) / l, oz = (q[0] - p[0]) / l, mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, off = Math.max(2 * cx, 0.5 * wall.depth);
+        rise += (m.ground(mx + ox * off, mz + oz * off) - m.ground(mx - ox * off, mz - oz * off)) * l;
+      }
+      if (rise > 0) continue;
+    }
+    kept.push({ points: pts, closed: line.closed && pts.length > 2 });
+  }
+  return kept;
+}
+
+/** A line with the points that stray less than `tolerance` from it dropped (Douglas and Peucker, 1973: keep the
+ * point furthest from the chord if it is further than the tolerance, and do the same each side of it). */
+function straighten(points: [number, number][], tolerance: number, closed: boolean): [number, number][] {
+  if (points.length < 3) return points;
+  // (a closed line is split at its first point and the point furthest from it, and each half straightened)
+  if (closed) {
+    let far = 0, best = -1;
+    for (let a = 1; a < points.length; a++) { const d = hyp(points[a][0] - points[0][0], points[a][1] - points[0][1]); if (d > best) { best = d; far = a; } }
+    const one = straighten(points.slice(0, far + 1), tolerance, false), two = straighten([...points.slice(far), points[0]], tolerance, false);
+    return [...one.slice(0, -1), ...two.slice(0, -1)];
+  }
+  const keep = new Uint8Array(points.length);
+  keep[0] = keep[points.length - 1] = 1;
+  const stack: [number, number][] = [[0, points.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!, p = points[a], q = points[b], dx = q[0] - p[0], dz = q[1] - p[1], l = hyp(dx, dz);
+    let far = -1, best = tolerance;
+    for (let c = a + 1; c < b; c++) {
+      const d = l > 1e-12 ? Math.abs((points[c][0] - p[0]) * dz - (points[c][1] - p[1]) * dx) / l : hyp(points[c][0] - p[0], points[c][1] - p[1]);
+      if (d > best) { best = d; far = c; }
+    }
+    if (far >= 0) { keep[far] = 1; stack.push([a, far], [far, b]); }
+  }
+  return points.filter((_, a) => keep[a]);
 }
 
 /** A cave as Terrain lists one (its lines.json): where its mouth is, the way it looks out (radians round from north,

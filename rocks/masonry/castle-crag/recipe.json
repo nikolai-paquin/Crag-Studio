@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "castle-crag",
+  "name": "Castle wall on a crag",
+  "kind": "masonry",
+  "seed": 58,
+  "form": {
+    "shape": "crag-plinth",
+    "width": 10,
+    "height": 7,
+    "depth": 2,
+    "bury": 1,
+    "rock": 3.2,
+    "rockVary": 0.8
+  },
+  "fabric": {
+    "beds": 0.5,
+    "bedVary": 0.4,
+    "jointA": 1,
+    "jointVary": 0.5
+  },
+  "break": {
+    "loss": 0.01,
+    "rough": 0.068
+  },
+  "weather": {
+    "round": 0.4,
+    "open": 0.5
+  },
+  "surface": {
+    "colour": "#9c958c",
+    "colourDark": "#625b55",
+    "tintVary": 0.096,
+    "bands": 0,
+    "stain": 0.55,
+    "lichen": 0.3,
+    "moss": 0.1,
+    "rockColour": "#8f857a",
+    "rockDark": "#4e4640"
+  }
+}

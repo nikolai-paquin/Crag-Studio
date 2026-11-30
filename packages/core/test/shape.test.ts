@@ -48,7 +48,7 @@ describe('masonry', () => {
     expect(validate(works('kit'))).toEqual([]);
     expect(kitOf(normalise(works('kit'))).map((k) => k.name)).toEqual(['wall', 'corner', 'tower', 'battlement', 'slit', 'gate']);
     expect(kitOf(normalise(works('ruin'))).map((k) => k.name)).toEqual(['piece']);
-    expect(WORKS.length).toBe(12);
+    expect(WORKS.length).toBe(13);
   });
   it('builds every piece as one closed solid (a preview of each), an opening taking rock out of a wall', () => {
     const volume = new Map<string, number>();

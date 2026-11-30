@@ -1,0 +1,6 @@
+{ "version": 1, "id": "canyon-kit-tall", "name": "Canyon kit, two rows", "kind": "cliff", "seed": 5,
+  "form": { "height": 9, "depth": 4.5, "bury": 1.5, "batter": 3, "relief": 0.4, "variants": 2, "tiers": 2 },
+  "fabric": { "beds": 3.6, "bedVary": 0.9, "jointA": 4.4, "jointB": 2.2, "jointAngle": 80, "wander": 1, "persist": 0.7, "lean": 5 },
+  "break": { "loss": 0, "rough": 0.4 },
+  "weather": { "round": 0.6, "open": 1, "recess": 0.15 },
+  "surface": { "colour": "#a8563a", "colourDark": "#5a2e22", "tintVary": 0.2, "bands": 0.25, "stain": 1 } }

@@ -6,19 +6,20 @@
 // Each level has maps of its own, half the side of the level above (so all four cost about a third more than level
 // 0's alone): a level of 80 triangles could not keep its outline if it had to keep level 0's chart seams.
 // A preview skips the levels and the maps: one mesh, coloured at its vertices, quick enough to follow a slider.
-import { bake, type Maps } from './bake';
+import { bake, type Grain, type Maps } from './bake';
 import { contour, type Solid } from './contour';
 import { closed } from './check';
 import { createColumns } from './columns';
 import { createCave, type Port } from './cave';
 import { createDripstone } from './dripstone';
-import { createMasonry } from './masonry';
+import { createCragShade, createMasonry } from './masonry';
 import { createShape } from './shape';
 import { blockAt, createField, createGrain, createMass, maxRecess, maxRound, reachOf, roughReach, type Field, type HeldField } from './mass';
 import { createRandom } from './random';
 import { BUDGET, kitOf, mapSize, normalise, sizeClass, type Recipe, type SizeClass } from './recipe';
 import { simplify } from './simplify';
 import { vnoise } from './noise';
+import { createLichen } from './lichen';
 import { createShade, pebbleAt, toSrgb8, type About } from './surface';
 import { unwrap, type Unwrapped } from './unwrap';
 
@@ -44,6 +45,8 @@ export interface Rock {
   pieces: Piece[];
   /** What was built: blocks of rock in the mass (or columns standing), the unit directions of its flat faces (its three plane families, then the cuts that broke its corners), and milliseconds spent. */
   facts: { blocks: number; planes: number[][]; dense: number; ms: number; steps: Record<string, number> };
+  /** Ice: how far the rock lets light through, 0 to 1 (the recipe's `surface.clear`). Absent for rock, which is opaque. */
+  clear?: number;
 }
 
 export interface BuildOptions {
@@ -141,7 +144,10 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     coarse = moved(createField(m, { round: round >= 0.75 * h ? round : 0, gap: crack >= 2.5 * h ? crack : 0, cleft: crack + cleft >= 2.5 * h ? (crack >= 2.5 * h ? cleft : crack + cleft) : 0, recess: back, rough, corestone, stones }));
     fine = moved(createField(m, { round, gap: crack, cleft, recess: back, rough, reach, runnels: solution * 0.09, corestone, stones }));
     pad = 2 * h + roughReach(m, rough);
-    about = { seed: m.seed, bedN: m.fam[0].n, along: m.fam[1].n, block: (x, y, z, out) => blockAt(m, x, y, z, out) };
+    // (a piece for a row above the first is coloured as the formation is where it lies, raised and set back: see
+    // `lifted` below. Which block a point is in is then asked in the piece's own place, as the field is.)
+    const l = m.lift;
+    about = { seed: m.seed, bedN: m.fam[0].n, along: m.fam[1].n, block: l ? (x, y, z, out) => blockAt(m, x - l[0], y - l[1], z - l[2], out) : (x, y, z, out) => blockAt(m, x, y, z, out) };
     planes = [...m.fam.map((f) => [...f.n]), ...m.chips.map((c) => [...c.n])];
   }
   const plainGrain = createGrain(about, r.break.rough * 0.0012, columns || cave || drip || works ? 0 : r.surface.bands * 0.003, r.surface.pits ?? 0);
@@ -155,12 +161,20 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     if (ropy) { const flow = (x + 0.6 * z) / 0.11 + 4 * vnoise(x * 0.7, y * 0.7, z * 0.7, ropeSeed) + 1.2 * vnoise(x * 2.9, y * 2.9, z * 2.9, ropeSeed), g = 2 * (flow - Math.floor(flow)) - 1; v += ropy * 0.014 * (1 - g * g) * (0.5 + 0.5 * vnoise(x * 0.5, y * 0.5, z * 0.5, pebbleSeed)); }
     return v;
   };
-  const grain: Field = at ? (x, y, z) => grainThere(x + at, y, z) : grainThere;
+  // (the colour and the grain are read in the formation's space: along it by the piece's place, and for a piece of a
+  // row above the first, up and back by its lift too, so its colour bands carry on from the row below)
+  const lifted = mass?.lift ?? [0, 0, 0], lx = at + lifted[0], ly = lifted[1], lz = lifted[2], lifts = !!mass?.lift;
+  // (lichen's crust stands a hair proud of the rock and its border lines are sunk: in the normal map only. Its
+  // colonies are the colour's own, read at the same size and in the same place)
+  const shadeGrain = (2.5 * 2 * span) / (full ? BUDGET[size].map : 2048), top = max[1] + ly, lichen = r.surface.lichen ?? 0;
+  const lichenCrust = lichen > 0 ? createLichen(lichen, r.surface.lichenSize ?? 0.14, about.seed, Math.max(0.013, shadeGrain), top) : null;
+  const grainLit: Grain = lichenCrust ? (x, y, z, ny, open) => grainThere(x, y, z) + lichenCrust.relief(x, y, z, ny, open) : grainThere;
+  const grain: Grain = lifts ? (x, y, z, ny, open) => grainLit(x + lx, y + ly, z + lz, ny, open) : at ? (x, y, z, ny, open) => grainLit(x + at, y, z, ny, open) : grainLit;
   const dense = contour(coarse, [min[0] - pad, min[1] - pad, min[2] - pad], [max[0] + pad, max[1] + pad, max[2] + pad], h);
   if (!closed({ positions: dense.positions, indices: dense.indices, weld: Uint32Array.from({ length: dense.positions.length / 3 }, (_, i) => i) }).ok) throw new Error('The surface did not close at this setting: change the seed or a spacing a little.');
   mark('contour');
   // (two and a half texels of level 0's maps, taking the piece's skin as about four times its span squared)
-  const shadeThere = createShade(r, about, (2.5 * 2 * span) / (full ? BUDGET[size].map : 2048)), shade: typeof shadeThere = at ? (x, y, z, nx, ny, nz, out) => shadeThere(x + at, y, z, nx, ny, nz, out) : shadeThere;
+  const plainShade = createShade(r, about, shadeGrain, top), shadeThere = works?.crag ? createCragShade(r, works.crag, plainShade, shadeGrain, top) : plainShade, shade: typeof shadeThere = lifts ? (x, y, z, nx, ny, nz, out, open) => shadeThere(x + lx, y + ly, z + lz, nx, ny, nz, out, open) : at ? (x, y, z, nx, ny, nz, out, open) => shadeThere(x + at, y, z, nx, ny, nz, out, open) : shadeThere;
   const levels: Level[] = [];
   const whole = dense, bounds = (s: Solid): Piece['bounds'] => {
     const lo: [number, number, number] = [Infinity, Infinity, Infinity], hi: [number, number, number] = [-Infinity, -Infinity, -Infinity];
@@ -193,7 +207,7 @@ export function build(input: Recipe, options: BuildOptions = {}): Rock {
     }
   }
   return {
-    id: r.id, kind: r.kind, size,
+    id: r.id, kind: r.kind, size, ...((r.surface.clear ?? 0) > 0 ? { clear: r.surface.clear } : {}),
     pieces: [{ name: kit.length > 1 ? `${r.id}-${which.name}` : r.id, levels, bounds: bounds(whole), ...(cave ? { ports: cave.ports } : {}) }],
     facts: { blocks: body.kept, planes, dense: whole.indices.length / 3, ms: now() - started, steps },
   };

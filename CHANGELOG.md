@@ -35,6 +35,7 @@
 - Follow-up: a reef wall kit, sea shells and seabed boulders; ripples that fork and bend; the ground page's Export and `crag ground <ground.json>`; many-sided crystals (`surface.speckle`); `exportGLB`'s `most` and `crag export --fit`; voussoirs in masonry's gate and bridge; `setWet()` on a built rock and a Wet slider in the studio; `weather.recess` sets how proud a heap's stones stand; asks for Terrain and Foliage on the sea.
 - Recipes: about ninety more, in `rocks/landform`, `rocks/masonry`, `rocks/boulder` and `rocks/cave` (`docs/ROCK-LIST.md` says which answers which need).
 - Recipes: granite, basalt, slate and limestone walls (now kits); granite, basalt and limestone boulders; a pebble and a house-sized block.
+- The five items left over (2026-11-29): lichen in colonies (`lichen.ts`, `surface.lichenSize`; the 18 recipes that had lichen change); clear ice (`surface.clear`, the glTF transmission, ior and volume extensions); a wall scribed to a crag (masonry's `crag-plinth`, `form.rock`, `form.rockVary`, `surface.rockColour`, `rockDark`); kits cut for rows (`form.tiers`: `wall-a@1` and so on, raised in the same rock, stood by `standLine`); `standMask`. The basalt kit's lichen eased 0.4 to 0.3 to keep its corner within 3.5 MB.
 
 ## M2, the cliff kit (2026-11-26 to 2026-11-27)
 

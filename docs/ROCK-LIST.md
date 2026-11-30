@@ -35,7 +35,7 @@ The owner asked for the whole list in one night. This says which recipe answers 
 | Talus cone as one piece | `talus-cone` |
 | Dry waterfall | `dry-waterfall` |
 | Column field for distant basalt | `createColumnField()` in `@crag/three` (not a recipe) |
-| Tall faces in tiers | `standLine(..., { tiers })` (rows stacked; the beds are not made to run through from row to row) |
+| Tall faces in tiers | `standLine(..., { tiers })` with a kit built with `form.tiers`: each row from pieces cut where it stands, the beds running on from row to row (no recipe in `rocks/` uses it yet) |
 | Crag, ledge outcrop, fin and hogback, tilted slab, pavement, whaleback | `slate-crag`, `quartzite-crag`, `gneiss-crag`, `ledge-outcrop`, `hogback-fin`, `schist-fin`, `tilted-slab`, `limestone-pavement`, `whaleback` |
 | Stone sets | `scree-stones`, `gravel-stones`, `desert-pavement-stones` (four stones each) |
 | River-rounded boulders and cobbles | `river-boulders`, `river-cobbles` |
@@ -63,18 +63,17 @@ The owner asked for the whole list in one night. This says which recipe answers 
 | Glacier ice and packed snow | `glacier-serac`, `ice-wall`, `packed-snow` (recipes of the landform kind, in ice's colours; not a kind of their own) |
 | Covers | `surface.moss`, `snow`, `wet`, `waterline`, `varnish`, `salt`, `soot` on any rock; shown on `mossy-boulder`, `varnished-wall` and others |
 | A collision shape for each piece | In every GLB and `kit.json` (`docs/EXPORT.md`) |
-| Standing a kit along a line or mask | `standLine()` (a line; a mask is not done) |
+| Standing a kit along a line or mask | `standLine()` (a line), `standMask()` (a mask: loose pieces scattered, a kit along its edge) |
 | Caves stood on a land | `standCave()` from a cave record; not tried in Terrain's canyon |
 
 Not done, or done only in part:
 
 - **Budgets for the new kinds were not set**, since they are the owner's. Every new piece is held to the existing numbers for its size (stone, boulder, block, cliff piece), and several were made plainer to fit them.
-- **A fuller lichen**: the lichen is as it was.
-- **Tide-line weed, a wet and a dry state as a switch, a bedrock plinth joined to a crag**: the covers are fields of a recipe, not states; the plinth is a battered wall, not a join between two kinds.
-- **Tall faces with the beds running through**: rows stack, but each row is the same pieces again.
-- **Standing from a mask; the new shapes stood on a land by `stand()`**: only cliffs kits, boulders and outcrops are stood by rule. A landform is placed by hand or by a game's own rule.
+- **A fuller lichen**: done on 2026-11-29 (`lichen.ts`): round colonies in five kinds that meet along dark lines, more on open faces and tops, `surface.lichenSize`. No bias to a shaded side, since a recipe has no north.
+- **Tide-line weed, a wet and a dry state as a switch, a bedrock plinth joined to a crag**: the covers are fields of a recipe, not states; the plinth was a battered wall; a wall scribed to a crag is now its own work (`crag-plinth`, recipes `crag-plinth` and `castle-crag`), one closed piece, not yet tried beside an outcrop kit.
+- **The new shapes stood on a land by `stand()`**: only cliff kits, boulders and outcrops are stood from Terrain's land. A landform is stood by `standMask()` from a game's own mask, or by hand.
 - **Masonry's arch has no voussoirs**: the courses run straight through to the opening.
-- **Ice** is rock in ice's colours: it is not clear, and has no crevasses of its own.
+- **Ice** was rock in ice's colours; `surface.clear` now lets light through it (`clear-ice-block`; the three older ice recipes are as they were). It still has no crevasses of its own.
 
 ## Rock in the sea, made on 2026-11-29
 
@@ -103,7 +102,7 @@ Still not done, and why:
 - **Coral branches as stood meshes.** A thin rod loses about 8% of its volume at a stone's lowest level (40 triangles) whatever its seed or proportions, and the limit is 5%. They stay in the baked ground; the stones stood on that ground are small rounded coral rubble.
 - **Heaps much prouder than they are.** The same limit: past about a quarter of a stone standing out, the lowest level fails.
 - **Holes that go on down, and living things**: asked of Terrain and Foliage, not done here.
-- **From the earlier list**: budgets of their own for the new kinds (the owner's to set); a fuller lichen; a plinth joined to a crag; tall faces with the beds running through from row to row; landforms stood by rule from a mask; ice that is clear. Each is a piece of work of its own.
+- **From the earlier list**: budgets of their own for the new kinds (the owner's to set). Built on 2026-11-29: a fuller lichen; a wall on a crag (`crag-plinth`); a kit cut for rows (`form.tiers`, recipe `canyon-kit-tall`) so beds and joints run on from row to row along `standLine`; `standMask` (loose pieces and kits stood from a mask); clear ice (`surface.clear`). Left in them: `stand()` does not stack a tiered kit's rows (its rows follow the ground); `standMask` and tiered rows are not shown anywhere in the studio or bench; lichen has no shaded side.
 
 ## 1. Shapes still to make
 

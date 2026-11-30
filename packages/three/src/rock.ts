@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { Level, Rock } from '@crag/core';
 import { disposeObject } from './dispose';
+import { glassOf, litMaterial, type Glass } from './ice';
 import type { Foot } from './foot';
 import type { LoadedRock } from './load';
 
@@ -42,7 +43,9 @@ const texture = (data: Uint8Array, size: number, srgb: boolean) => {
 };
 const srgbToLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
-function meshOf(level: Level): { mesh: THREE.Mesh; looks: Record<Show, THREE.Material> } {
+/** A level's mesh and its looks. With `glass` (a clear rock) the lit look lets light through; the preview, coloured at
+ * its vertices, stays opaque. */
+function meshOf(level: Level, glass?: Glass): { mesh: THREE.Mesh; looks: Record<Show, THREE.Material> } {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(level.positions, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(level.normals, 3));
@@ -54,7 +57,7 @@ function meshOf(level: Level): { mesh: THREE.Mesh; looks: Record<Show, THREE.Mat
     g.setAttribute('tangent', new THREE.BufferAttribute(level.tangents, 4));
     const m = level.maps, colour = texture(m.colour, m.size, true), normal = texture(m.normal, m.size, false), orm = texture(m.orm, m.size, false), height = texture(m.height, m.size, false);
     // (occlusion in red, roughness in green, metalness in blue: three reads each from its own channel of the one picture)
-    lit = new THREE.MeshStandardMaterial({ map: colour, normalMap: normal, aoMap: orm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1 });
+    lit = litMaterial({ map: colour, normalMap: normal, aoMap: orm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1 }, glass);
     looks.colour = new THREE.MeshBasicMaterial({ map: colour, toneMapped: false });
     looks.normal = new THREE.MeshBasicMaterial({ map: normal, toneMapped: false });
     looks.data = new THREE.MeshBasicMaterial({ map: orm, toneMapped: false });
@@ -86,7 +89,7 @@ export function createRock(rock: Rock): RockObject {
   const parts: { lod: THREE.LOD; levels: { mesh: THREE.Mesh; looks: Record<Show, THREE.Material> }[]; span: number }[] = [];
   let chosen: number | 'auto' = 'auto';
   for (const piece of rock.pieces) {
-    const lod = new THREE.LOD(), levels = piece.levels.map(meshOf);
+    const glass = glassOf(rock.clear, piece.bounds), lod = new THREE.LOD(), levels = piece.levels.map((l) => meshOf(l, glass));
     const span = Math.hypot(piece.bounds.max[0] - piece.bounds.min[0], piece.bounds.max[1] - piece.bounds.min[1], piece.bounds.max[2] - piece.bounds.min[2]);
     // (each level takes over where it covers about half as much of the screen as the one before)
     levels.forEach((l, i) => lod.addLevel(l.mesh, i === 0 ? 0 : span * 6 * 2.2 ** (i - 1)));
@@ -140,7 +143,7 @@ export interface Place { x: number; y: number; z: number; turn: number; scale: r
 export function levelsOf(rock: Rock | LoadedRock): { levels: { geometry: THREE.BufferGeometry; material: THREE.MeshStandardMaterial }[]; span: number; owned: () => void } {
   const piece = rock.pieces[0], b = piece.bounds, span = Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
   if ('source' in rock) return { levels: rock.pieces[0].levels.map((l) => ({ geometry: l.geometry, material: l.material })), span, owned: () => rock.dispose() };
-  const made = rock.pieces[0].levels.map(meshOf);
+  const glass = glassOf(rock.clear, piece.bounds), made = rock.pieces[0].levels.map((l) => meshOf(l, glass));
   return {
     levels: made.map((l) => ({ geometry: l.mesh.geometry, material: l.looks.lit as THREE.MeshStandardMaterial })), span,
     owned: () => { for (const l of made) { l.mesh.geometry.dispose(); for (const m of new Set(Object.values(l.looks))) { for (const v of Object.values(m)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); m.dispose(); } } },

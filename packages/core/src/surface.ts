@@ -7,7 +7,8 @@
 // - crystals, for a rock that has them (granite): space is cut into small cells, a little over a centimetre across
 //   (larger on a large piece, whose maps could not hold cells so small) and a few much larger, and each cell is by lot a dark grain, a pale grain or the rock's own colour, in about the
 //   shares of mica, feldspar and the rest in a granite;
-// - lichen, in patches;
+// - lichen, in colonies (lichen.ts);
+// - ice, for a rock that is clear: pale blue where it is solid, milky white where it is full of bubbles or cracked;
 // - pits are darker inside than the rock round them, and a rock with a sheen is smoother all over.
 // The mottle and the streaks are lattice noise (K. Perlin, "An image synthesizer", SIGGRAPH 1985); nothing finer is
 // baked, since the fine grain is to come from a tiling ground pack at run time (PLAN.md, section 3, "Near detail").
@@ -24,6 +25,7 @@
 // Desert varnish and how it lies follow R. I. Dorn, "Rock varnish" (in "Geochemical Sediments and Landscapes",
 // 2007); the rest are plain observation of where water, salt and plants are found on rock.
 // Colours are mixed in linear light and stored as sRGB (IEC 61966-2-1, 1999).
+import { createLichen } from './lichen';
 import { createPits } from './mass';
 import type { V } from './kit';
 import { hash3, unit1, unit3, vnoise } from './noise';
@@ -32,8 +34,9 @@ import type { Recipe } from './recipe';
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 /** A linear value 0..1 as an sRGB byte. */
 export const toSrgb8 = (c: number) => { const v = c <= 0 ? 0 : c >= 1 ? 1 : c; return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)); };
-// (linear light: a dull yellow-green and a pale grey)
-const GREEN_LICHEN = [0.22, 0.24, 0.05], PALE_LICHEN = [0.33, 0.34, 0.3];
+// (linear light: ice that is clear and solid, a little blue, and ice that is milky with bubbles or cracks. Clear ice
+// is drawn letting light through, so its colour tints what is seen through it: kept pale)
+const CLEAR_ICE = [0.42, 0.68, 0.86], MILKY_ICE = [0.76, 0.82, 0.88];
 // (linear light: moss, snow, varnish, soot, salt, flint)
 const MOSS = [0.06, 0.11, 0.025], SNOW = [0.86, 0.88, 0.92], VARNISH = [0.035, 0.022, 0.016], SOOT = [0.012, 0.012, 0.013], SALT = [0.72, 0.71, 0.67], FLINT = [0.03, 0.03, 0.035];
 // (linear light: the black lichen of the splash zone, barnacle shell, mussel shell, green and brown weed, coralline crust, silt, manganese crust)
@@ -55,8 +58,9 @@ export function pebbleAt(x: number, y: number, z: number, seed: number, size: nu
 export const hex = (h: string) => [1, 3, 5].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255));
 
 /** Writes linear red, green, blue and roughness into `out` for a point just inside the surface, whose outward
- * direction there is (nx, ny, nz). */
-export type Shade = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: Float64Array) => void;
+ * direction there is (nx, ny, nz). `open` is how open to the sky the point is, 1 (the default) on an open face and
+ * toward 0 deep in a hollow (the bake's occlusion); only lichen and ice read it. */
+export type Shade = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: Float64Array, open?: number) => void;
 
 /** `grain` is the size of the smallest thing worth colouring, metres: about two and a half texels of the piece's
  * largest maps. Crystals are drawn no smaller, since finer ones would only be noise in the picture (and bytes in the file). */
@@ -79,7 +83,8 @@ function crystal(x: number, y: number, z: number, cell: number, seed: number): n
   return lot;
 }
 
-export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
+/** `top` is the height of the piece's top above its ground line, metres (lichen reads it: some species keep to the top). */
+export function createShade(r: Recipe, m: About, grain = 0.013, top = 1): Shade {
   const cellA = Math.max(0.013, grain), cellB = 3.4 * cellA;
   const light = hex(r.surface.colour), dark = hex(r.surface.colourDark), vary = r.surface.tintVary, bands = r.surface.bands, stain = r.surface.stain;
   const block = new Int32Array(3), s1 = (m.seed ^ 0x27d4eb2f) | 0, s2 = (m.seed ^ 0x165667b1) | 0, s3 = (m.seed ^ 0x3c6ef372) | 0, s4 = (m.seed ^ 0x510e527f) | 0, s5 = (m.seed ^ 0x1f83d9ab) | 0;
@@ -89,7 +94,8 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
   const veins = q.veins ?? 0, ore = q.ore ?? 0, vein = hex(q.veinColour ?? '#e8e2d2'), pebbles = q.pebbles ?? 0, fold = q.fold ?? 0, crossBed = q.crossBed ?? 0, flint = q.flint ?? 0;
   const pebble = Math.max(0.05, 3 * cellA), which = new Float64Array(1), tide = q.tide ?? 0, splash = q.splash ?? 0, barnacles = q.barnacles ?? 0, mussels = q.mussels ?? 0, algae = q.algae ?? 0, coralline = q.coralline ?? 0, silt = q.silt ?? 0, crust = q.crust ?? 0;
   const sea = splash + barnacles + mussels + algae + coralline + silt + crust > 0, covered = moss + snow + wet + varnish + salt + soot + waterline > 0 || sea;
-  return (x, y, z, nx, ny, nz, out) => {
+  const lichens = lichen > 0 ? createLichen(lichen, q.lichenSize ?? 0.14, m.seed, cellA, top) : null, crustFinish = new Float64Array(1), clear = q.clear ?? 0;
+  return (x, y, z, nx, ny, nz, out, open = 1) => {
     m.block(x, y, z, block);
     // (the rock is mostly its lighter colour, the darker one coming through in patches and bands: so its average sits
     // near the colour the recipe names, which is also the land's own rock colour)
@@ -139,19 +145,23 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
       for (let c = 0; c < 3; c++) { const v = out[c] * (1 - 0.6 * darken); out[c] = v + (Math.min(1, light[c] * 1.5 + 0.12) - v) * (darken ? 0 : pale); }
       rough -= 0.22 * darken;
     }
-    if (lichen > 0) {
-      // Lichen: crusts in ragged streaks a hand or two wide, drawn out down the rock where water runs, each patch
-      // by lot yellow-green or pale grey (the map lichens and the crustose greys of bare rock). It lies on the
-      // surface, so it hides the rock's own colour where it is thick.
-      const patch = vnoise(x * 3.1, y * 0.45, z * 3.1, s8) + 0.7 * vnoise(x * 9.7, y * 1.6, z * 9.7, s9) + 0.4 * vnoise(x * 23, y * 9, z * 23, s8), cover = (patch - (0.95 - 0.9 * lichen)) / 0.3;
-      if (cover > 0) {
-        const share = 0.6 * (cover > 1 ? 1 : cover * cover * (3 - 2 * cover)), pale = vnoise(x * 0.8, y * 0.8, z * 0.8, s9) > 0.1;
-        for (let c = 0; c < 3; c++) out[c] += ((pale ? PALE_LICHEN[c] : GREEN_LICHEN[c]) - out[c]) * share;
-        rough += 0.06 * share;
-      }
-    }
     if (pitted) { const p = pits * pitted(x, y, z); for (let c = 0; c < 3; c++) out[c] *= 1 - 0.45 * p; rough += 0.08 * p; }
     let finish = Math.min(1, Math.max(0.3, Math.max(0.55, rough) - 0.3 * sheen - 0.25 * shine));
+    if (clear > 0) {
+      // Ice that lets light through: smooth and pale blue where it is solid, milky white and rougher where it is full
+      // of bubbles (in bands along its layers, as glacier ice's foliation is, and in patches) or broken (in its cracks
+      // and hollows, where the sky is shut out). The rough parts also blur what is seen through them.
+      const bubbles = 0.45 + 1.1 * lamina + 0.4 * vnoise(x * 1.9, y * 1.9, z * 1.9, s7) + 0.2 * vnoise(x * 7.7, y * 7.7, z * 7.7, s8);
+      const milk = Math.min(1, Math.max(0, (bubbles - 0.5) / 0.45 + 1.8 * (0.9 - open)));
+      for (let c = 0; c < 3; c++) out[c] += (CLEAR_ICE[c] + (MILKY_ICE[c] - CLEAR_ICE[c]) * milk - out[c]) * clear;
+      finish += (0.05 + 0.55 * milk - finish) * clear;
+    }
+    if (lichens) {
+      // Lichen: colonies of crust, each its own species, grown out until they meet (lichen.ts). It lies on the surface
+      // and hides the rock's own colour where it grows.
+      const got = lichens.paint(x, y, z, ny, open, out, crustFinish);
+      if (got > 0) finish += (crustFinish[0] - finish) * got;
+    }
     if (covered) {
       const steepness = 1 - Math.min(1, Math.abs(ny) * 1.6), patch = vnoise(x * 1.3, y * 1.3, z * 1.3, s8) + 0.5 * vnoise(x * 4.1, y * 4.1, z * 4.1, s9);
       const lay = (colour: number[], share: number) => { const w = share <= 0 ? 0 : share >= 1 ? 1 : share; for (let c = 0; c < 3; c++) out[c] += (colour[c] - out[c]) * w; return w; };
@@ -224,6 +234,6 @@ export function createShade(r: Recipe, m: About, grain = 0.013): Shade {
       }
       if (snow > 0) { const w = lay(SNOW, (ny - (0.85 - 0.75 * snow) + 0.12 * patch) / 0.12); finish += (0.6 - finish) * w; }
     }
-    out[3] = Math.min(1, Math.max(0.2, finish));
+    out[3] = Math.min(1, Math.max(clear > 0 ? 0.04 : 0.2, finish));
   };
 }

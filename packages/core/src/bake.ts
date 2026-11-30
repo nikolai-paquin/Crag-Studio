@@ -14,7 +14,7 @@
 //   approximations for global illumination on dynamic scenes", SIGGRAPH 2006 course).
 // - Texels beside a chart are filled from it, so a blurred or minified map never shows the background at a seam.
 import { hyp } from './kit';
-import type { Field, HeldField } from './mass';
+import type { HeldField } from './mass';
 import { type Shade, toSrgb8 } from './surface';
 import type { Unwrapped } from './unwrap';
 
@@ -36,10 +36,15 @@ export interface Maps {
   overlap: number;
 }
 
+/** A grain: a height at a point, metres; `ny` and `open` as for the colour (see Shade), 1 when not given. */
+export type Grain = (x: number, y: number, z: number, ny?: number, open?: number) => number;
+
 export interface BakeOptions {
   size: number; gutter: number;
-  /** The fine surface, and its grain as a height (read only for the normal's direction, so the other maps stay smooth). */
-  fine: HeldField; grain: Field; shade: Shade;
+  /** The fine surface, and its grain as a height (read only for the normal's direction, so the other maps stay smooth).
+   * The grain is also told the upward part of the surface's direction there and how open to the sky it is (as the
+   * colour is), for what grows only where those allow. */
+  fine: HeldField; grain: Grain; shade: Shade;
   /** How far along the normal to look for the fine surface, and how far out the occlusion reads, metres. */
   search: number; reach: number;
   /** The height over which the foot mask fades above the ground line, metres. */
@@ -75,12 +80,18 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     // readings as there are unknowns and one to spare, where the six of central differences cost half as much again).
     const a0 = f(qx + eps, qy - eps, qz - eps), a1 = f(qx - eps, qy - eps, qz + eps), a2 = f(qx - eps, qy + eps, qz - eps), a3 = f(qx + eps, qy + eps, qz + eps);
     let gx = a0 - a1 - a2 + a3, gy = -a0 - a1 + a2 + a3, gz = -a0 + a1 - a2 + a3;
-    const gl = hyp(gx, gy, gz);
+    const gl = hyp(gx, gy, gz), ux = gl > 1e-12 ? gx / gl : nx, uy = gl > 1e-12 ? gy / gl : ny, uz = gl > 1e-12 ? gz / gl : nz;
+    f.release();
+    // (the occlusion is read before the grain, which is told it and which way is up: lichen's relief is made only where
+    // its colour is)
+    let shut = 0;
+    for (let k = 1; k <= 3; k++) { const d = (o.reach * k) / 3, v = f(qx + ux * d, qy + uy * d, qz + uz * d); shut += Math.max(0, d - v) / d; }
+    const ao = Math.max(0, 1 - 0.95 * (shut / 3));
     // (the grain's slope is added for the normal picture only)
-    const b0 = fg(qx + eps, qy - eps, qz - eps), b1 = fg(qx - eps, qy - eps, qz + eps), b2 = fg(qx - eps, qy + eps, qz - eps), b3 = fg(qx + eps, qy + eps, qz + eps);
+    const b0 = fg(qx + eps, qy - eps, qz - eps, uy, ao), b1 = fg(qx - eps, qy - eps, qz + eps, uy, ao), b2 = fg(qx - eps, qy + eps, qz - eps, uy, ao), b3 = fg(qx + eps, qy + eps, qz + eps, uy, ao);
     let hx = gx + b0 - b1 - b2 + b3, hy = gy - b0 - b1 + b2 + b3, hz = gz - b0 + b1 - b2 + b3;
     const hl = hyp(hx, hy, hz);
-    if (gl > 1e-12) { gx /= gl; gy /= gl; gz /= gl; } else { gx = nx; gy = ny; gz = nz; }
+    gx = ux; gy = uy; gz = uz;
     if (hl > 1e-12) { hx /= hl; hy /= hl; hz /= hl; } else { hx = gx; hy = gy; hz = gz; }
     // The level's frame at this texel: tangent made square to the normal, bitangent = normal x tangent.
     let tx = at(T, 0, 4), ty = at(T, 1, 4), tz = at(T, 2, 4);
@@ -92,11 +103,7 @@ export function bake(level: Unwrapped, o: BakeOptions): Maps {
     let lx = hx * tx + hy * ty + hz * tz, ly = hx * bx + hy * by + hz * bz, lz = hx * nx + hy * ny + hz * nz;
     if (lz < 0.08) { lz = 0.08; const l = hyp(lx, ly, lz); lx /= l; ly /= l; lz /= l; }
     normal[i * 4] = Math.round(127.5 + 127.5 * lx); normal[i * 4 + 1] = Math.round(127.5 + 127.5 * ly); normal[i * 4 + 2] = Math.round(127.5 + 127.5 * lz); normal[i * 4 + 3] = 255;
-    f.release();
-    let shut = 0;
-    for (let k = 1; k <= 3; k++) { const d = (o.reach * k) / 3, v = f(qx + gx * d, qy + gy * d, qz + gz * d); shut += Math.max(0, d - v) / d; }
-    const ao = Math.max(0, 1 - 0.95 * (shut / 3));
-    o.shade(qx - gx * 0.002, qy - gy * 0.002, qz - gz * 0.002, gx, gy, gz, rgb);
+    o.shade(qx - gx * 0.002, qy - gy * 0.002, qz - gz * 0.002, gx, gy, gz, rgb, ao);
     // (only a little of the hollows' shade goes into the colour, for the dust and damp that gather there: the
     // occlusion map already dims the sky's light in them, and darkening both made shaded rock near black)
     const dirt = 0.9 + 0.1 * ao;

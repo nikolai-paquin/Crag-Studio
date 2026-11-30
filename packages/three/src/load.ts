@@ -6,6 +6,7 @@
 // embedded as JPEG or PNG, each piece's lower levels listed by MSFT_lod), and reading only that keeps the adapter
 // small and three's examples out of it. It takes the file's bytes; it fetches nothing itself.
 import * as THREE from 'three';
+import { litMaterial, type Glass } from './ice';
 
 /** One level of detail of a loaded piece. */
 export interface LoadedLevel { geometry: THREE.BufferGeometry; material: THREE.MeshStandardMaterial; triangles: number }
@@ -16,7 +17,10 @@ export interface LoadedPiece { name: string; levels: LoadedLevel[]; bounds: { mi
   /** The piece's average colour, sRGB 0 to 255, if the file has it: for whatever stands in for the piece far off. */
   colour?: [number, number, number] }
 /** A rock loaded from a GLB. `source` marks it apart from a rock built here. */
-export interface LoadedRock { source: 'glb'; id: string; kind: string; pieces: LoadedPiece[]; dispose(): void }
+export interface LoadedRock { source: 'glb'; id: string; kind: string; pieces: LoadedPiece[]; dispose(): void;
+  /** Ice: how far it lets light through, 0 to 1, if the file says it is clear (its materials then carry the glTF
+   * transmission, ior and volume extensions, and are read as three's physical material). */
+  clear?: number }
 
 export interface LoadOptions {
   /** Turns a picture's bytes into something a texture can hold. The usual one is the browser's own decoder
@@ -70,7 +74,10 @@ export async function loadRock(glb: ArrayBuffer | Uint8Array, options: LoadOptio
     geometry.boundingSphere = geometry.boundingBox.getBoundingSphere(new THREE.Sphere());
     const orm = await texture(m.pbrMetallicRoughness.metallicRoughnessTexture.index, false);
     // (occlusion in red, roughness in green, metalness in blue, all from the one picture, as in a rock built here)
-    const material = new THREE.MeshStandardMaterial({ map: await texture(m.pbrMetallicRoughness.baseColorTexture.index, true), normalMap: await texture(m.normalTexture.index, false), aoMap: orm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1 });
+    // (a clear rock's materials carry the standard extensions for light let through: read back as they were written)
+    const x = m.extensions ?? {}, through = x.KHR_materials_transmission, volume = x.KHR_materials_volume;
+    const glass: Glass | undefined = through ? { transmission: through.transmissionFactor ?? 0, ior: x.KHR_materials_ior?.ior ?? 1.5, thickness: volume?.thicknessFactor ?? 0, attenuationColour: volume?.attenuationColor ?? [1, 1, 1], attenuationDistance: volume?.attenuationDistance ?? Infinity } : undefined;
+    const material = litMaterial({ map: await texture(m.pbrMetallicRoughness.baseColorTexture.index, true), normalMap: await texture(m.normalTexture.index, false), aoMap: orm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1 }, glass);
     material.name = m.name;
     return { geometry, material, triangles: index.length / 3 };
   };
@@ -85,7 +92,7 @@ export async function loadRock(glb: ArrayBuffer | Uint8Array, options: LoadOptio
       ...(facts?.collision ? { collision: { box: facts.collision.box, hull: { positions: Float32Array.from(facts.collision.hull.positions), indices: Uint16Array.from(facts.collision.hull.indices) } } } : {}), ...(facts?.colour ? { colour: facts.colour } : {}) });
   }
   return {
-    source: 'glb', id: String(root.name), kind: String(root.extras.kind ?? ''), pieces,
+    source: 'glb', id: String(root.name), kind: String(root.extras.kind ?? ''), pieces, ...(root.extras.clear > 0 ? { clear: Number(root.extras.clear) } : {}),
     dispose() { for (const p of pieces) for (const l of p.levels) { l.geometry.dispose(); l.material.dispose(); } for (const t of made) t.dispose(); },
   };
 }

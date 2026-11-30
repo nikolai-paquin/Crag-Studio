@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "lichen-tor",
+  "name": "Lichened tor",
+  "kind": "outcrop",
+  "seed": 5,
+  "form": {
+    "width": 7,
+    "height": 5.5,
+    "depth": 5.5,
+    "bury": 3.5,
+    "taper": 0.45
+  },
+  "fabric": {
+    "beds": 1.7,
+    "bedVary": 0.2,
+    "dip": 4,
+    "jointA": 2,
+    "jointB": 2.3,
+    "jointVary": 0.25,
+    "persist": 0.6,
+    "lean": 8,
+    "wander": 0.8
+  },
+  "break": {
+    "loss": 0.044,
+    "depth": 2,
+    "rough": 0.06
+  },
+  "weather": {
+    "round": 1,
+    "open": 0,
+    "recess": 0.15,
+    "corestone": 1
+  },
+  "surface": {
+    "colour": "#b5a79a",
+    "colourDark": "#6e645c",
+    "tintVary": 0.096,
+    "bands": 0,
+    "stain": 0.4,
+    "speckle": 0.32,
+    "lichen": 0.9,
+    "lichenSize": 0.3
+  }
+}

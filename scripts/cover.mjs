@@ -46,7 +46,7 @@ for (const input of kits) {
   const pieces = core.kitOf(recipe).map((part) => {
     const built = core.build(input, { quality: 'preview', piece: part.name }).pieces[0];
     levels.set(part.name, built.levels[0]);
-    return { id: part.name, kind: 'cliff', width: form.width, height: form.height, depth: form.depth, bury: form.bury, role: part.role, front: built.bounds.max[2] };
+    return { id: part.name, kind: 'cliff', width: form.width, height: form.height, depth: form.depth, bury: form.bury, role: part.role, front: built.bounds.max[2], tier: part.tier, up: part.up, back: part.back };
   });
   const stood = core.stand(land, pieces, { vary: 1 }).filter((s) => s.kind === 'cliff');
   // Every stood piece's triangles in the land's space (turned, scaled and placed as the adapter does), with a box round them.
